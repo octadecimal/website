@@ -1,103 +1,23 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-test.describe('/archive/ page', () => {
-  test('renders 7 repositories, filters by domain with live count, and keeps >= 44px tap targets', async ({
-    page,
-  }) => {
-    const consoleErrors: string[] = [];
-    const pageErrors: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text());
-    });
-    page.on('pageerror', (err) => pageErrors.push(err.message));
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
-    const response = await page.goto('/archive/');
-    expect(response?.status()).toBe(200);
+test.describe('retired /archive/ redirect configuration', () => {
+  test('omits dist/archive/index.html and ships Cloudflare Pages 301 redirects to /#catalog', () => {
+    expect(fs.existsSync(path.join(DIST_DIR, 'archive', 'index.html'))).toBe(false);
 
-    await expect(page.locator('#hero-name')).toHaveText('Archive');
-    await expect(page.locator('nav a[aria-current="page"]')).toHaveText('archive');
+    const redirectsPath = path.join(DIST_DIR, '_redirects');
+    expect(fs.existsSync(redirectsPath)).toBe(true);
 
-    const countEl = page.locator('#archive-count');
-    const visibleRows = page.locator('#archive-rows li:visible');
-
-    await expect(countEl).toHaveText('7 public repositories');
-    await expect(visibleRows).toHaveCount(7);
-
-    const allBtn = page.getByRole('button', { name: 'all' });
-    const gamesBtn = page.getByRole('button', { name: 'games' });
-    const frameworksBtn = page.getByRole('button', { name: 'frameworks' });
-    const librariesBtn = page.getByRole('button', { name: 'libraries' });
-
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-
-    for (const btn of [allBtn, gamesBtn, frameworksBtn, librariesBtn]) {
-      const box = await btn.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.height).toBeGreaterThanOrEqual(44);
-      expect(box!.width).toBeGreaterThanOrEqual(44);
-    }
-
-    await gamesBtn.click();
-    await expect(gamesBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'false');
-    await expect(visibleRows).toHaveCount(3);
-    await expect(countEl).toHaveText('3 public repositories');
-
-    await frameworksBtn.click();
-    await expect(frameworksBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(gamesBtn).toHaveAttribute('aria-pressed', 'false');
-    await expect(visibleRows).toHaveCount(3);
-    await expect(countEl).toHaveText('3 public repositories');
-
-    await librariesBtn.click();
-    await expect(librariesBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(visibleRows).toHaveCount(1);
-    await expect(countEl).toHaveText('1 public repository');
-
-    await allBtn.click();
-    await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(visibleRows).toHaveCount(7);
-    await expect(countEl).toHaveText('7 public repositories');
-
-    expect(consoleErrors).toEqual([]);
-    expect(pageErrors).toEqual([]);
-  });
-
-  test('supports sticky header handoff and zero horizontal overflow on desktop and mobile', async ({
-    page,
-  }) => {
-    for (const viewport of [
-      { width: 1280, height: 800, expectedWrap: 72 },
-      { width: 390, height: 844, expectedWrap: 98 },
-    ]) {
-      await page.setViewportSize({ width: viewport.width, height: viewport.height });
-      await page.goto('/archive/');
-
-      const hdrWrap = page.locator('#hdr-wrap');
-      const topBar = page.locator('.d-top-bar');
-
-      await expect(hdrWrap).not.toHaveClass(/\bstuck\b/);
-      const initial = await page.evaluate(() => {
-        const hero = document.getElementById('hero-name')!;
-        return {
-          heroBottom: Math.round(hero.getBoundingClientRect().bottom + window.scrollY),
-          overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        };
-      });
-      expect(initial.overflowX).toBeLessThanOrEqual(0);
-
-      await page.evaluate((y) => window.scrollTo(0, y), initial.heroBottom + 60);
-      await expect(hdrWrap).toHaveClass(/\bstuck\b/);
-      await expect(page.locator('#stuck-label')).toHaveText('Archive');
-      await expect
-        .poll(async () => Math.round((await topBar.boundingBox())?.height ?? 0))
-        .toBe(52);
-
-      const stuckOverflowX = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(stuckOverflowX).toBeLessThanOrEqual(0);
-    }
+    const lines = fs
+      .readFileSync(redirectsPath, 'utf8')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(lines).toContain('/archive /#catalog 301');
+    expect(lines).toContain('/archive/ /#catalog 301');
   });
 });
 

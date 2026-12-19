@@ -10,25 +10,6 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/in/dylanheyes/';
 export const RESUME_URL = 'https://www.dylanheyes.com';
 export const SOURCE_REPO_URL = 'https://github.com/octadecimal/website';
 
-export type ArchiveDomain = 'Games' | 'Frameworks' | 'Libraries';
-
-export const ARCHIVE_DOMAINS: readonly ('All' | ArchiveDomain)[] = [
-  'All',
-  'Games',
-  'Frameworks',
-  'Libraries',
-] as const;
-
-export interface ArchiveRepo {
-  readonly name: string;
-  readonly repo: string;
-  readonly description: string;
-  readonly language: string;
-  readonly languageColor: string;
-  readonly domain: ArchiveDomain;
-  readonly githubUrl: string;
-}
-
 export type CatalogDomain = 'Platforms' | 'Developer Tools' | 'Games & Math' | 'Frameworks';
 
 export type CatalogDomainSlug = 'platforms' | 'devtools' | 'games-math' | 'frameworks';
@@ -127,79 +108,6 @@ export const PROFILE: PersonProfile = {
     { label: 'Résumé', handle: 'dylanheyes.com', href: RESUME_URL },
   ],
 } as const;
-
-export const ARCHIVE_REPOS: readonly ArchiveRepo[] = [
-  {
-    name: 'chisel',
-    repo: 'octadecimal/chisel',
-    description:
-      'Unity/C# hex-grid building and resource simulation with production, transport, exploration, and task systems.',
-    language: 'C#',
-    languageColor: '#7355dd',
-    domain: 'Games',
-    githubUrl: 'https://github.com/octadecimal/chisel',
-  },
-  {
-    name: 'spacer',
-    repo: 'octadecimal/spacer',
-    description:
-      'Space-game prototype using React, NestJS, and Socket.IO for real-time player state, inventory, and timed tasks.',
-    language: 'TypeScript',
-    languageColor: '#3178c6',
-    domain: 'Games',
-    githubUrl: 'https://github.com/octadecimal/spacer',
-  },
-  {
-    name: 'Carderes',
-    repo: 'octadecimal/Carderes',
-    description:
-      'Experimental C# card-game library with hands, paytables, evaluators, and unit tests.',
-    language: 'C#',
-    languageColor: '#7355dd',
-    domain: 'Libraries',
-    githubUrl: 'https://github.com/octadecimal/Carderes',
-  },
-  {
-    name: 'gnosis',
-    repo: 'octadecimal/gnosis',
-    description:
-      'Unity gameplay prototype exploring entity selection, character controls, camera movement, and input.',
-    language: 'C#',
-    languageColor: '#7355dd',
-    domain: 'Games',
-    githubUrl: 'https://github.com/octadecimal/gnosis',
-  },
-  {
-    name: 'octane-core',
-    repo: 'octadecimal/octane-core',
-    description:
-      'Haxe/Pixi game-framework experiments covering application structure, display abstractions, asset loading, and platform integration.',
-    language: 'Haxe',
-    languageColor: '#df7900',
-    domain: 'Frameworks',
-    githubUrl: 'https://github.com/octadecimal/octane-core',
-  },
-  {
-    name: 'hx-neato-core',
-    repo: 'octadecimal/hx-neato-core',
-    description:
-      'Historical Haxe casino-game framework with action queues, game models, views, loading, and integration interfaces.',
-    language: 'Haxe',
-    languageColor: '#df7900',
-    domain: 'Frameworks',
-    githubUrl: 'https://github.com/octadecimal/hx-neato-core',
-  },
-  {
-    name: 'Combust.App',
-    repo: 'octadecimal/Combust.App',
-    description:
-      'Historical Unity slot-game frontend with custom sprite-editor and asset-bundle build tooling.',
-    language: 'C# / Unity',
-    languageColor: '#7355dd',
-    domain: 'Frameworks',
-    githubUrl: 'https://github.com/octadecimal/Combust.App',
-  },
-] as const;
 
 export const CATALOG_REPOS: readonly CatalogRepo[] = [
   {
@@ -314,20 +222,6 @@ export const CATALOG_REPOS: readonly CatalogRepo[] = [
     githubUrl: 'https://github.com/octadecimal/longlost-unity',
   },
   {
-    id: 'carderes',
-    name: 'Carderes',
-    repo: 'octadecimal/Carderes',
-    defaultBranch: 'develop',
-    year: '2018',
-    description:
-      'Unit-tested C# card-game evaluator library modeling hands, paytables, and deterministic scoring rules.',
-    language: 'C#',
-    languageColor: '#7355dd',
-    domain: 'Games & Math',
-    domainSlug: 'games-math',
-    githubUrl: 'https://github.com/octadecimal/Carderes',
-  },
-  {
     id: 'chisel',
     name: 'chisel',
     repo: 'octadecimal/chisel',
@@ -402,7 +296,8 @@ export const CATALOG_REPOS: readonly CatalogRepo[] = [
     repo: 'octadecimal/breeze',
     defaultBranch: 'master',
     year: '2013',
-    description: 'Historical ActionScript bitmap sprite game engine.',
+    description:
+      'High-performance ActionScript 3 bitmap sprite game engine (138 AS3 files) featuring a modular MVC/junction-mediator framework, tilesheet rendering, world entities, collision nodes, and custom GUI widgets.',
     language: 'ActionScript',
     languageColor: '#e34c26',
     domain: 'Frameworks',

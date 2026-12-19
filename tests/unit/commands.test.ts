@@ -78,6 +78,24 @@ describe('parseCommand', () => {
       message: 'opening https://github.com/folkstead/folkstead in a new tab',
     });
 
+    expect(parseCommand('open chisel', 'phosphor')).toEqual({
+      type: 'open',
+      url: 'https://github.com/octadecimal/chisel',
+      message: 'opening https://github.com/octadecimal/chisel in a new tab',
+    });
+
+    expect(parseCommand('open mesh', 'phosphor')).toEqual({
+      type: 'open',
+      url: 'https://github.com/octadecimal/mesh',
+      message: 'opening https://github.com/octadecimal/mesh in a new tab',
+    });
+
+    expect(parseCommand('open breeze', 'phosphor')).toEqual({
+      type: 'open',
+      url: 'https://github.com/octadecimal/breeze',
+      message: 'opening https://github.com/octadecimal/breeze in a new tab',
+    });
+
     expect(parseCommand('open github', 'phosphor')).toEqual({
       type: 'open',
       url: GITHUB_PROFILE_URL,
@@ -88,11 +106,12 @@ describe('parseCommand', () => {
     expect(bad.type).toBe('error');
   });
 
-  it('prints all 8 project slugs inline for ls and projects', () => {
+  it('prints all 8 project slugs and catalog summary inline for ls and projects', () => {
     for (const cmd of ['ls', 'projects']) {
       const res = parseCommand(cmd, 'phosphor');
       expect(res.type).toBe('status');
       if (res.type === 'status') {
+        expect(res.message).toContain('+14 in catalog');
         for (const proj of DEFAULT_COMMAND_PROJECTS) {
           expect(res.message).toContain(proj.id);
         }
@@ -100,7 +119,7 @@ describe('parseCommand', () => {
     }
   });
 
-  it('handles home, cd, cd ~, .., archive, about, whoami, man dylan-heyes, and resume', () => {
+  it('handles home, cd, catalog, legacy archive -> /#catalog, about, whoami, man dylan-heyes, and resume', () => {
     for (const cmd of ['home', 'cd', 'cd ~', '..']) {
       expect(parseCommand(cmd, 'phosphor')).toEqual({
         type: 'navigate',
@@ -110,12 +129,23 @@ describe('parseCommand', () => {
       });
     }
 
-    expect(parseCommand('archive', 'phosphor')).toEqual({
-      type: 'navigate',
-      url: '/archive/',
-      external: false,
-      message: 'navigating to /archive/',
-    });
+    for (const cmd of ['catalog', 'cd catalog', 'cd ~/catalog']) {
+      expect(parseCommand(cmd, 'phosphor')).toEqual({
+        type: 'navigate',
+        url: '/#catalog',
+        external: false,
+        message: 'navigating to /#catalog',
+      });
+    }
+
+    for (const cmd of ['archive', 'cd archive', 'cd ~/archive']) {
+      expect(parseCommand(cmd, 'phosphor')).toEqual({
+        type: 'navigate',
+        url: '/#catalog',
+        external: false,
+        message: 'archive merged into unified catalog — navigating to /#catalog',
+      });
+    }
 
     for (const cmd of ['about', 'whoami', 'man dylan-heyes']) {
       expect(parseCommand(cmd, 'phosphor')).toEqual({
@@ -176,6 +206,8 @@ describe('parseCommand', () => {
       expect(res.type).toBe('status');
       if (res.type === 'status') {
         expect(res.message).toContain('commands:');
+        expect(res.message).toContain('catalog');
+        expect(res.message).not.toContain('archive');
         expect(res.message).toContain('theme');
       }
     }

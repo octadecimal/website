@@ -1,4 +1,5 @@
 import {
+  CATALOG_REPOS,
   GITHUB_PROFILE_URL,
   RESUME_URL,
   THEME_ORDER,
@@ -25,6 +26,12 @@ export const DEFAULT_COMMAND_PROJECTS: readonly CommandProject[] = [
     githubUrl: 'https://github.com/octadecimal/ww-daybed',
   },
 ] as const;
+
+export const DEFAULT_COMMAND_CATALOG: readonly CommandProject[] = CATALOG_REPOS.map((repo) => ({
+  id: repo.id,
+  name: repo.name,
+  githubUrl: repo.githubUrl,
+}));
 
 export type CommandAction =
   | { readonly type: 'noop' }
@@ -73,6 +80,7 @@ export function parseCommand(
   rawInput: string,
   currentTheme: ThemeId,
   projects: readonly CommandProject[] = DEFAULT_COMMAND_PROJECTS,
+  catalog: readonly CommandProject[] = DEFAULT_COMMAND_CATALOG,
 ): CommandAction {
   const trimmed = rawInput.trim();
   if (!trimmed) {
@@ -88,15 +96,16 @@ export function parseCommand(
     return {
       type: 'status',
       message:
-        'commands: <project>, cat <project>, open <project|github>, ls, home, archive, about, resume, theme [phosphor|slate|paper], help',
+        'commands: <project>, cat <project>, open <repo|github>, ls, home, catalog, about, resume, theme [phosphor|slate|paper], help',
     };
   }
 
   if (cmd === 'ls' || cmd === 'projects') {
     const slugs = projects.map((p) => p.id).join('  ');
+    const catalogSuffix = catalog.length > 0 ? ` (+${catalog.length} in catalog)` : '';
     return {
       type: 'status',
-      message: `projects: ${slugs}`,
+      message: `projects${catalogSuffix}: ${slugs}`,
     };
   }
 
@@ -118,12 +127,20 @@ export function parseCommand(
         message: 'navigating to /',
       };
     }
+    if (restLower === 'catalog' || restLower === '~/catalog') {
+      return {
+        type: 'navigate',
+        url: '/#catalog',
+        external: false,
+        message: 'navigating to /#catalog',
+      };
+    }
     if (restLower === 'archive' || restLower === '~/archive') {
       return {
         type: 'navigate',
-        url: '/archive/',
+        url: '/#catalog',
         external: false,
-        message: 'navigating to /archive/',
+        message: 'archive merged into unified catalog — navigating to /#catalog',
       };
     }
     if (restLower === 'about' || restLower === '~/about') {
@@ -145,16 +162,25 @@ export function parseCommand(
     }
     return {
       type: 'error',
-      message: `directory not found: "${rest}". Try: ~, archive, about, or a project slug`,
+      message: `directory not found: "${rest}". Try: ~, catalog, about, or a project slug`,
+    };
+  }
+
+  if (cmd === 'catalog') {
+    return {
+      type: 'navigate',
+      url: '/#catalog',
+      external: false,
+      message: 'navigating to /#catalog',
     };
   }
 
   if (cmd === 'archive') {
     return {
       type: 'navigate',
-      url: '/archive/',
+      url: '/#catalog',
       external: false,
-      message: 'navigating to /archive/',
+      message: 'archive merged into unified catalog — navigating to /#catalog',
     };
   }
 
@@ -227,7 +253,7 @@ export function parseCommand(
         message: `opening ${GITHUB_PROFILE_URL} in a new tab`,
       };
     }
-    const project = findProject(rest, projects);
+    const project = findProject(rest, projects) ?? findProject(rest, catalog);
     if (project) {
       return {
         type: 'open',
@@ -237,7 +263,7 @@ export function parseCommand(
     }
     return {
       type: 'error',
-      message: `usage: open <${projects.map((p) => p.id).join('|')}|github>`,
+      message: `usage: open <${projects.map((p) => p.id).join('|')}|catalog-repo|github>`,
     };
   }
 

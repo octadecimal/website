@@ -2,30 +2,30 @@
 
 Static personal project showcase for **Dylan Heyes** (`@octadecimal`) at **octadecimal.com**, built with **Astro 5**, **strict TypeScript**, and scoped CSS in a terminal-dossier aesthetic.
 
-> `octadecimal.com` focuses on flagship projects, architecture schematics, and open-source archive work. Full work history, patents, and printable PDF/DOCX résumés live on the separate résumé site at [dylanheyes.com](https://www.dylanheyes.com).
+> `octadecimal.com` presents a unified 22-project global catalog (`2026 → 2013`) with 8 featured editorial dossiers and architecture schematics. Full work history, patents, and printable PDF/DOCX résumés live on the separate résumé site at [dylanheyes.com](https://www.dylanheyes.com).
 
 ## Architecture
 
 - **Static Astro 5 + Node 24 (`astro.config.mjs`)**: Outputs pure static HTML (`site: 'https://octadecimal.com'`, `trailingSlash: 'always'`, `build: { format: 'directory' }`) with zero React runtime and automatic sitemap generation via `@astrojs/sitemap`.
-- **Canonical Routes (9 indexed pages + `404.html`)**:
-  - `/` — Dossier Index landing page (`$ whoami` hero, bordered `Résumé ↗` CTA, numbered 6-project index, sticky desktop Dossier Peek card, compact `88×55` mobile thumbnails).
-  - `/projects/<slug>/` — Dedicated Editorial Dossier pages for all six flagship projects (`folkstead`, `upshot`, `emotiona`, `bloom`, `virtue-crew`, `ww-daybed`) with build-optimized WebP screenshot tabs, inline `architecture.svg` schematics, click-to-zoom lightbox (raster screenshots only), `$ git clone` copy button, sticky technical spec rail, and cyclic prev/next navigation.
-  - `/archive/` — 7-repository public archive matching Home's `.d-rows` row primitives with client-side domain filtering (`all`, `games`, `frameworks`, `libraries`).
+- **Canonical Routes (10 indexed pages + `404.html` + `_redirects`)**:
+  - `/` — Unified Dossier Index & Global Project Catalog landing page (`$ whoami` hero, bordered `Résumé ↗` CTA, numbered 8-project featured index with sticky desktop Dossier Peek card and compact `88×55` mobile thumbnails, followed by `#catalog`, the prioritized & chronological `2026 → 2013` 14-repository catalog with client-side domain filtering).
+  - `/projects/<slug>/` — Dedicated Editorial Dossier pages for all 8 featured projects (`folkstead`, `upshot`, `emotiona`, `bloom`, `medspread`, `homespace`, `mle`, `ww-daybed`) with build-optimized WebP screenshot tabs, inline `architecture.svg` schematics, click-to-zoom lightbox (raster screenshots only), `$ git clone` copy button, sticky technical spec rail, and cyclic prev/next navigation.
   - `/about/` — `$ man dylan-heyes` craft, focus areas, core stack, elsewhere links, and résumé handoff to `dylanheyes.com`.
-  - `/404.html` — Terminal not-found page with quick recovery links to `/`, `/archive/`, and `/about/`.
+  - `/404.html` — Terminal not-found page with quick recovery links to `/`, `/#catalog`, and `/about/`.
+  - `public/_redirects` — Cloudflare Pages 301 edge redirects mapping legacy `/archive` and `/archive/` URLs to `/#catalog`.
 - **Design Tokens & Self-Hosted Fonts**:
   - `src/styles/tokens.css` defines three contrast-tuned themes (`phosphor`, `slate`, `paper`) initialized inline in `BaseLayout.astro` before first paint (zero FOUC) and persisted under `localStorage["octadecimal-theme"]`.
-  - `src/styles/index-rows.css` provides the shared `.d-rows` list styles used by `/` and `/archive/`.
+  - `src/styles/index-rows.css` provides the shared `.d-rows` list styles used by both `#rows` (featured dossiers) and `#catalog-rows` (catalog tail) on `/`.
   - JetBrains Mono and Inter are self-hosted via `@fontsource/jetbrains-mono` and `@fontsource/inter`.
 - **Vanilla TypeScript Interactive Islands (`src/scripts/`)**:
-  - `shell.ts` — Shrinking sticky header (`72px -> 52px` desktop, `98px -> 52px` mobile with zero layout shift), theme switcher (`t` shortcut + header toggle), and `/` command prompt (`<project>`, `cat <project>`, `open <project|github>`, `ls`, `home`, `archive`, `about`, `resume`, `theme [phosphor|slate|paper]`, `help`).
-  - `home-index.ts` — Desktop hover/focus/keyboard (`j`/`k`, `↑`/`↓`, `1`–`6`) Dossier Peek switching.
+  - `shell.ts` — Shrinking sticky header (`72px -> 52px` desktop, `98px -> 52px` mobile with zero layout shift), theme switcher (`t` shortcut + header toggle), and `/` command prompt (`<project>`, `cat <project>`, `open <repo|github>`, `ls`, `home`, `catalog`, `about`, `resume`, `theme [phosphor|slate|paper]`, `help`, plus graceful legacy `archive` → `/#catalog`).
+  - `home-index.ts` — Desktop hover/focus/keyboard (`j`/`k`, `↑`/`↓`, `1`–`8`) Dossier Peek switching.
+  - `catalog-filter.ts` — Accessible `aria-pressed` domain filter (`all`, `platforms`, `devtools`, `games-math`, `frameworks`) and live repository counter for `#catalog`.
   - `project-dossier.ts` — Media tabs, accessible lightbox modal, and `$ git clone` clipboard copy with fallback.
-  - `archive-filter.ts` — Accessible `aria-pressed` domain filter and live repository counter.
 - **Typed Content & Crawlability**:
-  - Flagship projects live in `src/content/projects/*.md` and are validated at build time by `src/content.config.ts` and `src/lib/project-schema.ts` (including Astro `image()` validation).
-  - Profile metadata and archive entries live in `src/data/site.ts`.
-  - `public/robots.txt` points crawlers to `https://octadecimal.com/sitemap-index.xml`, which references `sitemap-0.xml` listing all 9 canonical trailing-slash URLs (excluding `/404`).
+  - Featured projects live in `src/content/projects/*.md` and are validated at build time by `src/content.config.ts` and `src/lib/project-schema.ts` (including Astro `image()` validation over the 11 locally bundled screenshots).
+  - Profile metadata and the 14-repository global catalog tail (`CATALOG_REPOS`) live in `src/data/site.ts`.
+  - `public/robots.txt` points crawlers to `https://octadecimal.com/sitemap-index.xml`, which references `sitemap-0.xml` listing all 10 canonical trailing-slash URLs (excluding `/404` and retired `/archive/`).
 
 ## Local Development & Verification
 
@@ -84,7 +84,7 @@ Never hotlink `raw.githubusercontent.com` images at runtime. All project raster 
    - Astro validates every `media[].src` path via `image()` during `astro check` and `astro build`, outputting responsive WebP variants into `dist/_astro/`.
    - `media[0]` automatically drives the Home Dossier Peek card, the mobile row thumbnail, and the project's local `og:image` metadata.
    - Projects with `media: []` automatically render `ProjectSchematic.astro` (`architecture.svg` and conceptual card) and use `/og-default.png` for social previews.
-4. Run full verification (`npm run check`, `npm run test:unit`, `npm run build`, `npm run test:e2e`). If a schematic-only project (`emotiona`, `bloom`, `virtue-crew`) gains raster screenshots, update the expectations in `tests/e2e/home.spec.ts` and `tests/e2e/projects.spec.ts`.
+4. Run full verification (`npm run check`, `npm run test:unit`, `npm run build`, `npm run test:e2e`). If a schematic-only project (`bloom`, `medspread`, `homespace`, `mle`) gains raster screenshots, update the expectations in `tests/e2e/home.spec.ts` and `tests/e2e/projects.spec.ts`.
 
 ## Manual Launch Checklist (Cloudflare Pages & `octadecimal.com` DNS)
 
@@ -105,10 +105,10 @@ Cloudflare Pages project creation, custom domain binding, and DNS cutover are **
    - **Build output directory:** `dist`
    - **Environment variable:** `NODE_VERSION=24`
 3. Trigger the initial production deployment and verify the generated `*.pages.dev` preview URL before touching DNS:
-   - [ ] `/` loads with all 6 projects, theme toggle, `/` command prompt, and optimized WebP thumbnails.
-   - [ ] `/archive/` filters all 7 repos cleanly and `/about/` links to `https://www.dylanheyes.com`.
-   - [ ] All 6 `/projects/<slug>/` routes render screenshots/schematics, lightbox (for screenshot-backed projects), and cyclic prev/next navigation.
-   - [ ] `/robots.txt`, `/sitemap-index.xml`, and `/sitemap-0.xml` return HTTP 200 with expected `https://octadecimal.com/` URLs.
+   - [ ] `/` loads with all 8 featured projects, theme toggle, `/` command prompt, optimized WebP thumbnails, and the filterable 14-repo `#catalog` section (`2026 → 2013`).
+   - [ ] `/about/` links to `https://www.dylanheyes.com` and `/archive/` returns HTTP 301 redirecting to `/#catalog`.
+   - [ ] All 8 `/projects/<slug>/` routes render screenshots/schematics, lightbox (for screenshot-backed projects including Emotiona), and cyclic prev/next navigation.
+   - [ ] `/robots.txt`, `/sitemap-index.xml`, and `/sitemap-0.xml` return HTTP 200 with the 10 expected `https://octadecimal.com/` URLs.
    - [ ] An unknown path (for example `/does-not-exist/`) serves the terminal `404.html` page with HTTP 404 status.
 
 ### 3. `octadecimal.com` DNS Cutover
@@ -118,8 +118,8 @@ Cloudflare Pages project creation, custom domain binding, and DNS cutover are **
 3. Apply the DNS records Cloudflare Pages instructs (CNAME flattening at apex when DNS is hosted on Cloudflare, or the exact CNAME/ALIAS target at your DNS provider) and wait until SSL/TLS status shows **Active**.
 4. **Post-cutover smoke verification:**
    - [ ] `https://octadecimal.com/` returns HTTP 200 over HTTPS with valid TLS.
-   - [ ] `https://octadecimal.com/projects/upshot/`, `/archive/`, and `/about/` return HTTP 200 with canonical trailing-slash URLs.
-   - [ ] `https://octadecimal.com/robots.txt` references `https://octadecimal.com/sitemap-index.xml`, and `sitemap-0.xml` lists all 9 canonical routes.
+   - [ ] `https://octadecimal.com/projects/emotiona/`, `/projects/mle/`, and `/about/` return HTTP 200 with canonical trailing-slash URLs, and `/archive/` returns HTTP 301 to `/#catalog`.
+   - [ ] `https://octadecimal.com/robots.txt` references `https://octadecimal.com/sitemap-index.xml`, and `sitemap-0.xml` lists all 10 canonical routes.
    - [ ] `https://octadecimal.com/og-default.png` and a project WebP `og:image` return HTTP 200.
    - [ ] `https://octadecimal.com/nonexistent-check/` returns HTTP 404 with the custom terminal 404 page.
 

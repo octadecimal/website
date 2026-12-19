@@ -34,8 +34,8 @@ copy the SHA into other files.
   - Shell & sticky header: `npx playwright test tests/e2e/shell.spec.ts`
   - Home page: `npx playwright test tests/e2e/home.spec.ts`
   - Project dossiers: `npx playwright test tests/e2e/projects.spec.ts`
-  - Archive & About pages: `npx playwright test tests/e2e/secondary-pages.spec.ts`
-  - Full 9-route integration audit: `npx playwright test tests/e2e/site-audit.spec.ts`
+  - About page & `/archive/` redirect config: `npx playwright test tests/e2e/secondary-pages.spec.ts`
+  - Full 10-route integration audit: `npx playwright test tests/e2e/site-audit.spec.ts`
 
 ## Branches and pull requests
 

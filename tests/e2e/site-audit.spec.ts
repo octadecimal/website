@@ -6,7 +6,6 @@ const SITE_ORIGIN = 'https://octadecimal.com';
 
 const CANONICAL_ROUTES = [
   '/',
-  '/archive/',
   '/about/',
   '/projects/folkstead/',
   '/projects/upshot/',
@@ -47,8 +46,8 @@ function attachTrackers(page: Page) {
   return { consoleErrors, pageErrors, rawGithubRequests };
 }
 
-test.describe('site-wide 9-route integration audit', () => {
-  test('all 9 canonical routes return 200 with zero errors, trailing-slash internal links, loaded images, and zero raw.githubusercontent.com requests', async ({
+test.describe('site-wide 10-route integration audit', () => {
+  test('all 10 canonical routes return 200 with zero errors, trailing-slash internal links, zero /archive/ links, loaded images, and zero raw.githubusercontent.com requests', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -78,6 +77,7 @@ test.describe('site-wide 9-route integration audit', () => {
         expect(href, `Internal link "${href}" on ${route} must not use legacy query params`).not.toContain(
           '?',
         );
+        expect(href, `Retired /archive/ link found on ${route}`).not.toMatch(/^\/archive(?:\/|$)/);
         const pathWithoutHash = href.split('#')[0] ?? href;
         expect(
           pathWithoutHash.endsWith('/'),
@@ -141,8 +141,9 @@ test.describe('site-wide 9-route integration audit', () => {
 
     const homeLink = page.locator('main a[href="/"]').first();
     await expect(homeLink).toBeVisible();
-    await expect(page.locator('main a[href="/archive/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="/#catalog"]').first()).toBeVisible();
     await expect(page.locator('main a[href="/about/"]').first()).toBeVisible();
+    await expect(page.locator('a[href*="/archive"]')).toHaveCount(0);
 
     // Quick return link navigates back to /
     await homeLink.click();
@@ -181,17 +182,23 @@ test.describe('site-wide 9-route integration audit', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
     await expect(page.locator('#site-theme .t-lbl')).toHaveText('paper');
 
-    // Navigate / -> /projects/upshot/ -> /archive/ -> /about/ -> reload
-    await page.locator('#rows a[href="/projects/upshot/"]').click();
-    await expect(page).toHaveURL(/\/projects\/upshot\/$/);
+    // Navigate / -> /projects/emotiona/ -> /projects/homespace/ -> /projects/mle/ -> /about/ -> reload
+    await page.locator('#rows a[href="/projects/emotiona/"]').click();
+    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
     await expect(page.locator('#site-theme .t-lbl')).toHaveText('paper');
 
-    await page.locator('header nav a[href="/archive/"]').click();
-    await expect(page).toHaveURL(/\/archive\/$/);
+    await page.goto('/projects/homespace/');
+    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
+      'paper',
+    );
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+
+    await page.locator('.p-pager a.next').click();
+    await expect(page).toHaveURL(/\/projects\/mle\/$/);
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
@@ -231,17 +238,17 @@ test.describe('site-wide 9-route integration audit', () => {
 
     await page.goto('/');
 
-    // Direct project slug navigation: upshot
-    await runCommand('upshot');
-    await expect(page).toHaveURL(/\/projects\/upshot\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Upshot');
+    // Direct project slug navigation: emotiona
+    await runCommand('emotiona');
+    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+    await expect(page.locator('#hero-name')).toHaveText('Emotiona');
 
-    // cat folkstead navigation from a project page
-    await runCommand('cat folkstead');
-    await expect(page).toHaveURL(/\/projects\/folkstead\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Folkstead');
+    // cat mle navigation from a project page
+    await runCommand('cat mle');
+    await expect(page).toHaveURL(/\/projects\/mle\/$/);
+    await expect(page.locator('#hero-name')).toHaveText('MLE Platform');
 
-    // open upshot calls window.open with the GitHub URL and prints inline feedback
+    // open chisel (catalog tail repo) calls window.open with the GitHub URL and prints inline feedback
     await page.evaluate(() => {
       const opened: Array<{ url: string; target?: string; features?: string }> = [];
       (window as unknown as Record<string, unknown>)['__openedUrls'] = opened;
@@ -250,7 +257,7 @@ test.describe('site-wide 9-route integration audit', () => {
         return null;
       }) as typeof window.open;
     });
-    await runCommand('open upshot');
+    await runCommand('open chisel');
     const openedUrls = await page.evaluate(
       () =>
         (window as unknown as Record<string, Array<{ url: string; target?: string }>>)[
@@ -259,15 +266,16 @@ test.describe('site-wide 9-route integration audit', () => {
     );
     expect(openedUrls).toEqual([
       {
-        url: 'https://github.com/octadecimal/upshot',
+        url: 'https://github.com/octadecimal/chisel',
         target: '_blank',
         features: 'noopener,noreferrer',
       },
     ]);
-    await expect(page.locator('#cmd-status')).toContainText('https://github.com/octadecimal/upshot');
+    await expect(page.locator('#cmd-status')).toContainText('https://github.com/octadecimal/chisel');
 
-    // ls inline feedback lists all 8 featured projects
+    // ls inline feedback lists all 8 featured projects + catalog count
     await runCommand('ls');
+    await expect(page.locator('#cmd-status')).toContainText('+14 in catalog');
     for (const slug of [
       'folkstead',
       'upshot',
@@ -281,23 +289,29 @@ test.describe('site-wide 9-route integration audit', () => {
       await expect(page.locator('#cmd-status')).toContainText(slug);
     }
 
-    // archive command
-    await runCommand('archive');
-    await expect(page).toHaveURL(/\/archive\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Archive');
+    // catalog command navigates to /#catalog
+    await runCommand('catalog');
+    await expect(page).toHaveURL(/\/#catalog$/);
+    await expect(page.locator('#catalog-heading')).toHaveText('Full project catalog');
 
     // about command
     await runCommand('about');
     await expect(page).toHaveURL(/\/about\/$/);
     await expect(page.locator('#hero-name')).toHaveText('Dylan Heyes');
 
-    // theme paper + help + invalid command inline feedback on /about/
+    // legacy archive command redirects cleanly to /#catalog
+    await runCommand('archive');
+    await expect(page).toHaveURL(/\/#catalog$/);
+    await expect(page.locator('#catalog-heading')).toHaveText('Full project catalog');
+
+    // theme paper + help + invalid command inline feedback
     await runCommand('theme paper');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
     await expect(page.locator('#cmd-status')).toContainText('paper');
 
     await runCommand('help');
     await expect(page.locator('#cmd-status')).toContainText('commands:');
+    await expect(page.locator('#cmd-status')).toContainText('catalog');
     await expect(page.locator('#cmd-status')).toHaveAttribute('data-kind', 'info');
 
     await runCommand('definitely-not-a-command');
@@ -384,7 +398,7 @@ test.describe('site-wide 9-route integration audit', () => {
     const sitemapIndexRes = await request.get('/sitemap-index.xml');
     expect(sitemapIndexRes.status()).toBe(200);
 
-    // dist/sitemap-0.xml and served /sitemap-0.xml list all 9 canonical routes and exclude /404
+    // dist/sitemap-0.xml and served /sitemap-0.xml list all 10 canonical routes and exclude /404 and /archive/
     const sitemapZeroPath = path.join(DIST_DIR, 'sitemap-0.xml');
     expect(fs.existsSync(sitemapZeroPath)).toBe(true);
     const sitemapZeroXml = fs.readFileSync(sitemapZeroPath, 'utf8');
@@ -393,9 +407,17 @@ test.describe('site-wide 9-route integration audit', () => {
     const expectedLocs = CANONICAL_ROUTES.map((route) => `${SITE_ORIGIN}${route}`).sort();
     expect([...locs].sort()).toEqual(expectedLocs);
     expect(locs.some((loc) => loc.includes('/404'))).toBe(false);
+    expect(locs.some((loc) => loc.includes('/archive'))).toBe(false);
 
     const sitemapZeroRes = await request.get('/sitemap-0.xml');
     expect(sitemapZeroRes.status()).toBe(200);
+
+    // dist/_redirects maps retired /archive routes cleanly to /#catalog
+    const redirectsPath = path.join(DIST_DIR, '_redirects');
+    expect(fs.existsSync(redirectsPath)).toBe(true);
+    const redirectsText = fs.readFileSync(redirectsPath, 'utf8');
+    expect(redirectsText).toContain('/archive /#catalog 301');
+    expect(redirectsText).toContain('/archive/ /#catalog 301');
   });
 
   test('desktop and mobile viewports have zero horizontal overflow and >= 44px tap targets across all routes', async ({
@@ -447,7 +469,7 @@ test.describe('site-wide 9-route integration audit', () => {
           };
         });
 
-        expect(metrics.navLinks.length, `Primary nav links present on ${route}`).toBe(3);
+        expect(metrics.navLinks.length, `Primary nav links present on ${route}`).toBe(2);
         expect(metrics.themeButtons.length, `Theme button present on ${route}`).toBe(1);
 
         expect(
@@ -530,14 +552,16 @@ test.describe('site-wide 9-route integration audit', () => {
     }
   });
 
-  test('shares consistent terminal .d-rows styling between / and /archive/', async ({ page }) => {
+  test('shares consistent terminal .d-rows styling between featured #rows and #catalog-rows on /', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'networkidle' });
 
-    const sampleRowStyle = async (route: string) => {
-      await page.goto(route, { waitUntil: 'networkidle' });
-      return page.evaluate(() => {
-        const list = document.querySelector('ul.d-rows');
-        const link = document.querySelector('ul.d-rows li:nth-child(2) a');
+    const { featuredRow, catalogRow } = await page.evaluate(() => {
+      const sample = (selector: string) => {
+        const list = document.querySelector(selector);
+        const link = list?.querySelector('li:nth-child(2) a');
         const idx = link?.querySelector('.idx');
         const name = link?.querySelector('.n');
         const desc = link?.querySelector('.d');
@@ -561,14 +585,16 @@ test.describe('site-wide 9-route integration audit', () => {
           descFontSize: descStyle.fontSize,
           descColor: descStyle.color,
         };
-      });
-    };
+      };
 
-    const homeRow = await sampleRowStyle('/');
-    const archiveRow = await sampleRowStyle('/archive/');
+      return {
+        featuredRow: sample('ul#rows.d-rows'),
+        catalogRow: sample('ul#catalog-rows.d-rows'),
+      };
+    });
 
-    expect(homeRow).not.toBeNull();
-    expect(archiveRow).not.toBeNull();
-    expect(archiveRow).toEqual(homeRow);
+    expect(featuredRow).not.toBeNull();
+    expect(catalogRow).not.toBeNull();
+    expect(catalogRow).toEqual(featuredRow);
   });
 });
