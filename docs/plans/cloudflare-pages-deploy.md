@@ -69,6 +69,33 @@ Rules:
 - `README.md` documents the 7-step manual owner runbook for Cloudflare Pages Direct Upload (`npx wrangler pages project create octadecimal-website --production-branch main`, `Account → Cloudflare Pages → Edit` token, GitHub Secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`, Variables `CLOUDFLARE_PAGES_PROJECT` / `CLOUDFLARE_DEPLOY_ENABLED=true`, pre-DNS `.pages.dev` checks, pre-cutover origin/binding audit + `octadecimal.com` apex binding + proxied `www` `301` Redirect Rule + Always Use HTTPS + `curl -I` smoke checks, two-tier rollback, and `main` Ruleset setup) while preserving the 10-route, 8-dossier, and `/archive/` `301` launch checks.
 - `AGENTS.md` documents CI-gated Direct Upload in `.github/workflows/ci.yml` (`Verify site`, `Deploy preview`, `Deploy production`, `CLOUDFLARE_DEPLOY_ENABLED=true`), shared site-wide ownership of `public/_headers`, `public/_redirects`, `.github/workflows/ci.yml`, `.github/workflows/plans-check.yml`, `README.md`, and `AGENTS.md`, and the `main` GitHub Ruleset policy (`Verify site` and `plans-check` required with `0` approvals for solo `merge on green`; conditional deploy jobs never required; never bypass once enabled).
 
+### Slice 4: Harden `_headers` unit and `/_astro/` asset E2E checks
+
+- **Status:** proposed
+
+**Outcome** `tests/unit/headers.test.ts` and `tests/e2e/deploy-assets.spec.ts` reject invalid Cloudflare Pages `_headers` rules, guarantee no `noindex` rule can ever match any `octadecimal.com` path, and fail if `/` loads any font outside `/_astro/`.
+
+Found in post-merge review of PR #15 (`cloudflare-pages-deploy/1`). The shipped `public/_headers` file itself is valid; these follow-ups tighten the verification suites against three missed adversarial cases:
+
+- **Apex `noindex` coverage (`tests/unit/headers.test.ts`):** Source: `docs/plans/cloudflare-pages-deploy.md`, Slice 1 (Decision 3), `"verifies https://octadecimal.com is never matched by a noindex rule"`. Currently only three URLs (`/`, `/about/`, `/projects/folkstead/`) are sampled, so a relative `noindex` rule such as `/projects/upshot/*` or `https://octadecimal.com/projects/emotiona/*` passes the suite. Update the test to assert that every rule emitting `X-Robots-Tag` containing `noindex` is host-scoped to a non-`octadecimal.com` host (never a relative path and never matching `octadecimal.com`).
+- **Cloudflare `_headers` parser strictness (`tests/unit/headers.test.ts`):** Source: `docs/plans/cloudflare-pages-deploy.md`, Slice 1, `"validates Cloudflare Pages _headers structural limits (<= 100 rules, <= 2000 characters per line, valid indented Header: Value pairs, no malformed rule blocks)"`. The parser currently accepts `http://` rule patterns and patterns with multiple `*` wildcards, both of which Wrangler rejects as invalid header rules. Update the parser (and add unit test cases) to accept only relative `/` or `https://` patterns and reject patterns containing more than one `*` wildcard.
+- **Full font response coverage (`tests/e2e/deploy-assets.spec.ts`):** Source: `docs/plans/cloudflare-pages-deploy.md`, Slice 1, `"checks that built stylesheet/script/image/font assets emitted by Astro on / resolve under /_astro/ so the /_astro/* cache rule matches real build output"`. The response listener currently records only `/_astro/` URLs and checks `.some()` for `.woff2?`, silently ignoring any font loaded from outside `/_astro/`. Record all same-origin font responses on `/` and assert that at least one font loads and every loaded font resolves under `/_astro/` with HTTP `200`.
+
+**Verify** `npm run check`, `npm run test:unit`, `npm run build`, `npx playwright test tests/e2e/deploy-assets.spec.ts`, and `npm run upshot -- plans check` all exit 0.
+
+### Slice 5: Harden CI workflow unit tests against inverted or weakened guards
+
+- **Status:** proposed
+
+**Outcome** `tests/unit/workflow.test.ts` structurally verifies the guard conditions, failure calls, and job `if:` expressions in `.github/workflows/ci.yml` so inverted or weakened security and freshness checks fail Vitest deterministically.
+
+Found in post-merge review of PR #16 (`cloudflare-pages-deploy/2`). `.github/workflows/ci.yml` itself matches Slice 2; these follow-ups tighten `tests/unit/workflow.test.ts` against two missed adversarial cases:
+
+- **Guard logic and failure enforcement (`tests/unit/workflow.test.ts`):** Source: `docs/plans/cloudflare-pages-deploy.md`, Slice 2, `"enforce workflow invariants deterministically in Vitest"` (`deploy-production` enforces `refs/heads/main`, verifies `${{ github.sha }}` matches live `refs/heads/main` HEAD before deploying, verifies `pages-environment == 'production'`; `deploy-preview` verifies `pages-environment == 'preview'`; both check required secrets before calling Wrangler). Current assertions only check substring presence inside step text, allowing inverted comparisons (`!=` → `=`, `!==` → `===`, `||` → `&&`) or non-failing calls (`core.setFailed` → `core.info`) to pass. Tighten assertions (or test parsed guard helpers) so mutating the secret validation operator, branch guard comparison, HEAD freshness comparison/`core.setFailed`, or `pages-environment` expected value/operator fails `workflow.test.ts`.
+- **Job `if:` boolean structure (`tests/unit/workflow.test.ts`):** Source: `docs/plans/cloudflare-pages-deploy.md`, Slice 2 & Decision 1, `"`deploy-preview` enforces the same-repo fork guard (`head.repo.full_name == github.repository`)"`, `"Both `deploy-preview` and `deploy-production` depend on `needs: verify`"`, and `"only verified dist/ artifacts reach Cloudflare Pages"`. Job `if:` expressions are currently checked with `toContain` on individual fragments, so weakening `&&` to `||` in `deploy-preview` or prefixing `always() &&` in `deploy-production` still passes. Assert the full normalized `if:` boolean expressions (and explicitly reject `always()`, `failure()`, or `||`-weakened fork/gate guards).
+
+**Verify** `npm run check`, `npm run test:unit` (including `tests/unit/workflow.test.ts`), `npm run build`, `npm run test:e2e`, and `npm run upshot -- plans check` all exit 0.
+
 ## Considered and set aside
 
 - **Cloudflare Pages Git Integration (Decision 1):** Rejected because connecting the repo directly in Cloudflare causes double builds (GitHub Actions + Cloudflare) and deploys `main` in parallel with GitHub Playwright E2E instead of gating production deployments on verified E2E runs.
