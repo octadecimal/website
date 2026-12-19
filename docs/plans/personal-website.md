@@ -93,28 +93,17 @@ Rules:
 
 ### Slice 5: Site-wide integration, SEO/OG verification & launch readiness
 
-- **Status:** in progress
+- **Status:** merged in #7
 - **Merge:** on green
 - **Depends on:** Slice 2, Slice 3, Slice 4
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
+Wired `@astrojs/sitemap`, `public/robots.txt`, and a terminal-styled `src/pages/404.astro` inside `BaseLayout.astro`, added the site-wide 9-route + 404 Playwright audit in `tests/e2e/site-audit.spec.ts`, and updated `README.md` with Astro workflows, local screenshot instructions, and the manual Cloudflare Pages and `octadecimal.com` DNS cutover/rollback checklist.
 
-**Outcome** The complete 9-route static site is verified end-to-end across routes, themes, command-bar navigation, SEO/OG/sitemap outputs, and desktop/mobile viewports, with a terminal-styled 404 page and an updated `README.md` documenting Astro workflows and manual Cloudflare Pages launch steps.
+Rules:
 
-**Changes for members** Adds sitemap, `robots.txt`, and a helpful terminal-styled 404 page, and confirms every link, image, command, theme transition, and social preview tag works cleanly across the entire site.
-
-The slice covers:
-
-- Adding `@astrojs/sitemap` in `astro.config.mjs` and `public/robots.txt` pointing to `https://octadecimal.com/sitemap-index.xml`, plus `src/pages/404.astro` inside `BaseLayout.astro` with a terminal not-found message and quick return to `/` (Decisions 4, 9).
-- Adding `tests/e2e/site-audit.spec.ts` verifying across all 9 canonical routes (`/`, `/archive/`, `/about/`, and all 6 `/projects/<slug>/`) plus `/404`:
-  - HTTP 200 on all 9 routes, zero console errors, zero uncaught page errors, zero broken internal links (and all internal links using the canonical trailing-slash convention), zero broken images (`naturalWidth > 0`), and zero network requests to `raw.githubusercontent.com` (Decisions 6, 8, 9).
-  - Theme persistence across full multi-page navigation (`/` -> `/projects/upshot/` -> `/archive/` -> `/about/` -> reload) without FOUC (Decision 3).
-  - `/` command bar navigation and inline feedback (`upshot`, `cat folkstead`, `open upshot`, `ls`, `archive`, `about`, `home`, `theme paper`, `help`, invalid command) across routes (Decisions 3, 8).
-  - Built HTML SEO/OG and crawl checks: unique `<title>`, `<meta name="description">`, trailing-slash canonical URLs under `https://octadecimal.com/`, absolute local `og:image` URLs, `dist/robots.txt` pointing to `https://octadecimal.com/sitemap-index.xml`, `dist/sitemap-index.xml` referencing `https://octadecimal.com/sitemap-0.xml`, and `dist/sitemap-0.xml` listing all 9 canonical routes (Decisions 6, 9).
-  - Desktop (`1280×800`) and mobile (`390×844`) zero horizontal overflow (`scrollWidth <= clientWidth`), shared terminal row styling consistency between `/` and `/archive/`, and `>= 44px` tap target checks on primary nav, theme toggle, and filter/tab controls (Decisions 3, 5, 7).
-- Updating `README.md` to document the Astro architecture, local commands (`npm run dev`, `npm run check`, `npm run test:unit`, `npm run build`, `npm run test:e2e`), how to add/update project screenshots in `src/assets/projects/`, and the manual post-merge Cloudflare Pages setup + `octadecimal.com` DNS cutover checklist (Decision 9 — never automated in CI or PRs).
-
-**Verify** Full `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` (including `site-audit.spec.ts`) pass locally and in CI; `dist/robots.txt` references `https://octadecimal.com/sitemap-index.xml`, `dist/sitemap-index.xml` references `https://octadecimal.com/sitemap-0.xml`, and `dist/sitemap-0.xml` lists all 9 canonical `https://octadecimal.com/...` routes; `npm run upshot -- plans check` exits 0.
+- `astro.config.mjs` runs `@astrojs/sitemap` with a filter excluding `/404` so `dist/sitemap-index.xml` references `https://octadecimal.com/sitemap-0.xml` and `dist/sitemap-0.xml` lists only the 9 canonical trailing-slash `https://octadecimal.com/...` routes, paired with `public/robots.txt` and `src/pages/404.astro` (`dist/404.html`).
+- `tests/e2e/site-audit.spec.ts` enforces site-wide invariants across all 9 canonical routes plus `404.html`/unknown routes: HTTP 200/404 handling, zero console/page errors, canonical trailing-slash internal links, loaded local images with zero `raw.githubusercontent.com` requests, no-FOUC theme persistence across multi-page navigation and reload, `/` command bar routing and feedback, built HTML SEO/OG/robots/sitemap outputs, shared `.d-rows` styling between `/` and `/archive/`, desktop/mobile zero horizontal overflow, and `>= 44px` tap targets.
+- Cloudflare Pages connection, custom domain binding, and `octadecimal.com` DNS cutover/rollback remain manual post-merge launch steps documented in `README.md`, never automated in PRs or CI.
 
 ## Considered and set aside
 
