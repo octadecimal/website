@@ -31,25 +31,15 @@ The Astro rebuild (`personal-website`) established local and CI verification, bu
 
 ### Slice 1: Edge headers (`public/_headers`) & static build/header verification
 
-- **Status:** in progress
+- **Status:** merged in #15
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/12 (ae2f7108fa09e5779de4113ed7da35538a320ebe) on Dec 18, 2026.
+Added Cloudflare Pages edge headers in `public/_headers` (copied verbatim to `dist/_headers` by Astro) with immutable `/_astro/*` caching, baseline security headers on `/*` without a brittle `Content-Security-Policy`, and `X-Robots-Tag: noindex` on `https://:project.pages.dev/*`, backed by dedicated `tests/unit/headers.test.ts` and `tests/e2e/deploy-assets.spec.ts` specs.
 
-**Outcome** Astro ships a validated `public/_headers` file verbatim into `dist/_headers` that enforces immutable `/_astro/*` asset caching, baseline security headers on all routes without breaking `BaseLayout.astro`'s inline theme script or `data:` favicon, and `X-Robots-Tag: noindex` on Cloudflare's `.pages.dev` production alias, verified by dedicated unit and Playwright specs.
+Rules:
 
-**Changes for members** Once deployed to Cloudflare Pages, visitors' browsers cache `/_astro/*` bundles, WebP media, and self-hosted fonts immutably across navigations, every response carries hardened security headers, and search engines do not index the `.pages.dev` alias alongside `octadecimal.com`.
-
-The slice covers:
-
-- Adding `public/_headers` (leaving `public/_redirects`, `public/robots.txt`, and `public/og-default.png` untouched) with Cloudflare Pages `_headers` rules (Decision 3):
-  - `/_astro/*`: `Cache-Control: public, max-age=31536000, immutable` covering Astro's content-hashed JS, CSS, WebP, and `@fontsource` assets.
-  - `/*`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and `Permissions-Policy: camera=(), microphone=(), geolocation=()`, explicitly omitting `Content-Security-Policy` so `BaseLayout.astro`'s inline no-FOUC theme script and `data:image/svg+xml` favicon stay maintenance-free.
-  - `https://:project.pages.dev/*`: `X-Robots-Tag: noindex` (Cloudflare Pages' documented host placeholder syntax covering the production `<project>.pages.dev` alias regardless of chosen project name, while Cloudflare automatically sends `X-Robots-Tag: noindex` on `<deployment>.<project>.pages.dev` preview URLs and leaves `octadecimal.com` indexable).
-- Adding a dedicated Vitest suite in `tests/unit/headers.test.ts` (avoiding edits to `tests/unit/content.test.ts`) that parses `public/_headers` and validates Cloudflare Pages `_headers` structural limits (<= 100 rules, <= 2000 characters per line, valid indented `Header: Value` pairs, no malformed rule blocks), asserts every required header rule and value is present, asserts no `Content-Security-Policy` header is emitted, and verifies `https://octadecimal.com` is never matched by a `noindex` rule (Decision 3).
-- Adding a dedicated Playwright build-output spec in `tests/e2e/deploy-assets.spec.ts` (avoiding edits to `tests/e2e/site-audit.spec.ts` or `tests/e2e/secondary-pages.spec.ts`) that runs after `npm run build` to assert `dist/_headers` exists and matches `public/_headers` byte-for-byte, and checks that built stylesheet/script/image/font assets emitted by Astro on `/` resolve under `/_astro/` so the `/_astro/*` cache rule matches real build output (Decision 3).
-
-**Verify** `npm run check`, `npm run test:unit` (including `tests/unit/headers.test.ts`), `npm run build`, `npm run test:e2e` (including `npx playwright test tests/e2e/deploy-assets.spec.ts`), and `npm run upshot -- plans check` all exit 0.
+- `public/_headers` sets `Cache-Control: public, max-age=31536000, immutable` on `/_astro/*`, baseline security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`) on `/*` with no `Content-Security-Policy` header, and `X-Robots-Tag: noindex` on `https://:project.pages.dev/*` while leaving `octadecimal.com` indexable and `public/_redirects`, `public/robots.txt`, and `public/og-default.png` untouched.
+- `tests/unit/headers.test.ts` validates Cloudflare Pages `_headers` limits (`<= 100` rules, `<= 2000` chars/line), required rules/values, and `octadecimal.com` indexability; `tests/e2e/deploy-assets.spec.ts` asserts `dist/_headers` matches `public/_headers` byte-for-byte and built CSS/JS/image/font assets on `/` resolve under `/_astro/`.
 
 ### Slice 2: CI-gated Cloudflare Pages Direct Upload workflow
 
