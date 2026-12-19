@@ -108,28 +108,16 @@ The slice covers:
 
 ### Slice 4: Archive & About pages (`/archive`, `/about`)
 
-- **Status:** in progress
+- **Status:** merged in #4
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
+Added static `/archive/` and `/about/` pages inside `BaseLayout.astro`, delivering the 7-repo `.d-rows` archive index with domain filtering and live counts (`src/scripts/archive-filter.ts`) alongside the `$ man dylan-heyes` craft/bio page with an explicit résumé handoff to `https://www.dylanheyes.com`, verified by `tests/e2e/secondary-pages.spec.ts`.
 
-**Outcome** `/archive` and `/about` ship as static pages inside `BaseLayout.astro`, delivering the filterable 7-repo archive index and the `$ man dylan-heyes` craft/bio page with a clean handoff to `dylanheyes.com` for full résumé details.
+Rules:
 
-**Changes for members** Visitors can browse and filter the 7 earlier public repositories at `/archive` and read Dylan's engineering craft, focus areas, core stack, and links at `/about`, with direct handoff to `dylanheyes.com` for work history and printable résumé downloads.
-
-The slice covers:
-
-- Implementing `src/pages/archive.astro` and `src/scripts/archive-filter.ts` (owning these files and `tests/e2e/secondary-pages.spec.ts` exclusively):
-  - `$ ls -la ~/archive` kicker, `<h1 id="hero-name">Archive</h1>`, live visible repo count (`7 public repositories`), intro copy, and `aria-pressed` domain filter controls (`all`, `games`, `frameworks`, `libraries`) with `>= 44px` tap targets.
-  - 7-row index consuming Slice 1's shared `src/styles/index-rows.css` row primitives (referenced from `mockups/personal-website/2.html` so `/archive/` matches Home's terminal row rhythm without cross-slice file overlap: repo name, domain badge, language indicator, description, external GitHub `↗` link), sourced from `src/data/site.ts` and fully visible when JavaScript is disabled (Decision 7).
-- Implementing `src/pages/about.astro`:
-  - `$ man dylan-heyes` header (`OCTADECIMAL(1) · LAS VEGAS, NV`), `<h1 id="hero-name">Dylan Heyes</h1>` + role subtitle, extended bio prose, 4 focus area cards, Core Stack chips, and Elsewhere links (`GitHub`, `LinkedIn`, `dylanheyes.com`).
-  - Explicit Résumé handoff panel directing visitors to `https://www.dylanheyes.com` for full work history, patent details, and PDF/DOCX résumé downloads without duplicating résumé content (Decisions 1, 7).
-- Passing `activeNav`, `stuckLabel` (`Archive` / `About`), and per-page `<title>` and `<meta name="description">` into `BaseLayout.astro` so the shrinking sticky header, theme switcher, and `/` command prompt work identically on both routes (Decisions 3, 7).
-- Adding `tests/e2e/secondary-pages.spec.ts` verifying `/archive` domain filtering (`all` = 7, `games` = 3, `frameworks` = 3, `libraries` = 1) and live count updates, `/about` sections and `dylanheyes.com` handoff link, sticky header scroll handoff, and responsive layout at `1280×800` and `390×844`.
-
-**Verify** `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` (including `secondary-pages.spec.ts`) pass with zero console errors or horizontal overflow; `npm run upshot -- plans check` exits 0.
+- `/archive/` sources `ARCHIVE_REPOS` and `ARCHIVE_DOMAINS` from `src/data/site.ts`, renders all 7 repositories visible without JavaScript using `src/styles/index-rows.css` `.d-rows` primitives, and filters client-side via `aria-pressed` `>= 44px` domain buttons (`all`, `games`, `frameworks`, `libraries`).
+- `/about/` presents Dylan's bio, 4 focus areas, Core Stack chips, Elsewhere links, and an explicit résumé handoff to `https://www.dylanheyes.com` without duplicating full work history or patent details.
 
 ### Slice 5: Site-wide integration, SEO/OG verification & launch readiness
 
