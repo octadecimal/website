@@ -19,6 +19,7 @@ const CANONICAL_ROUTES = [
   '/projects/mesh/',
   '/projects/quietly/',
   '/projects/spacer/',
+  '/projects/storm/',
   '/projects/bloom-unity/',
   '/projects/o8/',
   '/projects/slotr/',
@@ -28,6 +29,11 @@ const CANONICAL_ROUTES = [
   '/projects/cs-genetic-reelstrips/',
   '/projects/octane-core/',
   '/projects/hx-neato-core/',
+  '/projects/alchemical/',
+  '/projects/voyage/',
+  '/projects/nodebend/',
+  '/projects/curvebend/',
+  '/projects/tilebreeze/',
   '/projects/breeze/',
 ] as const;
 
@@ -199,6 +205,7 @@ test.describe('site-wide 10-route integration audit', () => {
     // Navigate / -> /projects/emotiona/ -> /projects/homespace/ -> /projects/mle/ -> /about/ -> reload
     await page.locator('#rows a[href="/projects/emotiona/"]').click();
     await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+    await page.waitForLoadState('domcontentloaded');
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
@@ -213,6 +220,7 @@ test.describe('site-wide 10-route integration audit', () => {
 
     await page.locator('.p-pager a.next').click();
     await expect(page).toHaveURL(/\/projects\/mle\/$/);
+    await page.waitForLoadState('domcontentloaded');
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
@@ -243,6 +251,7 @@ test.describe('site-wide 10-route integration audit', () => {
     const tracker = attachTrackers(page);
 
     async function runCommand(cmd: string) {
+      await page.waitForLoadState('load');
       await page.keyboard.press('/');
       const input = page.locator('#cmd');
       await expect(input).toBeFocused();
@@ -287,7 +296,7 @@ test.describe('site-wide 10-route integration audit', () => {
     ]);
     await expect(page.locator('#cmd-status')).toContainText('https://github.com/octadecimal/chisel');
 
-    // ls inline feedback lists all 22 projects
+    // ls inline feedback lists all 28 projects
     await runCommand('ls');
     for (const slug of [
       'folkstead',
@@ -298,6 +307,12 @@ test.describe('site-wide 10-route integration audit', () => {
       'homespace',
       'mle',
       'ww-daybed',
+      'storm',
+      'alchemical',
+      'voyage',
+      'nodebend',
+      'curvebend',
+      'tilebreeze',
       'breeze',
       'chisel',
     ]) {

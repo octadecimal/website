@@ -1,0 +1,63 @@
+---
+index: "23"
+name: "Alchemical"
+repo: "octadecimal/alchemical"
+defaultBranch: "master"
+category: "Games & Math"
+categorySlug: "games-math"
+status: "archive"
+year: "2014"
+tagline: "ActionScript 3 PureMVC game client paired with a Haxe server and subsystem initialization pipeline."
+homeTagline: "AS3 PureMVC game client with Haxe server & subsystems."
+summary: "A 2014 multi-target game architecture pairing a PureMVC ActionScript 3 / Adobe AIR client (graphics, input, resources, UI, and world subsystems) with a Haxe server runtime and shell build tooling."
+homeSummary: "Multi-target game architecture pairing a PureMVC ActionScript 3 / AIR client with isolated Graphics, Input, Resources, UI, and World subsystems alongside a Haxe server."
+peekCaption: "PureMVC subsystem pipeline, AS3 client & Haxe server"
+primaryLanguage: "ActionScript"
+languageColor: "#e34c26"
+languages:
+  - name: "ActionScript"
+    percent: 76
+    color: "#e34c26"
+  - name: "Haxe"
+    percent: 22
+    color: "#ea8220"
+  - name: "Shell"
+    percent: 2
+    color: "#7ee787"
+stack:
+  - "ActionScript 3"
+  - "Haxe"
+  - "PureMVC"
+  - "Adobe AIR"
+homeStack:
+  - "ActionScript 3"
+  - "Haxe"
+  - "PureMVC"
+  - "AIR"
+highlights:
+  - "Ordered MStartup → MCreateSubsystems → MInitializeSubsystems PureMVC macro pipeline"
+  - "Isolated Graphics, Input, Resources, UI, and World client subsystems"
+  - "Multi-target client/ (AS3), server/ (Haxe), and tools/ workspace layout"
+layers:
+  - name: "PureMVC Startup"
+    detail: "ApplicationFacade, MStartup, MCreateSubsystems & CNotifySystemReady"
+  - name: "Client Subsystems"
+    detail: "Graphics, Input, Resources, UI, World & ScrollableImage.as"
+  - name: "Server & Tooling"
+    detail: "Haxe server runtime, application.xml & shell build scripts"
+media:
+  - label: "subsystems.png"
+    src: "../../assets/projects/alchemical-1.png"
+    caption: "Ordered PureMVC startup and subsystem initialization macro-command pipeline."
+    objectPosition: "left top"
+  - label: "client-display.png"
+    src: "../../assets/projects/alchemical-2.png"
+    caption: "Client subsystem modules, Fonts.as registry, and ScrollableImage display surface."
+    objectPosition: "left top"
+  - label: "multi-target.png"
+    src: "../../assets/projects/alchemical-3.png"
+    caption: "Client (ActionScript 3), server (Haxe), and tools workspace architecture."
+    objectPosition: "left top"
+githubUrl: "https://github.com/octadecimal/alchemical"
+accentHex: "#f59e0b"
+---

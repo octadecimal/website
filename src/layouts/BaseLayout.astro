@@ -9,6 +9,7 @@ import '../styles/index-rows.css';
 
 import { getCollection } from 'astro:content';
 import BrandMark from '../components/BrandMark.astro';
+import UpshotBadge from '../components/UpshotBadge.astro';
 import { CATALOG_REPOS, SITE_URL, SOURCE_REPO_URL } from '../data/site';
 import { DEFAULT_COMMAND_PROJECTS, type CommandProject } from '../lib/commands';
 
@@ -162,10 +163,13 @@ const commandCatalog: readonly CommandProject[] = CATALOG_REPOS.map((repo) => ({
       <p class="d-status" id="cmd-status" role="status" aria-live="polite"></p>
 
       <footer class="d-foot">
-        <span>{commandProjects.length} projects (2013–2026).</span>
-        <a href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer"
-          >source: octadecimal/website ↗</a
-        >
+        <div class="d-foot-meta">
+          <span>{commandProjects.length} projects (2009–2026).</span>
+          <a href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer"
+            >source: octadecimal/website ↗</a
+          >
+        </div>
+        <UpshotBadge />
       </footer>
     </div>
 
@@ -473,12 +477,19 @@ const commandCatalog: readonly CommandProject[] = CATALOG_REPOS.map((repo) => ({
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 8px 20px;
+    gap: 12px 20px;
     font-size: 13.5px;
     color: var(--dim);
   }
 
-  .d-foot a {
+  .d-foot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+  }
+
+  .d-foot-meta a {
     color: var(--muted);
     text-underline-offset: 4px;
     display: inline-flex;
@@ -486,7 +497,7 @@ const commandCatalog: readonly CommandProject[] = CATALOG_REPOS.map((repo) => ({
     align-items: center;
   }
 
-  .d-foot a:hover {
+  .d-foot-meta a:hover {
     color: var(--strong);
   }
 
