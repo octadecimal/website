@@ -8,6 +8,7 @@ import '../styles/tokens.css';
 import '../styles/index-rows.css';
 
 import { getCollection } from 'astro:content';
+import BrandMark from '../components/BrandMark.astro';
 import { CATALOG_REPOS, SITE_URL, SOURCE_REPO_URL } from '../data/site';
 import { DEFAULT_COMMAND_PROJECTS, type CommandProject } from '../lib/commands';
 
@@ -58,9 +59,6 @@ const commandCatalog: readonly CommandProject[] = CATALOG_REPOS.map((repo) => ({
   name: repo.name,
   githubUrl: repo.githubUrl,
 }));
-
-const faviconHref =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090C0A'/%3E%3Ctext x='7' y='23' font-family='monospace' font-size='20' font-weight='700' fill='%237EE787'%3E%3E%3C/text%3E%3C/svg%3E";
 ---
 
 <!doctype html>
@@ -71,7 +69,9 @@ const faviconHref =
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:site_name" content="octadecimal" />
     <meta property="og:type" content={ogType} />
@@ -106,7 +106,10 @@ const faviconHref =
         <div class="d-top-inner">
           <div class="d-brand-wrap">
             <a class="d-brand" href="/">
-              <span class="host">octadecimal</span><span class="tilde">:~</span>
+              <BrandMark class="d-brand-mark" />
+              <span class="d-brand-word"
+                ><span class="host">octadecimal</span><span class="tilde">:~</span></span
+              >
             </a>
             <a class="d-stuck-name" href="#top" id="stuck-name" tabindex="-1">
               <span class="sep" aria-hidden="true">/</span>
@@ -243,7 +246,7 @@ const faviconHref =
     min-height: 44px;
     display: inline-flex;
     align-items: center;
-    gap: 1px;
+    gap: 8px;
     color: var(--strong);
     font-weight: 600;
     text-decoration: none;
@@ -251,6 +254,12 @@ const faviconHref =
     font-size: 15px;
     white-space: nowrap;
     flex: none;
+  }
+
+  .d-brand-word {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
   }
 
   .d-brand .host {
@@ -263,6 +272,17 @@ const faviconHref =
 
   .d-header-wrap.stuck .d-brand {
     font-size: 13.5px;
+    gap: 7px;
+  }
+
+  .d-header-wrap.stuck .d-brand :global(.d-brand-mark) {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+  }
+
+  .d-header-wrap.stuck .d-brand :global(.d-brand-mark .mark-dot) {
+    opacity: 0.72;
   }
 
   .d-header-wrap.stuck .d-brand .host {
