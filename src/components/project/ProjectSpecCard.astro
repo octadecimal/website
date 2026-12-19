@@ -1,0 +1,181 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  project: CollectionEntry<'projects'>['data'];
+}
+
+const { project } = Astro.props;
+---
+
+<div class="spec-card">
+  <dl class="spec-dl">
+    <div>
+      <dt>repo</dt>
+      <dd>{project.repo}</dd>
+    </div>
+    <div>
+      <dt>status</dt>
+      <dd>{project.status}</dd>
+    </div>
+    <div>
+      <dt>domain</dt>
+      <dd>{project.category}</dd>
+    </div>
+    <div>
+      <dt>year</dt>
+      <dd>{project.year}</dd>
+    </div>
+    {
+      project.license && (
+        <div>
+          <dt>license</dt>
+          <dd>{project.license}</dd>
+        </div>
+      )
+    }
+  </dl>
+
+  <div>
+    <h2 class="sec-h"><b>$</b> languages</h2>
+    <div class="lang-bar" aria-hidden="true">
+      {
+        project.languages.map((lang) => (
+          <div style={`width:${lang.percent}%;background:${lang.color}`} />
+        ))
+      }
+    </div>
+    <ul class="lang-list">
+      {
+        project.languages.map((lang) => (
+          <li>
+            <span>
+              <span class="lang-dot" style={`background:${lang.color}`} aria-hidden="true" />
+              {lang.name}
+            </span>
+            <span class="lang-pct">{lang.percent}%</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div>
+    <h2 class="sec-h"><b>$</b> stack</h2>
+    <ul class="stack-tags">
+      {
+        project.stack.map((item) => (
+          <li>{item}</li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .spec-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .spec-dl {
+    display: grid;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+
+  .spec-dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .spec-dl div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .spec-dl dt {
+    color: var(--dim);
+    flex: none;
+  }
+
+  .spec-dl dd {
+    color: var(--strong);
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sec-h {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sec-h b {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .lang-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface-alt);
+    gap: 1px;
+  }
+
+  .lang-list {
+    margin-top: 10px;
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .lang-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lang-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+
+  .lang-pct {
+    color: var(--muted);
+  }
+
+  .stack-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .stack-tags li {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 8px;
+  }
+</style>

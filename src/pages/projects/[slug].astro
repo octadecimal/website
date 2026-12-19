@@ -1,0 +1,475 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectMediaViewer from '../../components/project/ProjectMediaViewer.astro';
+import ProjectSpecCard from '../../components/project/ProjectSpecCard.astro';
+import { PROFILE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('projects')).sort((a, b) =>
+    a.data.index.localeCompare(b.data.index),
+  );
+
+  return entries.map((project, index) => {
+    const prev = entries[(index - 1 + entries.length) % entries.length]!;
+    const next = entries[(index + 1) % entries.length]!;
+    return {
+      params: { slug: project.id },
+      props: {
+        project,
+        prev,
+        next,
+        totalCount: String(entries.length).padStart(2, '0'),
+      },
+    };
+  });
+}
+
+export interface Props {
+  project: CollectionEntry<'projects'>;
+  prev: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+  totalCount: string;
+}
+
+const { project, prev, next, totalCount } = Astro.props;
+const { data } = project;
+
+const heroMedia = data.media[0];
+const ogImage = heroMedia
+  ? (
+      await getImage({
+        src: heroMedia.src,
+        width: 1200,
+        format: 'webp',
+      })
+    ).src
+  : undefined;
+
+const liveLabel = data.liveUrl
+  ? data.liveUrl.replace(/^https?:\/\/(?:www\.)?/i, '').replace(/\/+$/, '')
+  : undefined;
+
+const cloneCommand = `git clone https://github.com/${data.repo}.git`;
+---
+
+<BaseLayout
+  title={`${data.name} — ${PROFILE.name} (@${PROFILE.handle})`}
+  description={data.summary}
+  activeNav="projects"
+  stuckLabel={data.name}
+  promptPlaceholder="jump to project, home, or help"
+  ogImage={ogImage}
+  ogType="article"
+>
+  <div class="crumb-bar">
+    <a href="/">← all projects</a>
+    <span class="d-cmd"><b>$</b> cat projects/{project.id}/README.md</span>
+  </div>
+
+  <header class="p-title-row">
+    <div class="p-heading">
+      <div class="p-kicker">
+        <span>{data.index} / {totalCount}</span>
+        <span aria-hidden="true">·</span>
+        <span>{data.category}</span>
+        <span class="st">{data.status}</span>
+      </div>
+      <h1 class="p-h1" id="hero-name">{data.name}</h1>
+      <p class="p-tagline">{data.tagline}</p>
+    </div>
+
+    <div class="p-actions">
+      <a
+        class="btn primary"
+        href={data.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub ↗
+      </a>
+      {
+        data.liveUrl && liveLabel && (
+          <a
+            class="btn live"
+            href={data.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {liveLabel} ↗
+          </a>
+        )
+      }
+      <button
+        type="button"
+        class="btn clone"
+        id="copy-clone"
+        data-clone-cmd={cloneCommand}
+      >
+        $ git clone
+      </button>
+      <span class="sr-only" id="copy-clone-status" role="status" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <ProjectMediaViewer
+    projectId={project.id}
+    name={data.name}
+    repo={data.repo}
+    layers={data.layers}
+    media={data.media}
+  />
+
+  <div class="a-body">
+    <div class="a-main">
+      <section aria-labelledby="sec-overview">
+        <h2 class="sec-h" id="sec-overview"><b>$</b> overview</h2>
+        <p class="prose">{data.summary}</p>
+      </section>
+
+      <section aria-labelledby="sec-architecture">
+        <h2 class="sec-h" id="sec-architecture"><b>$</b> architecture</h2>
+        <ul class="layers">
+          {
+            data.layers.map((layer) => (
+              <li>
+                <span class="ln">{layer.name}</span>
+                <span class="ld">{layer.detail}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="sec-highlights">
+        <h2 class="sec-h" id="sec-highlights"><b>$</b> highlights</h2>
+        <ul class="highlights">
+          {
+            data.highlights.map((highlight) => (
+              <li>
+                <span class="bul" aria-hidden="true">+</span>
+                <span>{highlight}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <aside class="a-rail" aria-label="Technical specifications">
+      <ProjectSpecCard project={data} />
+    </aside>
+  </div>
+
+  <nav class="p-pager" aria-label="Adjacent projects">
+    <a href={`/projects/${prev.id}/`}>
+      <span>← previous</span>
+      {prev.data.index} {prev.id}
+    </a>
+    <a class="next" href={`/projects/${next.id}/`}>
+      <span>next →</span>
+      {next.data.index} {next.id}
+    </a>
+  </nav>
+
+  <script>
+    import '../../scripts/project-dossier';
+  </script>
+</BaseLayout>
+
+<style>
+  .crumb-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 18px 0 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .crumb-bar a {
+    color: var(--primary);
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .crumb-bar a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--strong);
+  }
+
+  .p-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px 28px;
+    padding-bottom: 22px;
+  }
+
+  .p-heading {
+    min-width: 0;
+  }
+
+  .p-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--dim);
+    margin-bottom: 6px;
+  }
+
+  .p-kicker .st {
+    color: var(--primary);
+    background: var(--soft);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+
+  .p-h1 {
+    font-size: clamp(30px, 4.5vw, 46px);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    color: var(--strong);
+  }
+
+  .p-tagline {
+    margin-top: 10px;
+    font: 400 18px / 1.5 var(--font-sans);
+    color: var(--text);
+    max-width: 44em;
+    text-wrap: pretty;
+  }
+
+  .p-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--strong);
+  }
+
+  .btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn.primary {
+    background: var(--soft);
+    border-color: var(--primary);
+    color: var(--strong);
+    font-weight: 600;
+  }
+
+  .btn.primary:hover {
+    background: var(--soft-strong);
+  }
+
+  .btn.live {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--strong);
+  }
+
+  .btn.live:hover {
+    border-color: var(--strong);
+  }
+
+  .btn.clone {
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  .btn.clone:hover {
+    color: var(--strong);
+  }
+
+  .btn.clone[data-copied='true'] {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .a-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4.2fr);
+    gap: 40px;
+    margin-top: 32px;
+    align-items: start;
+  }
+
+  .a-main {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+  }
+
+  .a-rail {
+    position: sticky;
+    top: calc(var(--sticky-top) + 68px);
+    min-width: 0;
+  }
+
+  .sec-h {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sec-h b {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .prose {
+    font: 400 16.5px / 1.65 var(--font-sans);
+    color: var(--text);
+    text-wrap: pretty;
+  }
+
+  .layers {
+    border-top: 1px solid var(--line);
+  }
+
+  .layers li {
+    display: grid;
+    grid-template-columns: 10.5em minmax(0, 1fr);
+    gap: 4px 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+
+  .layers .ln {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .layers .ld {
+    font: 15.5px / 1.5 var(--font-sans);
+    color: var(--text);
+  }
+
+  .highlights {
+    display: grid;
+    gap: 12px;
+  }
+
+  .highlights li {
+    display: grid;
+    grid-template-columns: 1.2em minmax(0, 1fr);
+    gap: 8px;
+    font: 15.5px / 1.55 var(--font-sans);
+    color: var(--text);
+  }
+
+  .highlights .bul {
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .p-pager {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .p-pager a {
+    min-height: 44px;
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .p-pager a span {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--dim);
+  }
+
+  .p-pager a:hover {
+    color: var(--strong);
+  }
+
+  .p-pager a.next {
+    text-align: right;
+    margin-left: auto;
+  }
+
+  @media (max-width: 860px) {
+    .p-title-row {
+      padding-bottom: 16px;
+    }
+
+    .p-tagline {
+      font-size: 16px;
+    }
+
+    .a-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .a-rail {
+      position: static;
+    }
+
+    .layers li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+</style>
