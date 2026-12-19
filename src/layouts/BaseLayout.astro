@@ -8,13 +8,13 @@ import '../styles/tokens.css';
 import '../styles/index-rows.css';
 
 import { getCollection } from 'astro:content';
-import { SITE_URL, SOURCE_REPO_URL } from '../data/site';
+import { CATALOG_REPOS, SITE_URL, SOURCE_REPO_URL } from '../data/site';
 import { DEFAULT_COMMAND_PROJECTS, type CommandProject } from '../lib/commands';
 
 export interface Props {
   title: string;
   description: string;
-  activeNav?: 'projects' | 'archive' | 'about';
+  activeNav?: 'projects' | 'about';
   stuckLabel: string;
   promptPlaceholder?: string;
   ogImage?: string;
@@ -52,6 +52,12 @@ try {
 } catch {
   // Fallback to default command projects if collection is unavailable
 }
+
+const commandCatalog: readonly CommandProject[] = CATALOG_REPOS.map((repo) => ({
+  id: repo.id,
+  name: repo.name,
+  githubUrl: repo.githubUrl,
+}));
 
 const faviconHref =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090C0A'/%3E%3Ctext x='7' y='23' font-family='monospace' font-size='20' font-weight='700' fill='%237EE787'%3E%3E%3C/text%3E%3C/svg%3E";
@@ -110,9 +116,6 @@ const faviconHref =
           <div class="d-navwrap">
             <nav aria-label="Sections">
               <a href="/" aria-current={activeNav === 'projects' ? 'page' : undefined}>projects</a>
-              <a href="/archive/" aria-current={activeNav === 'archive' ? 'page' : undefined}
-                >archive</a
-              >
               <a href="/about/" aria-current={activeNav === 'about' ? 'page' : undefined}>about</a>
             </nav>
             <button
@@ -139,6 +142,7 @@ const faviconHref =
         class="d-prompt"
         id="prompt-form"
         data-projects={JSON.stringify(commandProjects)}
+        data-catalog={JSON.stringify(commandCatalog)}
       >
         <label for="cmd"><span class="p-host">octadecimal:~</span><b>$</b></label>
         <input
@@ -155,7 +159,10 @@ const faviconHref =
       <p class="d-status" id="cmd-status" role="status" aria-live="polite"></p>
 
       <footer class="d-foot">
-        <span>7 older repositories live in the <a href="/archive/">archive</a>.</span>
+        <span
+          >{commandProjects.length} featured dossiers &amp;{' '}
+          <a href="/#catalog">{CATALOG_REPOS.length} more repositories</a> (2013–2026).</span
+        >
         <a href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer"
           >source: octadecimal/website ↗</a
         >

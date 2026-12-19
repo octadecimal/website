@@ -282,8 +282,8 @@ test.describe('Home page — Dossier Index', () => {
     const countEl = page.locator('#catalog-count');
     const visibleRows = page.locator('#catalog-rows li:visible');
 
-    await expect(countEl).toHaveText('15 repositories');
-    await expect(visibleRows).toHaveCount(15);
+    await expect(countEl).toHaveText('14 repositories');
+    await expect(visibleRows).toHaveCount(14);
 
     // Authentic era years span 2026 down to 2013 and include both virtue-crew, chisel, and breeze
     await expect(visibleRows.first().locator('.idx')).toHaveText('2026');
@@ -319,8 +319,8 @@ test.describe('Home page — Dossier Index', () => {
 
     await gamesMathBtn.click();
     await expect(gamesMathBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(visibleRows).toHaveCount(7);
-    await expect(countEl).toHaveText('7 repositories');
+    await expect(visibleRows).toHaveCount(6);
+    await expect(countEl).toHaveText('6 repositories');
 
     await frameworksBtn.click();
     await expect(frameworksBtn).toHaveAttribute('aria-pressed', 'true');
@@ -329,8 +329,8 @@ test.describe('Home page — Dossier Index', () => {
 
     await allBtn.click();
     await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(visibleRows).toHaveCount(15);
-    await expect(countEl).toHaveText('15 repositories');
+    await expect(visibleRows).toHaveCount(14);
+    await expect(countEl).toHaveText('14 repositories');
 
     // Featured peek shortcuts remain unaffected by catalog filtering
     await page.keyboard.press('6');

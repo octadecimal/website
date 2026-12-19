@@ -7,20 +7,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   title={`404 — ${PROFILE.name} (@${PROFILE.handle})`}
   description="The requested route could not be found on octadecimal.com."
   stuckLabel="404"
-  promptPlaceholder="home, archive, about, or a project slug"
+  promptPlaceholder="home, catalog, about, or a project slug"
 >
   <section class="nf-hero" aria-labelledby="hero-name">
     <p class="d-cmd"><b>$</b> stat requested-path</p>
     <p class="nf-code" aria-hidden="true">HTTP 404 · ENOENT</p>
     <h1 id="hero-name">Route not found</h1>
     <p class="nf-lead">
-      No dossier or page exists at this path. Jump back to the project index, browse the archive, or
-      press <kbd>/</kbd> below to run a command.
+      No dossier or page exists at this path. Jump back to the unified project catalog, read about
+      Dylan, or press <kbd>/</kbd> below to run a command.
     </p>
 
     <div class="nf-actions">
       <a class="nf-btn primary" href="/">← Return to projects (/)</a>
-      <a class="nf-btn" href="/archive/">Browse /archive/</a>
+      <a class="nf-btn" href="/#catalog">Browse /#catalog</a>
       <a class="nf-btn" href="/about/">Read /about/</a>
     </div>
   </section>
@@ -31,13 +31,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <li>
         <a href="/">
           <span class="r-path">/</span>
-          <span class="r-desc">Flagship 6-project dossier index</span>
+          <span class="r-desc">8 featured project dossiers &amp; unified catalog</span>
         </a>
       </li>
       <li>
-        <a href="/archive/">
-          <span class="r-path">/archive/</span>
-          <span class="r-desc">7 earlier public repositories by domain</span>
+        <a href="/#catalog">
+          <span class="r-path">/#catalog</span>
+          <span class="r-desc">Full 2026–2013 public repository index by domain</span>
         </a>
       </li>
       <li>

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { ARCHIVE_REPOS, CATALOG_REPOS, PROFILE } from '../../src/data/site';
+import { CATALOG_REPOS, PROFILE } from '../../src/data/site';
 import { DEFAULT_COMMAND_PROJECTS } from '../../src/lib/commands';
 import { projectFrontmatterSchema } from '../../src/lib/project-schema';
 
@@ -119,12 +119,10 @@ describe('project content & site data invariants', () => {
     expect(DEFAULT_COMMAND_PROJECTS).toEqual(ordered);
   });
 
-  it('verifies site profile, 15 global catalog repositories, and strict exclusions', () => {
+  it('verifies site profile, 14 global catalog repositories, and strict exclusions across site data', () => {
     expect(PROFILE.name).toBe('Dylan Heyes');
     expect(PROFILE.focusAreas).toHaveLength(4);
-    expect(ARCHIVE_REPOS).toHaveLength(7);
-
-    expect(CATALOG_REPOS).toHaveLength(15);
+    expect(CATALOG_REPOS).toHaveLength(14);
 
     const catalogDomainCounts = CATALOG_REPOS.reduce<Record<string, number>>((acc, repo) => {
       acc[repo.domainSlug] = (acc[repo.domainSlug] ?? 0) + 1;
@@ -133,7 +131,7 @@ describe('project content & site data invariants', () => {
     expect(catalogDomainCounts).toEqual({
       platforms: 2,
       devtools: 2,
-      'games-math': 7,
+      'games-math': 6,
       frameworks: 4,
     });
 
@@ -166,6 +164,7 @@ describe('project content & site data invariants', () => {
       'idleidle',
       'gnosis',
       'combust.app',
+      'carderes',
       'resume',
       'website',
       'job-hunter',
@@ -181,6 +180,16 @@ describe('project content & site data invariants', () => {
       const repoName = repo.repo.split('/')[1]?.toLowerCase() ?? '';
       expect(excluded.has(repoName), `Excluded repo in catalog: ${repoName}`).toBe(false);
       expect(excluded.has(repo.name.toLowerCase())).toBe(false);
+    }
+
+    // Ensure no excluded repository URLs appear anywhere in src/data/site.ts
+    const siteSource = fs.readFileSync(path.join(ROOT, 'src/data/site.ts'), 'utf8').toLowerCase();
+    for (const name of excluded) {
+      if (name === 'website') continue; // SOURCE_REPO_URL links to octadecimal/website in footer
+      expect(
+        siteSource.includes(`octadecimal/${name}`),
+        `Excluded repo octadecimal/${name} found in src/data/site.ts`,
+      ).toBe(false);
     }
   });
 

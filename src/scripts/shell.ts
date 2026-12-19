@@ -4,6 +4,7 @@ import {
   type ThemeId,
 } from '../data/site';
 import {
+  DEFAULT_COMMAND_CATALOG,
   DEFAULT_COMMAND_PROJECTS,
   getNextTheme,
   isThemeId,
@@ -51,9 +52,11 @@ function isEditableElement(target: EventTarget | null): boolean {
   );
 }
 
-function readCommandProjects(form: HTMLFormElement): readonly CommandProject[] {
-  const raw = form.dataset['projects'];
-  if (!raw) return DEFAULT_COMMAND_PROJECTS;
+function readCommandEntries(
+  raw: string | undefined,
+  fallback: readonly CommandProject[],
+): readonly CommandProject[] {
+  if (!raw) return fallback;
   try {
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -69,7 +72,7 @@ function readCommandProjects(form: HTMLFormElement): readonly CommandProject[] {
   } catch {
     // Fall back to default list
   }
-  return DEFAULT_COMMAND_PROJECTS;
+  return fallback;
 }
 
 function initShell(): void {
@@ -128,14 +131,15 @@ function initShell(): void {
   const form = document.getElementById('prompt-form');
   const input = document.getElementById('cmd');
   if (form instanceof HTMLFormElement && input instanceof HTMLInputElement) {
-    const projects = readCommandProjects(form);
+    const projects = readCommandEntries(form.dataset['projects'], DEFAULT_COMMAND_PROJECTS);
+    const catalog = readCommandEntries(form.dataset['catalog'], DEFAULT_COMMAND_CATALOG);
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const raw = input.value;
       input.value = '';
 
-      const action = parseCommand(raw, getCurrentTheme(), projects);
+      const action = parseCommand(raw, getCurrentTheme(), projects, catalog);
       switch (action.type) {
         case 'noop':
           return;
