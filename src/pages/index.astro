@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import CatalogSection from '../components/home/CatalogSection.astro';
 import DossierPeek from '../components/home/DossierPeek.astro';
 import HomeHero from '../components/home/HomeHero.astro';
 import ProjectRow from '../components/home/ProjectRow.astro';
@@ -40,11 +39,8 @@ const projects = (await getCollection('projects')).sort((a, b) =>
     <DossierPeek projects={projects} initialIndex={0} />
   </section>
 
-  <CatalogSection />
-
   <script>
     import '../scripts/home-index';
-    import '../scripts/catalog-filter';
   </script>
 </BaseLayout>
 

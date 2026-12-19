@@ -49,7 +49,19 @@ layers:
     detail: "Rust deterministic slot math & shared game-package format"
   - name: "Runtime"
     detail: "Package verification, seeded outcomes & audit records (zero AI)"
-media: []
+media:
+  - label: "studio-art.png"
+    src: "../../assets/projects/bloom-art.png"
+    caption: "Bloom Studio Art workbench combining AI-assisted chat, Asset Board, and live PixiJS scene preview."
+    objectPosition: "left top"
+  - label: "studio-math.png"
+    src: "../../assets/projects/bloom-math.png"
+    caption: "Game Config and deterministic Rust Math tuner separated from creative authoring."
+    objectPosition: "left top"
+  - label: "runtime-play.png"
+    src: "../../assets/projects/bloom-play.png"
+    caption: "Play mode rendering the Abyssal Fortune PixiJS scene with Spin controls."
+    objectPosition: "left top"
 githubUrl: "https://github.com/octadecimal/bloom"
 accentHex: "#e11d48"
 ---

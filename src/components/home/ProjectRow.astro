@@ -32,7 +32,20 @@ const languagesSummary =
         <span class="cat">{data.categorySlug}</span>
       </span>
       <span class="d">{data.homeTagline}</span>
-      <span class="m">{languagesSummary} · {data.status}</span>
+      <span class="m">
+        <span class="lang">
+          <span
+            class="lang-dot"
+            style={`background: ${data.languageColor};`}
+            aria-hidden="true"
+          />
+          {languagesSummary}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{data.status}</span>
+        <span aria-hidden="true">·</span>
+        <span>{data.year}</span>
+      </span>
     </span>
     <span class="mthumb" aria-hidden="true">
       {

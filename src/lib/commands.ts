@@ -25,6 +25,36 @@ export const DEFAULT_COMMAND_PROJECTS: readonly CommandProject[] = [
     name: 'Bay Window Daybed',
     githubUrl: 'https://github.com/octadecimal/ww-daybed',
   },
+  { id: 'virtue-crew', name: 'Virtue Crew', githubUrl: 'https://github.com/octadecimal/virtue-crew' },
+  { id: 'mesh', name: 'Mesh', githubUrl: 'https://github.com/octadecimal/mesh' },
+  { id: 'quietly', name: 'Quietly', githubUrl: 'https://github.com/octadecimal/quietly' },
+  { id: 'spacer', name: 'Spacer', githubUrl: 'https://github.com/octadecimal/spacer' },
+  { id: 'bloom-unity', name: 'Bloom Unity', githubUrl: 'https://github.com/octadecimal/bloom-unity' },
+  { id: 'o8', name: 'o8', githubUrl: 'https://github.com/octadecimal/o8' },
+  { id: 'slotr', name: 'Slotr', githubUrl: 'https://github.com/octadecimal/slotr' },
+  {
+    id: 'longlost-unity',
+    name: 'Longlost Unity',
+    githubUrl: 'https://github.com/octadecimal/longlost-unity',
+  },
+  { id: 'chisel', name: 'Chisel', githubUrl: 'https://github.com/octadecimal/chisel' },
+  {
+    id: 'rust-slotsim',
+    name: 'Rust Slotsim',
+    githubUrl: 'https://github.com/octadecimal/rust-slotsim',
+  },
+  {
+    id: 'cs-genetic-reelstrips',
+    name: 'C# Genetic Reelstrips',
+    githubUrl: 'https://github.com/octadecimal/cs-genetic-reelstrips',
+  },
+  { id: 'octane-core', name: 'Octane Core', githubUrl: 'https://github.com/octadecimal/octane-core' },
+  {
+    id: 'hx-neato-core',
+    name: 'hx-neato-core',
+    githubUrl: 'https://github.com/octadecimal/hx-neato-core',
+  },
+  { id: 'breeze', name: 'Breeze', githubUrl: 'https://github.com/octadecimal/breeze' },
 ] as const;
 
 export const DEFAULT_COMMAND_CATALOG: readonly CommandProject[] = CATALOG_REPOS.map((repo) => ({
@@ -127,20 +157,12 @@ export function parseCommand(
         message: 'navigating to /',
       };
     }
-    if (restLower === 'catalog' || restLower === '~/catalog') {
+    if (restLower === 'catalog' || restLower === '~/catalog' || restLower === 'archive' || restLower === '~/archive') {
       return {
         type: 'navigate',
-        url: '/#catalog',
+        url: '/',
         external: false,
-        message: 'navigating to /#catalog',
-      };
-    }
-    if (restLower === 'archive' || restLower === '~/archive') {
-      return {
-        type: 'navigate',
-        url: '/#catalog',
-        external: false,
-        message: 'archive merged into unified catalog — navigating to /#catalog',
+        message: 'all projects unified on / — navigating to /',
       };
     }
     if (restLower === 'about' || restLower === '~/about') {
@@ -166,21 +188,12 @@ export function parseCommand(
     };
   }
 
-  if (cmd === 'catalog') {
+  if (cmd === 'catalog' || cmd === 'archive') {
     return {
       type: 'navigate',
-      url: '/#catalog',
+      url: '/',
       external: false,
-      message: 'navigating to /#catalog',
-    };
-  }
-
-  if (cmd === 'archive') {
-    return {
-      type: 'navigate',
-      url: '/#catalog',
-      external: false,
-      message: 'archive merged into unified catalog — navigating to /#catalog',
+      message: 'all projects unified on / — navigating to /',
     };
   }
 

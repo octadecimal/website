@@ -106,12 +106,11 @@ describe('parseCommand', () => {
     expect(bad.type).toBe('error');
   });
 
-  it('prints all 8 project slugs and catalog summary inline for ls and projects', () => {
+  it('prints all 22 project slugs inline for ls and projects', () => {
     for (const cmd of ['ls', 'projects']) {
       const res = parseCommand(cmd, 'phosphor');
       expect(res.type).toBe('status');
       if (res.type === 'status') {
-        expect(res.message).toContain('+14 in catalog');
         for (const proj of DEFAULT_COMMAND_PROJECTS) {
           expect(res.message).toContain(proj.id);
         }
@@ -119,7 +118,7 @@ describe('parseCommand', () => {
     }
   });
 
-  it('handles home, cd, catalog, legacy archive -> /#catalog, about, whoami, man dylan-heyes, and resume', () => {
+  it('handles home, cd, catalog/archive -> /, about, whoami, man dylan-heyes, and resume', () => {
     for (const cmd of ['home', 'cd', 'cd ~', '..']) {
       expect(parseCommand(cmd, 'phosphor')).toEqual({
         type: 'navigate',
@@ -129,21 +128,12 @@ describe('parseCommand', () => {
       });
     }
 
-    for (const cmd of ['catalog', 'cd catalog', 'cd ~/catalog']) {
+    for (const cmd of ['catalog', 'cd catalog', 'cd ~/catalog', 'archive', 'cd archive', 'cd ~/archive']) {
       expect(parseCommand(cmd, 'phosphor')).toEqual({
         type: 'navigate',
-        url: '/#catalog',
+        url: '/',
         external: false,
-        message: 'navigating to /#catalog',
-      });
-    }
-
-    for (const cmd of ['archive', 'cd archive', 'cd ~/archive']) {
-      expect(parseCommand(cmd, 'phosphor')).toEqual({
-        type: 'navigate',
-        url: '/#catalog',
-        external: false,
-        message: 'archive merged into unified catalog — navigating to /#catalog',
+        message: 'all projects unified on / — navigating to /',
       });
     }
 

@@ -48,6 +48,10 @@ media:
     src: "../../assets/projects/ww-daybed-v4-framing.png"
     caption: "Underlying square-cut 2×4 framing assembly generated from the same parameters."
     objectPosition: "center"
+  - label: "v4-cutlist.png"
+    src: "../../assets/projects/ww-daybed-v4-cutlist.png"
+    caption: "Parametric V4 shop cut list and bay-window dimensional spec generated from Python."
+    objectPosition: "left top"
 githubUrl: "https://github.com/octadecimal/ww-daybed"
 accentHex: "#b45309"
 ---
