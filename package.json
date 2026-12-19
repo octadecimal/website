@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "upshot": "npx --yes github:octadecimal/upshot#4cfdd3251fd2bdcb899889b221eb2a9b5810c4fa"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
