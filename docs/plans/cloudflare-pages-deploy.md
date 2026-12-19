@@ -1,8 +1,8 @@
 # Cloudflare Pages Deployment
 
-**Status:** proposed
+**Status:** complete
 
-Proposed on Dec 18, 2026. No slices are authorized yet.
+Completed on Dec 18, 2026. All 3 slices merged in PRs #15, #16, and #20.
 
 [Planning index](../plans.md)
 
