@@ -21,25 +21,23 @@ const {
 
 const architectureLabel = `Architecture schematic for ${name}: ${layers.map((l) => l.name).join(' to ')}`;
 const cardLabelMap: Record<string, string> = {
-  emotiona: 'Diagram of a payout distribution and reel matrix for Emotiona',
   bloom: 'Diagram of Bloom trust boundaries: Studio to Trusted Rust Core to Runtime',
-  'virtue-crew': 'Diagram of a group availability overlap grid for Virtue Crew',
+  medspread: 'Diagram of Medspread daily medication schedule and dose administration windows',
+  homespace: 'Diagram of Homespace three-tier Unity client, ASP.NET Core server, and shared C# models',
+  mle: 'Diagram of MLE Platform evaluation harness, shadow diffing, and canary rollout control plane',
 };
 const cardLabel = cardLabelMap[projectId] ?? `Conceptual schematic for ${name}`;
 
-const emotionaBars = [12, 26, 48, 74, 98, 112, 92, 66, 45, 30, 18, 10];
-const virtueCells = Array.from({ length: 28 }, (_, i) => {
-  const col = i % 7;
-  const row = Math.floor(i / 7);
-  const best = (col === 3 || col === 4) && (row === 1 || row === 2);
-  const soft = (col + row * 2) % 3 === 0;
-  return {
-    x: 32 + col * 43,
-    y: 44 + row * 33,
-    fill: best ? 'var(--accent)' : soft ? 'var(--soft)' : 'var(--bg)',
-    stroke: best ? 'var(--accent)' : soft ? 'var(--dim)' : 'var(--line)',
-  };
-});
+const medspreadSlots = [
+  { row: 0, start: 0, span: 2, state: 'done' },
+  { row: 0, start: 4, span: 2, state: 'active' },
+  { row: 1, start: 1, span: 2, state: 'done' },
+  { row: 1, start: 5, span: 2, state: 'soft' },
+  { row: 2, start: 0, span: 1, state: 'done' },
+  { row: 2, start: 3, span: 2, state: 'active' },
+  { row: 3, start: 2, span: 2, state: 'done' },
+  { row: 3, start: 6, span: 1, state: 'soft' },
+];
 ---
 
 {
@@ -93,60 +91,6 @@ const virtueCells = Array.from({ length: 28 }, (_, i) => {
             </g>
           )}
         </g>
-      ))}
-    </svg>
-  ) : projectId === 'emotiona' ? (
-    <svg
-      class:list={['shot', className]}
-      viewBox="0 0 360 225"
-      role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : cardLabel}
-      aria-hidden={decorative ? 'true' : undefined}
-    >
-      <rect width="360" height="225" style="fill:var(--bg)" />
-      {emotionaBars.map((h, i) => {
-        const peak = i > 3 && i < 7;
-        return (
-          <rect
-            x={34 + i * 21}
-            y={168 - h}
-            width={15}
-            height={h}
-            rx={3}
-            style={`fill:${peak ? 'var(--accent)' : 'var(--soft)'};stroke:${peak ? 'var(--accent)' : 'var(--dim)'}`}
-          />
-        );
-      })}
-      <path d="M28 168H300" style="stroke:var(--dim)" />
-      {[0, 1, 2].map((i) => (
-        <rect
-          x={306}
-          y={56 + i * 38}
-          width={30}
-          height={30}
-          rx={3}
-          style={`fill:${i === 1 ? 'var(--soft)' : 'var(--bg)'};stroke:${i === 1 ? 'var(--accent)' : 'var(--line)'}`}
-        />
-      ))}
-    </svg>
-  ) : projectId === 'virtue-crew' ? (
-    <svg
-      class:list={['shot', className]}
-      viewBox="0 0 360 225"
-      role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : cardLabel}
-      aria-hidden={decorative ? 'true' : undefined}
-    >
-      <rect width="360" height="225" style="fill:var(--bg)" />
-      {virtueCells.map((cell) => (
-        <rect
-          x={cell.x}
-          y={cell.y}
-          width={36}
-          height={26}
-          rx={3}
-          style={`fill:${cell.fill};stroke:${cell.stroke}`}
-        />
       ))}
     </svg>
   ) : projectId === 'bloom' ? (
@@ -234,6 +178,272 @@ const virtueCells = Array.from({ length: 28 }, (_, i) => {
         </g>
       ))}
       <rect x="260" y="152" width="70" height="20" rx="4" style="fill:var(--soft);stroke:var(--line)" />
+    </svg>
+  ) : projectId === 'medspread' ? (
+    <svg
+      class:list={['shot', className]}
+      viewBox="0 0 360 225"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : cardLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <rect width="360" height="225" style="fill:var(--bg)" />
+      {/* Outer schedule frame */}
+      <rect
+        x="22"
+        y="24"
+        width="316"
+        height="177"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--line-strong)"
+      />
+      {/* Time-window ruler */}
+      {[0, 1, 2, 3, 4, 5, 6].map((col) => (
+        <g>
+          <line
+            x1={78 + col * 36}
+            y1="44"
+            x2={78 + col * 36}
+            y2="188"
+            style="stroke:var(--line);stroke-width:1"
+          />
+          <rect
+            x={72 + col * 36}
+            y="34"
+            width="14"
+            height="4"
+            rx="2"
+            style="fill:var(--dim)"
+          />
+        </g>
+      ))}
+      {/* Active current-time cursor */}
+      <line
+        x1="208"
+        y1="42"
+        x2="208"
+        y2="190"
+        style="stroke:var(--accent);stroke-width:1.6;stroke-dasharray:4 3"
+      />
+      {/* Patient/medication row labels */}
+      {[0, 1, 2, 3].map((row) => (
+        <g>
+          <rect
+            x="34"
+            y={58 + row * 32}
+            width="32"
+            height="14"
+            rx="3"
+            style="fill:var(--bg);stroke:var(--line)"
+          />
+          <line
+            x1="34"
+            y1={81 + row * 32}
+            x2="326"
+            y2={81 + row * 32}
+            style="stroke:var(--line);stroke-width:0.8"
+          />
+        </g>
+      ))}
+      {/* Dose window pills */}
+      {medspreadSlots.map((slot) => {
+        const x = 80 + slot.start * 36;
+        const y = 55 + slot.row * 32;
+        const w = slot.span * 36 - 8;
+        const fill =
+          slot.state === 'active'
+            ? 'var(--accent-soft)'
+            : slot.state === 'done'
+              ? 'var(--soft-strong)'
+              : 'var(--bg)';
+        const stroke =
+          slot.state === 'active'
+            ? 'var(--accent)'
+            : slot.state === 'done'
+              ? 'var(--primary)'
+              : 'var(--line-strong)';
+        const dot =
+          slot.state === 'active'
+            ? 'var(--accent)'
+            : slot.state === 'done'
+              ? 'var(--primary)'
+              : 'var(--dim)';
+        return (
+          <g>
+            <rect
+              x={x}
+              y={y}
+              width={w}
+              height="20"
+              rx="10"
+              style={`fill:${fill};stroke:${stroke};stroke-width:1.2`}
+            />
+            <circle cx={x + 10} cy={y + 10} r="3.5" style={`fill:${dot}`} />
+          </g>
+        );
+      })}
+    </svg>
+  ) : projectId === 'homespace' ? (
+    <svg
+      class:list={['shot', className]}
+      viewBox="0 0 360 225"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : cardLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <rect width="360" height="225" style="fill:var(--bg)" />
+      {/* Top left: Homespace.Client (Unity) */}
+      <rect
+        x="22"
+        y="26"
+        width="136"
+        height="104"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--line-strong)"
+      />
+      <rect x="34" y="38" width="56" height="6" rx="3" style="fill:var(--primary)" />
+      {/* Orbit / squad ring */}
+      <circle cx="90" cy="86" r="24" style="fill:none;stroke:var(--line-strong);stroke-dasharray:3 3" />
+      <circle cx="90" cy="86" r="7" style="fill:var(--soft-strong);stroke:var(--primary)" />
+      <circle cx="114" cy="78" r="4" style="fill:var(--accent)" />
+      <circle cx="69" cy="96" r="3.5" style="fill:var(--primary)" />
+      {/* Top right: Homespace.Server (ASP.NET Core + EF Core) */}
+      <rect
+        x="202"
+        y="26"
+        width="136"
+        height="104"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--accent);stroke-width:1.5"
+      />
+      <rect x="214" y="38" width="64" height="6" rx="3" style="fill:var(--accent)" />
+      {[0, 1, 2].map((r) => (
+        <g>
+          <rect
+            x="214"
+            y={54 + r * 22}
+            width="112"
+            height="15"
+            rx="3"
+            style="fill:var(--bg);stroke:var(--line)"
+          />
+          <rect
+            x="222"
+            y={59 + r * 22}
+            width={52 + r * 14}
+            height="5"
+            rx="2.5"
+            style={`fill:${r === 1 ? 'var(--accent)' : 'var(--muted)'}`}
+          />
+        </g>
+      ))}
+      {/* Bidirectional transport */}
+      <path d="M158 68 H196" style="stroke:var(--primary);stroke-width:1.8" />
+      <polygon points="195,64 202,68 195,72" style="fill:var(--primary)" />
+      <path d="M202 88 H164" style="stroke:var(--accent);stroke-width:1.8" />
+      <polygon points="165,84 158,88 165,92" style="fill:var(--accent)" />
+      {/* Bottom span: Homespace.Shared contracts */}
+      <rect
+        x="22"
+        y="150"
+        width="316"
+        height="48"
+        rx="8"
+        style="fill:var(--surface-alt);stroke:var(--line-strong)"
+      />
+      {[0, 1, 2, 3].map((i) => (
+        <rect
+          x={36 + i * 74}
+          y="164"
+          width="62"
+          height="20"
+          rx="4"
+          style={`fill:${i === 1 ? 'var(--soft)' : 'var(--bg)'};stroke:${i === 1 ? 'var(--primary)' : 'var(--line)'}`}
+        />
+      ))}
+      <path d="M90 130 V150" style="stroke:var(--dim);stroke-width:1.5;stroke-dasharray:3 3" />
+      <path d="M270 130 V150" style="stroke:var(--dim);stroke-width:1.5;stroke-dasharray:3 3" />
+    </svg>
+  ) : projectId === 'mle' ? (
+    <svg
+      class:list={['shot', className]}
+      viewBox="0 0 360 225"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : cardLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <rect width="360" height="225" style="fill:var(--bg)" />
+      {/* Stage 1: Registry + Eval Gates */}
+      <rect
+        x="20"
+        y="34"
+        width="92"
+        height="156"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--line-strong)"
+      />
+      <rect x="32" y="48" width="50" height="6" rx="3" style="fill:var(--primary)" />
+      {[0, 1, 2, 3].map((r) => (
+        <g>
+          <rect
+            x="32"
+            y={66 + r * 28}
+            width="68"
+            height="18"
+            rx="4"
+            style="fill:var(--bg);stroke:var(--line)"
+          />
+          <circle
+            cx="42"
+            cy={75 + r * 28}
+            r="3.5"
+            style={`fill:${r < 3 ? 'var(--primary)' : 'var(--accent)'}`}
+          />
+          <rect x="52" y={72 + r * 28} width="38" height="5" rx="2.5" style="fill:var(--muted)" />
+        </g>
+      ))}
+      {/* Arrow 1 -> 2 */}
+      <path d="M112 112 H134" style="stroke:var(--primary);stroke-width:2" />
+      <polygon points="132,108 139,112 132,116" style="fill:var(--primary)" />
+      {/* Stage 2: Deterministic Rollout Control Plane */}
+      <rect
+        x="140"
+        y="34"
+        width="88"
+        height="156"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--accent);stroke-width:1.6"
+      />
+      <rect x="152" y="48" width="60" height="6" rx="3" style="fill:var(--accent)" />
+      {/* Routing tracks: full / canary / shadow */}
+      <rect x="152" y="68" width="64" height="26" rx="4" style="fill:var(--soft-strong);stroke:var(--primary)" />
+      <rect x="152" y="102" width="64" height="26" rx="4" style="fill:var(--accent-soft);stroke:var(--accent)" />
+      <rect x="152" y="136" width="64" height="26" rx="4" style="fill:var(--bg);stroke:var(--line-strong);stroke-dasharray:3 2" />
+      {/* Split arrows to Runtime / Shadow Diff */}
+      <path d="M228 81 H250" style="stroke:var(--primary);stroke-width:1.8" />
+      <path d="M228 115 H250" style="stroke:var(--accent);stroke-width:1.8" />
+      <path d="M228 149 H250" style="stroke:var(--dim);stroke-width:1.5;stroke-dasharray:3 2" />
+      {/* Stage 3: Runtime + Shadow Diffing */}
+      <rect
+        x="252"
+        y="34"
+        width="88"
+        height="156"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--line-strong)"
+      />
+      <rect x="264" y="48" width="54" height="6" rx="3" style="fill:var(--primary)" />
+      {/* Diff waveform / health bars */}
+      {[28, 44, 36, 52, 48, 60].map((w, i) => (
+        <rect
+          x="264"
+          y={68 + i * 18}
+          width={w}
+          height="10"
+          rx="3"
+          style={`fill:${i % 2 === 0 ? 'var(--soft-strong)' : 'var(--accent-soft)'};stroke:${i % 2 === 0 ? 'var(--primary)' : 'var(--accent)'}`}
+        />
+      ))}
     </svg>
   ) : (
     <svg

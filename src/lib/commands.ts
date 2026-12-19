@@ -16,7 +16,9 @@ export const DEFAULT_COMMAND_PROJECTS: readonly CommandProject[] = [
   { id: 'upshot', name: 'Upshot', githubUrl: 'https://github.com/octadecimal/upshot' },
   { id: 'emotiona', name: 'Emotiona', githubUrl: 'https://github.com/octadecimal/emotiona' },
   { id: 'bloom', name: 'Bloom', githubUrl: 'https://github.com/octadecimal/bloom' },
-  { id: 'virtue-crew', name: 'Virtue Crew', githubUrl: 'https://github.com/octadecimal/virtue-crew' },
+  { id: 'medspread', name: 'Medspread', githubUrl: 'https://github.com/octadecimal/medspread' },
+  { id: 'homespace', name: 'Homespace', githubUrl: 'https://github.com/octadecimal/homespace' },
+  { id: 'mle', name: 'MLE Platform', githubUrl: 'https://github.com/octadecimal/mle' },
   {
     id: 'ww-daybed',
     name: 'Bay Window Daybed',

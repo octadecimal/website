@@ -3,14 +3,16 @@ import { expect, test } from '@playwright/test';
 const EXPECTED_PROJECTS = [
   { id: 'folkstead', index: '01', categorySlug: 'platforms', kind: 'image' },
   { id: 'upshot', index: '02', categorySlug: 'devtools', kind: 'image' },
-  { id: 'emotiona', index: '03', categorySlug: 'games-math', kind: 'schematic' },
+  { id: 'emotiona', index: '03', categorySlug: 'games-math', kind: 'image' },
   { id: 'bloom', index: '04', categorySlug: 'games-math', kind: 'schematic' },
-  { id: 'virtue-crew', index: '05', categorySlug: 'platforms', kind: 'schematic' },
-  { id: 'ww-daybed', index: '06', categorySlug: 'craft', kind: 'image' },
+  { id: 'medspread', index: '05', categorySlug: 'platforms', kind: 'schematic' },
+  { id: 'homespace', index: '06', categorySlug: 'games-math', kind: 'schematic' },
+  { id: 'mle', index: '07', categorySlug: 'devtools', kind: 'schematic' },
+  { id: 'ww-daybed', index: '08', categorySlug: 'craft', kind: 'image' },
 ] as const;
 
 test.describe('Home page — Dossier Index', () => {
-  test('renders hero links, all 6 project rows with trailing-slash links, and zero external image requests', async ({
+  test('renders hero links, all 8 project rows with trailing-slash links, and zero external image requests', async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -47,7 +49,7 @@ test.describe('Home page — Dossier Index', () => {
     );
 
     const rows = page.locator('#rows li a');
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(8);
 
     for (let i = 0; i < EXPECTED_PROJECTS.length; i++) {
       const expected = EXPECTED_PROJECTS[i]!;
@@ -65,7 +67,7 @@ test.describe('Home page — Dossier Index', () => {
         naturalWidth: img.naturalWidth,
       })),
     );
-    expect(imageAudit.length).toBe(6);
+    expect(imageAudit.length).toBe(8);
     for (const img of imageAudit) {
       expect(img.src).not.toContain('raw.githubusercontent.com');
       expect(img.complete).toBe(true);
@@ -77,7 +79,7 @@ test.describe('Home page — Dossier Index', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('supports desktop peek preview via default, hover, focus, j/k, arrows, and 1-6 keys', async ({
+  test('supports desktop peek preview via default, hover, focus, j/k, arrows, and 1-8 keys', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -117,7 +119,7 @@ test.describe('Home page — Dossier Index', () => {
       }
     });
 
-    // j wraps from 06 -> 01
+    // j wraps from 08 -> 01
     await page.keyboard.press('j');
     await expect(activePanel()).toHaveAttribute('data-peek-id', 'folkstead');
 
@@ -129,15 +131,22 @@ test.describe('Home page — Dossier Index', () => {
     await page.keyboard.press('k');
     await expect(activePanel()).toHaveAttribute('data-peek-id', 'folkstead');
 
-    // ArrowUp wraps 01 -> 06
+    // ArrowUp wraps 01 -> 08
     await page.keyboard.press('ArrowUp');
     await expect(activePanel()).toHaveAttribute('data-peek-id', 'ww-daybed');
 
-    // Number keys 3, 4, 5 select schematic-backed projects (Emotiona, Bloom, Virtue Crew)
+    // Number key 3 selects Emotiona (screenshot-backed)
+    await page.keyboard.press('3');
+    await expect(activeRow()).toHaveAttribute('data-project-id', 'emotiona');
+    await expect(activePanel()).toHaveAttribute('data-peek-id', 'emotiona');
+    await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
+
+    // Number keys 4, 5, 6, 7 select schematic-backed projects (Bloom, Medspread, Homespace, MLE Platform)
     for (const [key, slug] of [
-      ['3', 'emotiona'],
       ['4', 'bloom'],
-      ['5', 'virtue-crew'],
+      ['5', 'medspread'],
+      ['6', 'homespace'],
+      ['7', 'mle'],
     ] as const) {
       await page.keyboard.press(key);
       await expect(activeRow()).toHaveAttribute('data-project-id', slug);
@@ -145,6 +154,12 @@ test.describe('Home page — Dossier Index', () => {
       await expect(activePanel().locator('.d-card-media svg.shot')).toBeVisible();
       await expect(activePanel().locator('.d-card-media img')).toHaveCount(0);
     }
+
+    // Number key 8 selects Bay Window Daybed
+    await page.keyboard.press('8');
+    await expect(activeRow()).toHaveAttribute('data-project-id', 'ww-daybed');
+    await expect(activePanel()).toHaveAttribute('data-peek-id', 'ww-daybed');
+    await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
 
     // Typing inside the command prompt does not hijack peek selection
     await page.keyboard.press('1');
@@ -165,7 +180,7 @@ test.describe('Home page — Dossier Index', () => {
     await expect(page.locator('.d-keys')).toBeHidden();
 
     const thumbs = page.locator('#rows .mthumb');
-    await expect(thumbs).toHaveCount(6);
+    await expect(thumbs).toHaveCount(8);
 
     for (let i = 0; i < EXPECTED_PROJECTS.length; i++) {
       const expected = EXPECTED_PROJECTS[i]!;

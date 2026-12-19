@@ -71,7 +71,9 @@ test.describe('shared shell invariants', () => {
       'upshot',
       'emotiona',
       'bloom',
-      'virtue-crew',
+      'medspread',
+      'homespace',
+      'mle',
       'ww-daybed',
     ]) {
       await expect(status).toContainText(slug);

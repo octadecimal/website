@@ -36,30 +36,30 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     nextSlug: 'emotiona',
   },
   {
-    slug: 'ww-daybed',
-    index: '06',
-    name: 'Bay Window Daybed',
-    repo: 'octadecimal/ww-daybed',
-    mediaTabs: ['v4-finished.png', 'v4-framing.png'],
-    hasLiveUrl: false,
-    hasLicense: false,
-    prevSlug: 'virtue-crew',
-    nextSlug: 'folkstead',
-  },
-];
-
-const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
-  {
     slug: 'emotiona',
     index: '03',
     name: 'Emotiona',
     repo: 'octadecimal/emotiona',
-    mediaTabs: [],
+    mediaTabs: ['overview.png', 'playback.png', 'tour.png'],
     hasLiveUrl: false,
     hasLicense: true,
     prevSlug: 'upshot',
     nextSlug: 'bloom',
   },
+  {
+    slug: 'ww-daybed',
+    index: '08',
+    name: 'Bay Window Daybed',
+    repo: 'octadecimal/ww-daybed',
+    mediaTabs: ['v4-finished.png', 'v4-framing.png'],
+    hasLiveUrl: false,
+    hasLicense: false,
+    prevSlug: 'mle',
+    nextSlug: 'folkstead',
+  },
+];
+
+const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
   {
     slug: 'bloom',
     index: '04',
@@ -69,17 +69,39 @@ const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
     hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'emotiona',
-    nextSlug: 'virtue-crew',
+    nextSlug: 'medspread',
   },
   {
-    slug: 'virtue-crew',
+    slug: 'medspread',
     index: '05',
-    name: 'Virtue Crew',
-    repo: 'octadecimal/virtue-crew',
+    name: 'Medspread',
+    repo: 'octadecimal/medspread',
     mediaTabs: [],
     hasLiveUrl: false,
-    hasLicense: true,
+    hasLicense: false,
     prevSlug: 'bloom',
+    nextSlug: 'homespace',
+  },
+  {
+    slug: 'homespace',
+    index: '06',
+    name: 'Homespace',
+    repo: 'octadecimal/homespace',
+    mediaTabs: [],
+    hasLiveUrl: false,
+    hasLicense: false,
+    prevSlug: 'medspread',
+    nextSlug: 'mle',
+  },
+  {
+    slug: 'mle',
+    index: '07',
+    name: 'MLE Platform',
+    repo: 'octadecimal/mle',
+    mediaTabs: [],
+    hasLiveUrl: false,
+    hasLicense: false,
+    prevSlug: 'homespace',
     nextSlug: 'ww-daybed',
   },
 ];
@@ -87,10 +109,12 @@ const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
 const ALL_PROJECTS: readonly ProjectExpectation[] = [
   SCREENSHOT_PROJECTS[0]!,
   SCREENSHOT_PROJECTS[1]!,
+  SCREENSHOT_PROJECTS[2]!,
   SCHEMATIC_PROJECTS[0]!,
   SCHEMATIC_PROJECTS[1]!,
   SCHEMATIC_PROJECTS[2]!,
-  SCREENSHOT_PROJECTS[2]!,
+  SCHEMATIC_PROJECTS[3]!,
+  SCREENSHOT_PROJECTS[3]!,
 ];
 
 function trackErrorsAndExternalImages(page: Page) {
@@ -315,7 +339,7 @@ test.describe('project dossier pages', () => {
         `cat projects/${project.slug}/README.md`,
       );
       await expect(page.locator('#hero-name')).toHaveText(project.name);
-      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 06`);
+      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 08`);
 
       // 2-column body content + spec rail
       await expect(page.locator('.layers li')).toHaveCount(3);

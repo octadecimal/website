@@ -34,11 +34,25 @@ describe('parseCommand', () => {
       message: 'navigating to /projects/ww-daybed/',
     });
 
-    expect(parseCommand('Virtue Crew', 'phosphor')).toEqual({
+    expect(parseCommand('MLE Platform', 'phosphor')).toEqual({
       type: 'navigate',
-      url: '/projects/virtue-crew/',
+      url: '/projects/mle/',
       external: false,
-      message: 'navigating to /projects/virtue-crew/',
+      message: 'navigating to /projects/mle/',
+    });
+
+    expect(parseCommand('cat homespace', 'phosphor')).toEqual({
+      type: 'navigate',
+      url: '/projects/homespace/',
+      external: false,
+      message: 'navigating to /projects/homespace/',
+    });
+
+    expect(parseCommand('medspread', 'phosphor')).toEqual({
+      type: 'navigate',
+      url: '/projects/medspread/',
+      external: false,
+      message: 'navigating to /projects/medspread/',
     });
   });
 
@@ -74,7 +88,7 @@ describe('parseCommand', () => {
     expect(bad.type).toBe('error');
   });
 
-  it('prints all 6 project slugs inline for ls and projects', () => {
+  it('prints all 8 project slugs inline for ls and projects', () => {
     for (const cmd of ['ls', 'projects']) {
       const res = parseCommand(cmd, 'phosphor');
       expect(res.type).toBe('status');

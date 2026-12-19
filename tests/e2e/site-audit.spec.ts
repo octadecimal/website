@@ -12,7 +12,9 @@ const CANONICAL_ROUTES = [
   '/projects/upshot/',
   '/projects/emotiona/',
   '/projects/bloom/',
-  '/projects/virtue-crew/',
+  '/projects/medspread/',
+  '/projects/homespace/',
+  '/projects/mle/',
   '/projects/ww-daybed/',
 ] as const;
 
@@ -264,9 +266,18 @@ test.describe('site-wide 9-route integration audit', () => {
     ]);
     await expect(page.locator('#cmd-status')).toContainText('https://github.com/octadecimal/upshot');
 
-    // ls inline feedback lists all 6 projects
+    // ls inline feedback lists all 8 featured projects
     await runCommand('ls');
-    for (const slug of ['folkstead', 'upshot', 'emotiona', 'bloom', 'virtue-crew', 'ww-daybed']) {
+    for (const slug of [
+      'folkstead',
+      'upshot',
+      'emotiona',
+      'bloom',
+      'medspread',
+      'homespace',
+      'mle',
+      'ww-daybed',
+    ]) {
       await expect(page.locator('#cmd-status')).toContainText(slug);
     }
 

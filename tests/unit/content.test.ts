@@ -48,21 +48,23 @@ describe('project content & site data invariants', () => {
     return { slug, filePath, data };
   });
 
-  it('validates all 6 project markdown files against projectFrontmatterSchema', () => {
-    expect(parsedProjects).toHaveLength(6);
+  it('validates all 8 project markdown files against projectFrontmatterSchema', () => {
+    expect(parsedProjects).toHaveLength(8);
 
     const slugs = parsedProjects.map((p) => p.slug).sort();
     expect(slugs).toEqual([
       'bloom',
       'emotiona',
       'folkstead',
+      'homespace',
+      'medspread',
+      'mle',
       'upshot',
-      'virtue-crew',
       'ww-daybed',
     ]);
 
     const indices = parsedProjects.map((p) => p.data.index).sort();
-    expect(indices).toEqual(['01', '02', '03', '04', '05', '06']);
+    expect(indices).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
   });
 
   it('enforces exact screenshot counts and verifies every media asset exists on disk', () => {
@@ -72,9 +74,11 @@ describe('project content & site data invariants', () => {
     expect(countsBySlug).toEqual({
       folkstead: 3,
       upshot: 3,
-      emotiona: 0,
+      emotiona: 3,
       bloom: 0,
-      'virtue-crew': 0,
+      medspread: 0,
+      homespace: 0,
+      mle: 0,
       'ww-daybed': 2,
     });
 
@@ -93,7 +97,7 @@ describe('project content & site data invariants', () => {
       .readdirSync(ASSETS_DIR)
       .filter((f) => f.endsWith('.png'))
       .sort();
-    expect(onDiskPngs).toHaveLength(8);
+    expect(onDiskPngs).toHaveLength(11);
     expect([...referencedFiles].sort()).toEqual(onDiskPngs);
   });
 
@@ -104,7 +108,7 @@ describe('project content & site data invariants', () => {
     }
   });
 
-  it('keeps DEFAULT_COMMAND_PROJECTS aligned with the 6 markdown dossiers', () => {
+  it('keeps DEFAULT_COMMAND_PROJECTS aligned with the 8 markdown dossiers', () => {
     const ordered = [...parsedProjects]
       .sort((a, b) => a.data.index.localeCompare(b.data.index))
       .map((p) => ({
