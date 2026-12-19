@@ -52,28 +52,17 @@ Rules:
 
 ### Slice 2: Home page — Dossier Index
 
-- **Status:** in progress
+- **Status:** merged in #5
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
+Replaced the Slice 1 home placeholder with the `home@3` Dossier Index landing page (`HomeHero.astro`, `ProjectRow.astro`, `DossierPeek.astro`, `src/scripts/home-index.ts`, and `src/pages/index.astro`) featuring the `$ whoami` hero with bordered `Résumé ↗` CTA, numbered 6-row project index with trailing-slash links and `88×55` mobile thumbnails, sticky desktop Dossier Peek card defaulting to `01` (`folkstead`), and Playwright E2E coverage in `tests/e2e/home.spec.ts`.
 
-Mockup: [Home — Dossier Index](mockups/personal-website/2.html)
+Rules:
 
-**Outcome** Visiting `/` delivers the approved Dossier Index landing page with the `$ whoami` hero, prominent `Résumé ↗` CTA to `dylanheyes.com`, numbered 6-row project index, desktop sticky Dossier Peek card with keyboard navigation, and compact mobile thumbnails.
-
-**Changes for members** Visitors landing on `octadecimal.com` see the complete intro-first terminal dossier home page instead of the Slice 1 placeholder, with instant hover/focus/keyboard project previews and direct links to every project dossier and `dylanheyes.com`.
-
-The slice covers:
-
-- Replacing `src/pages/index.astro` with the approved `home@3` Dossier Index layout (excluding prototype-only `.review` bar and `.runway` chrome), owning `src/pages/index.astro`, `src/components/home/*`, `src/scripts/home-index.ts`, and `tests/e2e/home.spec.ts` exclusively (Decisions 2, 3, 4).
-- Rendering the `$ whoami` hero (`<h1 id="hero-name">Dylan Heyes</h1>`, concise bio lead, bordered primary `Résumé ↗` CTA to `https://www.dylanheyes.com`, `GitHub ↗`, `LinkedIn ↗`) and `$ ls projects` bar with desktop key hints (`j/k preview`, `1–6 jump`, `/ command`) (Decisions 1, 2, 3).
-- Rendering the 6-row project index from the `projects` Content Collection (`01`–`06`) using Slice 1's shared `src/styles/index-rows.css` row primitives and Home fields (`categorySlug`, `homeTagline`, `homeSummary`, `homeStack`, `peekCaption`, `media[].objectPosition`), with real `<a href="/projects/<slug>/">` trailing-slash links so navigation works without JavaScript (Decisions 3, 8).
-- Rendering the sticky right-hand Dossier Peek panel on desktop (`$ cat projects/<slug>`, status, visual preview, caption, summary, stack chips, `Open <slug> →`, optional live link, `GitHub ↗`), defaulting cleanly to row `01` (`folkstead`). All 6 peek visuals are pre-rendered in static HTML (using build-time optimized Astro `<Image />` for Folkstead, Upshot, and Bay Window Daybed, and `ProjectSchematic` `variant="card"` for Emotiona, Virtue Crew, and Bloom—honoring Decision 6 rather than the older Bloom workbench shot in the mockup) and toggled by `src/scripts/home-index.ts` on hover, focus, `j`/`k`, `↑`/`↓`, and `1`–`6` (Decisions 3, 6).
-- Rendering compact right-aligned `88×55` (`16:10`) thumbnails in each row on mobile (`<= 820px`) while hiding the desktop peek panel, and confirming the sticky header shrinks and transitions to `/ Dylan Heyes` (desktop) or `Dylan Heyes` (mobile) when scrolling past `#hero-name` (Decision 3).
-- Adding `tests/e2e/home.spec.ts` covering all 6 project links, `Résumé ↗` link to `dylanheyes.com`, desktop hover/focus/`j`/`k`/`1`–`6` peek switching, Bloom/Emotiona/Virtue Crew rendering vector schematics (no broken images), mobile compact thumbnail layout at `390×844`, and sticky header scroll handoff.
-
-**Verify** `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` (including both `shell.spec.ts` and `home.spec.ts`) pass with zero broken images or horizontal overflow at `1280×800` and `390×844`; `npm run upshot -- plans check` exits 0.
+- `/` pre-renders all 6 Dossier Peek panels and mobile row thumbnails in static HTML from the `projects` Content Collection sorted by `index`: Folkstead, Upshot, and Bay Window Daybed render build-optimized Astro `<Image />` WebP assets (`loading="eager"` with `media[0].objectPosition`), while Emotiona, Bloom, and Virtue Crew render `ProjectSchematic` `variant="card"` (Decision 6).
+- `src/scripts/home-index.ts` toggles active row `.on` state and `.d-peek-panel[hidden]` on non-touch `pointermove`, `focusin`, and `j`/`k`/`ArrowDown`/`ArrowUp`/`1`–`6` keystrokes (ignoring modifier keys and editable elements), while leaving `/` and `t` to `src/scripts/shell.ts`.
+- Desktop peek switching defaults to row `01` (`folkstead`), hides `#d-peek` and `.d-keys` at `<= 820px` in favor of `.mthumb` (`88×55`), and preserves `#hero-name` for `BaseLayout.astro`'s shrinking sticky header handoff.
 
 ### Slice 3: Project dossier pages (`/projects/[slug]`)
 
