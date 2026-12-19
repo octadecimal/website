@@ -1,12 +1,12 @@
 # Unified Project Catalog
 
-**Status:** active
+**Status:** complete
 
-Authorized on Dec 18, 2026. All 3 slices are authorized to merge on green.
+Proposed and completed on Dec 18, 2026. All 3 slices merged in #10, #11, and #13.
 
 [Planning index](../plans.md)
 
-**Goal** Evolve the completed Astro `octadecimal.com` site (`personal-website`) into a unified 23-project global catalog on `/` featuring 8 editorial `/projects/<slug>/` dossiers (including Emotiona's 3 real bundled screenshots, Medspread, Homespace, and MLE Platform) directly above the full chronological, filterable 15-repository tail (`2026 → 2013`, including Chisel), retiring the separate `/archive/` page with zero broken links.
+**Goal** Evolve the completed Astro `octadecimal.com` site (`personal-website`) into a unified 22-project global catalog on `/` featuring 8 editorial `/projects/<slug>/` dossiers (including Emotiona's 3 real bundled screenshots, Medspread, Homespace, and MLE Platform) directly above the full chronological, filterable 14-repository tail (`2026 → 2013`, including Chisel and Breeze), retiring the separate `/archive/` page with zero broken links.
 
 ## Why
 
@@ -29,19 +29,18 @@ The initial Astro rebuild (`personal-website`) established a fast static termina
    - `06` **Homespace** (`octadecimal/homespace`, `develop`, 2017, `Games & Math`, public) — Unity architecture showcase (76 first-party C# files: 3-tier Unity client + ASP.NET Core Repository/UnitOfWork API + Shared models); schematic-backed via bespoke `ProjectSchematic` card + `architecture.svg`.
    - `07` **MLE Platform** (`octadecimal/mle`, `master`, 2026, `Developer Tools`, public) — Python 3.13 / `uv` 6-package LLM engineering platform (eval harness, shadow diffing, deterministic canary/shadow/full rollout control plane); schematic-backed via bespoke `ProjectSchematic` card + `architecture.svg`.
    - `08` **Bay Window Daybed** (`octadecimal/ww-daybed`, `main`, 2026, `Physical Craft`) — 2 existing local screenshots (renumbered from `06` to `08`). (user, Dec 18, 2026)
-4. **Global catalog tail (15 public repositories, `2026 → 2013`) with authentic era years:** Store the remaining 15 public projects in `src/data/site.ts` (`CATALOG_REPOS`) ordered by priority and authentic last-active year (`2026` down to `2013`), linking to each repo's GitHub URL (default branches already configured on GitHub, zero commits on historical repos):
+4. **Global catalog tail (14 public repositories, `2026 → 2013`) with authentic era years:** Store the remaining 14 public projects in `src/data/site.ts` (`CATALOG_REPOS`) ordered by priority and authentic last-active year (`2026` down to `2013`), linking to each repo's GitHub URL (default branches already configured on GitHub, zero commits on historical repos); `Carderes` was dropped during Slice 3 review as too light (4 commits over 3 hours) and added to the exclusion list, while `breeze` was expanded to document its 138-file ActionScript 3 engine architecture:
    - 2026: `octadecimal/virtue-crew` (`master`, `platforms`), `octadecimal/mesh` (`master`, `devtools`), `octadecimal/quietly` (`t3/03dd897e`, `platforms`, prioritized below flagships)
    - 2025: `octadecimal/spacer` (`dev/capacitor/01`, `games-math`)
    - 2024: `octadecimal/bloom-unity` (`master`, `games-math`)
    - 2023: `octadecimal/o8` (`master`, `frameworks`)
    - 2022: `octadecimal/slotr` (`feat/01-basic`, `devtools`)
    - 2019: `octadecimal/longlost-unity` (`develop`, `games-math`)
-   - 2018: `octadecimal/Carderes` (`develop`, `games-math`)
    - 2017: `octadecimal/chisel` (`develop`, `games-math` — Unity/C# hex-grid simulation with A* pathfinding, Simplex terrain, polymorphic task scheduler, and UI pooling), `octadecimal/rust-slotsim` (`develop`, `games-math`), `octadecimal/cs-genetic-reelstrips` (`master`, `games-math`), `octadecimal/octane-core` (`develop`, `frameworks`)
    - 2016: `octadecimal/hx-neato-core` (`develop`, `frameworks`)
    - 2013: `octadecimal/breeze` (`master`, `frameworks`). (user, Dec 18, 2026)
-5. **Unified catalog filter domains (`all`, `platforms`, `devtools`, `games-math`, `frameworks`):** Align `#catalog` filter pills with the featured dossier category slugs (`platforms` = 2, `devtools` = 2, `games-math` = 7, `frameworks` = 4; `all` = 15) so every bucket has multiple repositories, displays authentic 4-digit era years (`2026`–`2013`) in the row gutter, and reuses `src/styles/index-rows.css` `.d-rows` primitives (proposed, Dec 18, 2026).
-6. **Strict exclusion list enforced in unit tests:** Never include `slotkit`, `slotkit-ref`, `autoidlemmo`, `idleidle`, `gnosis`, `Combust.App`, `resume`, `website`, `job-hunter`, `autoswitch`, or `MahiTest` in featured dossiers or catalog data; enforce this list in `tests/unit/content.test.ts` (user, Dec 18, 2026).
+5. **Unified catalog filter domains (`all`, `platforms`, `devtools`, `games-math`, `frameworks`):** Align `#catalog` filter pills with the featured dossier category slugs (`platforms` = 2, `devtools` = 2, `games-math` = 6, `frameworks` = 4; `all` = 14) so every bucket has multiple repositories, displays authentic 4-digit era years (`2026`–`2013`) in the row gutter, and reuses `src/styles/index-rows.css` `.d-rows` primitives (user, Dec 18, 2026).
+6. **Strict exclusion list enforced in unit tests:** Never include `slotkit`, `slotkit-ref`, `autoidlemmo`, `idleidle`, `gnosis`, `Combust.App`, `Carderes`, `resume`, `website`, `job-hunter`, `autoswitch`, or `MahiTest` in featured dossiers or catalog data; enforce this list in `tests/unit/content.test.ts` (user, Dec 18, 2026).
 7. **Historical authenticity rule:** Never create commits on historical external repositories to alter dates; display each repository's authentic last-active year (`2026`–`2013`) and link to its GitHub default branch (user, Dec 18, 2026).
 
 ## Slices
@@ -80,37 +79,17 @@ Rules:
 
 ### Slice 3: Retire `/archive/`, unify shell/commands/404, 10-route audit & launch docs
 
-- **Status:** authorized on Dec 18, 2026
+- **Status:** merged in #13
 - **Merge:** on green
 - **Depends on:** Slice 2
 
-**Outcome** `/archive/` is retired cleanly with Cloudflare Pages 301 redirects in `public/_redirects`, site-wide navigation, footer, `/` command bar, `404.astro`, sitemap, and Playwright audit reflect the unified 10-route architecture (`/` + `/about/` + 8 `/projects/<slug>/`) with zero broken internal links, and `README.md` + `AGENTS.md` document the unified 23-project catalog.
+Retired `src/pages/archive.astro`, `src/scripts/archive-filter.ts`, and legacy `ARCHIVE_REPOS`/`ARCHIVE_DOMAINS`; added Cloudflare Pages 301 edge redirects in `public/_redirects`; simplified `BaseLayout.astro` navigation (`projects`, `about`) and dynamic footer copy; upgraded `commands.ts`/`shell.ts` with `catalog`, graceful `archive` → `/#catalog`, and `open <catalog-repo>` support; dropped `Carderes` and expanded `breeze`'s description (14 tail repos / 22 total projects); updated `404.astro`, the 10-route `site-audit.spec.ts` and `secondary-pages.spec.ts` suites, `README.md`, and `AGENTS.md`.
 
-**Changes for members** Navigation simplifies to `projects` and `about`, the footer dynamically reflects the full 23-project unified catalog and jumps to `/#catalog`, the `/` terminal prompt supports `catalog`, `open <catalog-repo>`, and graceful `archive` -> `/#catalog` redirection, and any external link to `/archive/` redirects to `/#catalog` on Cloudflare Pages.
+Rules:
 
-The slice covers:
-
-- Removing `src/pages/archive.astro`, `src/scripts/archive-filter.ts`, and legacy `ARCHIVE_REPOS` / `ARCHIVE_DOMAINS` / `ArchiveRepo` / `ArchiveDomain` exports from `src/data/site.ts` (Decisions 1, 2).
-- Adding `public/_redirects` (copied verbatim to `dist/_redirects` by Astro for Cloudflare Pages edge redirects):
-  - `/archive /#catalog 301`
-  - `/archive/ /#catalog 301` (Decision 2).
-- Updating `src/layouts/BaseLayout.astro`:
-  - Narrow `Props['activeNav']` to `'projects' | 'about'` and remove the `/archive/` link from `<header> <nav>` (leaving `projects` `/` and `about` `/about/`).
-  - Update footer copy to dynamically display featured + catalog counts and link to `/#catalog` (e.g., `8 featured dossiers & 15 more repositories (2013–2026)`), removing the hardcoded `7 older repositories live in the archive.` link (Decisions 1, 2).
-  - Pass catalog command metadata (`id`, `name`, `githubUrl`) alongside featured projects on `#prompt-form` (`data-catalog`) so `shell.ts` can dispatch `open <catalog-repo>` commands cleanly.
-- Updating `src/lib/commands.ts` and `src/scripts/shell.ts`:
-  - Add `catalog` and `cd catalog` -> navigate to `/#catalog`.
-  - Keep legacy `archive` and `cd archive` graceful -> navigate to `/#catalog` with status message noting the unified catalog, while removing `archive` from `help` output in favor of `catalog` (Decision 2).
-  - Support `open <repo>` for both the 8 featured dossiers and all 15 `CATALOG_REPOS` entries (opening their GitHub URL in a new tab), plus `open github`; update `ls` / `projects` status output to list all 8 featured dossier slugs and summarize the 15-repo catalog tail.
-- Updating `src/pages/404.astro` to replace `/archive/` buttons, prompt placeholder hints, and recovery list rows with `/`, `/#catalog`, and `/about/` (Decision 2).
-- Updating unit and Playwright tests across the finalized 10-route site:
-  - `tests/unit/content.test.ts`: remove `ARCHIVE_REPOS` assertions and strengthen the 11-repo exclusion test across all of `src/data/site.ts` and `src/content/projects/`.
-  - `tests/unit/commands.test.ts`: verify `catalog`, `cd catalog`, `archive` -> `/#catalog`, `cd archive` -> `/#catalog`, `open <catalog-repo>` (e.g., `open chisel`, `open mesh`, `open breeze`), and updated `help` / `ls` messages.
-  - `tests/e2e/secondary-pages.spec.ts`: remove the `/archive/` page suite, keep full `/about/` coverage, and verify `dist/_redirects` contains the `/archive` and `/archive/` -> `/#catalog` `301` rules while `/archive/` no longer ships an HTML page.
-  - `tests/e2e/site-audit.spec.ts`: update `CANONICAL_ROUTES` to the 10 canonical trailing-slash routes (`/`, `/about/`, and all 8 `/projects/<slug>/`), assert `dist/sitemap-0.xml` lists **only** those 10 routes (excluding `/404` and `/archive/`), assert zero internal links on any route or `404.html` point to `/archive/`, assert 2 header nav links (`projects`, `about`) with `>= 44px` tap targets, verify `.d-rows` styling parity between featured rows (`#rows`) and catalog tail rows (`#catalog-rows`) on `/`, verify theme persistence across `/` -> `/projects/emotiona/` -> `/projects/homespace/` -> `/projects/mle/` -> `/about/` -> reload without FOUC, verify `/` command bar (`emotiona`, `cat mle`, `open chisel`, `catalog`, `archive`, `about`, `home`), and verify zero horizontal overflow on desktop (`1280×800`) and mobile (`390×844`).
-- Updating `README.md` (10 canonical routes + `404.html` + `_redirects`, 8 featured dossiers + 15-repo 2026–2013 catalog tail, 11 bundled screenshots, updated manual Cloudflare Pages launch & smoke-test checklist including `/archive/` 301 redirect check) and `AGENTS.md` (update route count from 9 to 10 and remove `/archive/` references).
-
-**Verify** Full `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` (all 5 specs including the 10-route `site-audit.spec.ts`) pass locally and in CI; `dist/sitemap-0.xml` lists exactly the 10 canonical `https://octadecimal.com/...` routes (no `/archive/`, no `/404`), `dist/_redirects` maps `/archive` and `/archive/` -> `/#catalog` (`301`), zero internal links reference `/archive/`, and `npm run upshot -- plans check` exits 0.
+- `public/_redirects` maps `/archive` and `/archive/` to `/#catalog` with HTTP `301`; `dist/archive/index.html` is not emitted and `dist/sitemap-0.xml` lists only the 10 canonical routes (`/`, `/about/`, and 8 `/projects/<slug>/` dossiers).
+- `BaseLayout.astro` exposes two primary nav links (`projects`, `about`), passes `data-catalog` alongside `data-projects` to `src/scripts/shell.ts`, and derives footer counts dynamically from the featured collection and `CATALOG_REPOS` (14 entries).
+- `src/lib/commands.ts` handles `catalog` / `cd catalog`, legacy `archive` / `cd archive` → `/#catalog`, and `open <repo|github>` across both featured dossiers and all 14 catalog tail entries; `tests/unit/content.test.ts` enforces the 12-repo exclusion list (including `Carderes`) across `src/content/projects/` and `src/data/site.ts`.
 
 ## Considered and set aside
 
