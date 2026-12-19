@@ -1,5 +1,5 @@
 ---
-index: "06"
+index: "08"
 name: "Bay Window Daybed"
 repo: "octadecimal/ww-daybed"
 defaultBranch: "main"
