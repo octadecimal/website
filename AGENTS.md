@@ -41,21 +41,27 @@ copy the SHA into other files.
 
 - Branch names carry no personal prefix: use `plan-<subject>`, `<plan>-<id>`,
   and `build-<plan>`.
-- There is no merge queue. Merge pull requests via standard GitHub PR merge
-  (`gh pr merge`) only after all required checks (`plans-check` and site CI)
-  pass on the current head and the slice's merge policy is satisfied. Never
-  bypass branch protection.
+- There is no merge queue, and `main` currently has **no GitHub branch
+  protection or ruleset configured**. Before merging any pull request via
+  `gh pr merge`, verify on the current head that `Plans check`
+  (`.github/workflows/plans-check.yml`)—and, once `personal-website/1` merges,
+  the site verification workflow (`.github/workflows/ci.yml`)—have passed and
+  that the slice's merge policy is satisfied. If branch protection is enabled
+  later, never bypass it.
 - Cloudflare Pages connection and `octadecimal.com` DNS cutover are manual
   launch steps outside pull requests and CI.
 
 ## Shared files and parallel slice boundaries
 
 - Foundation and site-wide files (`package.json`, `package-lock.json`,
-  `astro.config.mjs`, `src/layouts/BaseLayout.astro`, `src/styles/tokens.css`,
-  `src/lib/commands.ts`, `src/scripts/shell.ts`, `src/content.config.ts`,
-  `src/data/site.ts`, `src/components/ProjectSchematic.astro`) are shared
-  surfaces owned by the foundation (`personal-website/1`) or integration
-  (`personal-website/5`) slices.
+  `astro.config.mjs`, `vitest.config.ts`, `playwright.config.ts`,
+  `src/layouts/BaseLayout.astro`, `src/styles/tokens.css`,
+  `src/styles/index-rows.css`, `src/lib/commands.ts`,
+  `src/lib/project-schema.ts`, `src/scripts/shell.ts`, `src/content.config.ts`,
+  `src/content/projects/*.md`, `src/data/site.ts`,
+  `src/components/ProjectSchematic.astro`) are shared surfaces owned by the
+  foundation (`personal-website/1`) or integration (`personal-website/5`)
+  slices.
 - Parallel page slices (`personal-website/2`, `personal-website/3`,
   `personal-website/4`) own disjoint routes, page-scoped components/scripts,
   and separate Playwright spec files (`home.spec.ts`, `projects.spec.ts`,
