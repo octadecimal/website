@@ -77,34 +77,17 @@ The slice covers:
 
 ### Slice 3: Project dossier pages (`/projects/[slug]`)
 
-- **Status:** in progress
+- **Status:** merged in #6
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
+Added statically generated Editorial Dossier pages at `/projects/<slug>/` for all six projects with build-optimized local WebP screenshot tabs, inline `architecture.svg` schematics, an accessible click-to-zoom lightbox on raster screenshots only, `$ git clone` clipboard copy with fallback, a 2-column narrative and sticky technical spec rail, cyclic prev/next navigation, per-project SEO/OG metadata, and Playwright E2E coverage in `tests/e2e/projects.spec.ts`.
 
-Mockup: [Project — Editorial Dossier](mockups/personal-website/3.html)
+Rules:
 
-**Outcome** Every project has a statically generated Editorial Dossier page at `/projects/<slug>` with build-optimized media tabs, `architecture.svg`, an accessible zoom lightbox, 1-click `$ git clone` copy, 2-column architecture/highlights and sticky spec rail, cyclic prev/next navigation, and per-project SEO/OG metadata.
-
-**Changes for members** All six projects (`folkstead`, `upshot`, `emotiona`, `bloom`, `virtue-crew`, `ww-daybed`) gain permanent, shareable `/projects/<slug>` URLs with rich project visuals, technical specs, and social preview metadata.
-
-The slice covers:
-
-- Implementing `src/pages/projects/[slug].astro` via `getStaticPaths()` from the `projects` Content Collection following **Variant A (Editorial Dossier)** of `mockups/personal-website/3.html` only (excluding Variants B/C and prototype `.review` chrome), owning `src/pages/projects/[slug].astro`, `src/components/project/*`, `src/scripts/project-dossier.ts`, and `tests/e2e/projects.spec.ts` exclusively (Decisions 4, 5, 8).
-- Rendering the crumb bar (`← all projects`, `$ cat projects/<slug>/README.md`), title row (index kicker `01 / 06`, category, status badge, `<h1 id="hero-name"><name></h1>`, tagline), and action buttons (`GitHub ↗`, optional live site button such as `upshot-plugin.com ↗`, and `$ git clone` copy button with `✓ copied git clone` feedback and a safe fallback if `navigator.clipboard` is unavailable) (Decision 5).
-- Building `src/components/project/ProjectMediaViewer.astro` and `src/scripts/project-dossier.ts`:
-  - Full-width framed stage with `role="tablist"` tabs for each local screenshot (Folkstead 3, Upshot 3, Bay Window Daybed 2) rendered via build-optimized Astro `<Image />` plus an `architecture.svg` tab powered by `ProjectSchematic` `variant="architecture"`.
-  - Emotiona, Virtue Crew, and Bloom default directly to `architecture.svg` with zero empty workbench screenshots (Decision 6).
-  - Click-to-zoom trigger (`zoom ⤢` and image button) on raster screenshot tabs only (matching `mockups/personal-website/3.html` `renderMedia`/`openLightbox`—`architecture.svg` renders directly as an inline vector diagram with no zoom trigger) opening an accessible lightbox (`role="dialog"`, `aria-modal="true"`, full-size optimized image, repo/filename header, caption, dismissal via `Esc`, backdrop click, or close button, restoring focus to the opener) (Decision 5).
-- Rendering the 2-column body below (`7fr / 4.2fr` desktop, stacked `<= 860px`): `$ overview`, `$ architecture` 3-layer list, and `$ highlights` on the left; sticky right-hand spec rail (`repo`, `status`, `domain`, `year`, optional `license`, `$ languages` proportional bar + percentages, `$ stack` tags) (Decision 5).
-- Rendering cyclic prev/next project pager (`← previous` / `next →`) with canonical `/projects/<slug>/` trailing-slash URLs, passing project `name` to `BaseLayout.astro` `stuckLabel` for `/ <Project Name>` sticky header handoff, and setting per-project `<title>`, `<meta name="description">`, canonical URL, and `og:image` (local build-optimized hero screenshot URL for screenshot-backed projects; `public/og-default.png` for schematic-only projects) (Decisions 5, 6, 8).
-- Adding `tests/e2e/projects.spec.ts` exercising all 6 routes cleanly by media type:
-  - Screenshot-backed routes (`folkstead`, `upshot`, `ww-daybed`): media tab switching across screenshots and `architecture.svg`, zoom trigger present on screenshots and absent on `architecture.svg`, lightbox open + `Esc`/backdrop/close dismissal + focus restoration, and zero external image requests.
-  - Schematic-only routes (`emotiona`, `bloom`, `virtue-crew`): single `architecture.svg` vector stage rendered by default with no zoom trigger and no empty workbench image.
-  - All 6 routes: `$ git clone` click feedback, cyclic prev/next pager navigation, sticky header `/ <Project Name>` handoff, and mobile stacking at `390×844`.
-
-**Verify** `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` (including `projects.spec.ts`) pass across all 6 `/projects/<slug>` routes with optimized local WebP/responsive assets and zero external image requests; `npm run upshot -- plans check` exits 0.
+- `src/pages/projects/[slug].astro` generates canonical trailing-slash `/projects/<slug>/` routes from the `projects` Content Collection sorted by `data.index`, passing `activeNav="projects"`, `stuckLabel={data.name}`, and a local build-optimized `ogImage` (`getImage` WebP for screenshot-backed projects; default `/og-default.png` for schematic-only projects) into `BaseLayout.astro`.
+- `src/components/project/ProjectMediaViewer.astro` and `src/scripts/project-dossier.ts` render `<Image />` WebP responsive screenshots alongside `ProjectSchematic` `variant="architecture"`; click-to-zoom triggers (`#zoom-btn` and `[data-open-lightbox]`) and the modal `#lightbox` exist only for raster screenshot tabs, never for `architecture.svg` or schematic-only projects (`emotiona`, `bloom`, `virtue-crew`), and `#lightbox` mounts its `<img>` only while open so closed views never leave empty `<img>` nodes in the DOM.
+- `$ git clone` copy in `src/scripts/project-dossier.ts` catches `navigator.clipboard.writeText` rejections and falls back safely without unhandled promise rejections while providing `✓ copied git clone` feedback.
 
 ### Slice 4: Archive & About pages (`/archive`, `/about`)
 
