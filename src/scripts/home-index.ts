@@ -49,7 +49,10 @@ function initHomeIndex(): void {
     }
   };
 
-  rowsList.addEventListener('mouseover', handleRowActivation);
+  rowsList.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    handleRowActivation(event);
+  });
   rowsList.addEventListener('focusin', handleRowActivation);
 
   window.addEventListener('keydown', (event) => {
