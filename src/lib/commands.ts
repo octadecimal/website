@@ -29,6 +29,7 @@ export const DEFAULT_COMMAND_PROJECTS: readonly CommandProject[] = [
   { id: 'mesh', name: 'Mesh', githubUrl: 'https://github.com/octadecimal/mesh' },
   { id: 'quietly', name: 'Quietly', githubUrl: 'https://github.com/octadecimal/quietly' },
   { id: 'spacer', name: 'Spacer', githubUrl: 'https://github.com/octadecimal/spacer' },
+  { id: 'storm', name: 'Storm', githubUrl: 'https://github.com/octadecimal/Storm' },
   { id: 'bloom-unity', name: 'Bloom Unity', githubUrl: 'https://github.com/octadecimal/bloom-unity' },
   { id: 'o8', name: 'o8', githubUrl: 'https://github.com/octadecimal/o8' },
   { id: 'slotr', name: 'Slotr', githubUrl: 'https://github.com/octadecimal/slotr' },
@@ -54,6 +55,11 @@ export const DEFAULT_COMMAND_PROJECTS: readonly CommandProject[] = [
     name: 'hx-neato-core',
     githubUrl: 'https://github.com/octadecimal/hx-neato-core',
   },
+  { id: 'alchemical', name: 'Alchemical', githubUrl: 'https://github.com/octadecimal/alchemical' },
+  { id: 'voyage', name: 'Voyage', githubUrl: 'https://github.com/octadecimal/voyage' },
+  { id: 'nodebend', name: 'Nodebend', githubUrl: 'https://github.com/octadecimal/nodebend' },
+  { id: 'curvebend', name: 'Curvebend', githubUrl: 'https://github.com/octadecimal/curvebend' },
+  { id: 'tilebreeze', name: 'TileBreeze', githubUrl: 'https://github.com/octadecimal/tilebreeze' },
   { id: 'breeze', name: 'Breeze', githubUrl: 'https://github.com/octadecimal/breeze' },
 ] as const;
 

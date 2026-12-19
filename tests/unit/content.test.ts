@@ -48,13 +48,14 @@ describe('project content & site data invariants', () => {
     return { slug, filePath, data };
   });
 
-  it('validates all 22 project markdown files against projectFrontmatterSchema', () => {
-    expect(parsedProjects).toHaveLength(22);
+  it('validates all 28 project markdown files against projectFrontmatterSchema', () => {
+    expect(parsedProjects).toHaveLength(28);
 
     const indices = parsedProjects.map((p) => p.data.index).sort();
     expect(indices).toEqual([
       '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11',
       '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22',
+      '23', '24', '25', '26', '27', '28',
     ]);
   });
 
@@ -78,7 +79,7 @@ describe('project content & site data invariants', () => {
       .readdirSync(ASSETS_DIR)
       .filter((f) => f.endsWith('.png'))
       .sort();
-    expect(onDiskPngs).toHaveLength(66);
+    expect(onDiskPngs).toHaveLength(84);
     expect([...referencedFiles].sort()).toEqual(onDiskPngs);
   });
 

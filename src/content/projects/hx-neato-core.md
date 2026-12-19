@@ -1,5 +1,5 @@
 ---
-index: "21"
+index: "22"
 name: "hx-neato-core"
 repo: "octadecimal/hx-neato-core"
 defaultBranch: "develop"

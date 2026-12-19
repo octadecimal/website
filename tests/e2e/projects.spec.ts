@@ -333,7 +333,7 @@ test.describe('project dossier pages', () => {
         `cat projects/${project.slug}/README.md`,
       );
       await expect(page.locator('#hero-name')).toHaveText(project.name);
-      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 22`);
+      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 28`);
 
       // 2-column body content + spec rail
       await expect(page.locator('.layers li')).toHaveCount(3);

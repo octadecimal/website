@@ -49,7 +49,7 @@ test.describe('Home page — Dossier Index', () => {
     );
 
     const rows = page.locator('#rows li a');
-    await expect(rows).toHaveCount(22);
+    await expect(rows).toHaveCount(28);
 
     for (let i = 0; i < EXPECTED_PROJECTS.length; i++) {
       const expected = EXPECTED_PROJECTS[i]!;
@@ -67,8 +67,8 @@ test.describe('Home page — Dossier Index', () => {
         naturalWidth: img.naturalWidth,
       })),
     );
-    expect(imageAudit.length).toBe(44);
-    await expect(page.locator('#rows .lang-dot')).toHaveCount(22);
+    expect(imageAudit.length).toBe(56);
+    await expect(page.locator('#rows .lang-dot')).toHaveCount(28);
     for (const img of imageAudit) {
       expect(img.src).not.toContain('raw.githubusercontent.com');
       expect(img.complete).toBe(true);
@@ -134,7 +134,7 @@ test.describe('Home page — Dossier Index', () => {
     await page.keyboard.press('k');
     await expect(activePanel()).toHaveAttribute('data-peek-id', 'folkstead');
 
-    // ArrowUp wraps 01 -> 22 (breeze)
+    // ArrowUp wraps 01 -> 28 (breeze)
     await page.keyboard.press('ArrowUp');
     await expect(activePanel()).toHaveAttribute('data-peek-id', 'breeze');
 
@@ -182,7 +182,7 @@ test.describe('Home page — Dossier Index', () => {
     await expect(page.locator('.d-keys')).toBeHidden();
 
     const thumbs = page.locator('#rows .mthumb');
-    await expect(thumbs).toHaveCount(22);
+    await expect(thumbs).toHaveCount(28);
 
     for (let i = 0; i < EXPECTED_PROJECTS.length; i++) {
       const expected = EXPECTED_PROJECTS[i]!;
