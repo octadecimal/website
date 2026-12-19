@@ -30,9 +30,11 @@ const CANONICAL_ROUTES = [
   '/projects/octane-core/',
   '/projects/hx-neato-core/',
   '/projects/alchemical/',
+  '/projects/unity-terrain-gen/',
   '/projects/voyage/',
   '/projects/nodebend/',
   '/projects/curvebend/',
+  '/projects/neuralsense/',
   '/projects/tilebreeze/',
   '/projects/breeze/',
 ] as const;
@@ -296,7 +298,7 @@ test.describe('site-wide 10-route integration audit', () => {
     ]);
     await expect(page.locator('#cmd-status')).toContainText('https://github.com/octadecimal/chisel');
 
-    // ls inline feedback lists all 28 projects
+    // ls inline feedback lists all 30 projects
     await runCommand('ls');
     for (const slug of [
       'folkstead',
@@ -309,9 +311,11 @@ test.describe('site-wide 10-route integration audit', () => {
       'ww-daybed',
       'storm',
       'alchemical',
+      'unity-terrain-gen',
       'voyage',
       'nodebend',
       'curvebend',
+      'neuralsense',
       'tilebreeze',
       'breeze',
       'chisel',

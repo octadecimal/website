@@ -106,7 +106,7 @@ describe('parseCommand', () => {
     expect(bad.type).toBe('error');
   });
 
-  it('prints all 28 project slugs inline for ls and projects', () => {
+  it('prints all 30 project slugs inline for ls and projects', () => {
     for (const cmd of ['ls', 'projects']) {
       const res = parseCommand(cmd, 'phosphor');
       expect(res.type).toBe('status');

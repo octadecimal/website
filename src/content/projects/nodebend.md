@@ -1,5 +1,5 @@
 ---
-index: "25"
+index: "26"
 name: "Nodebend"
 repo: "octadecimal/nodebend"
 defaultBranch: "master"

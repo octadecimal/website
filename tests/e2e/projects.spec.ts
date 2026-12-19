@@ -6,7 +6,7 @@ interface ProjectExpectation {
   name: string;
   repo: string;
   mediaTabs: readonly string[];
-  hasLiveUrl: boolean;
+  liveLabel?: string;
   hasLicense: boolean;
   prevSlug: string;
   nextSlug: string;
@@ -19,7 +19,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'Folkstead',
     repo: 'folkstead/folkstead',
     mediaTabs: ['meetup.png', 'communities.png', 'dashboard.png'],
-    hasLiveUrl: false,
+    liveLabel: 'folkstead.app',
     hasLicense: false,
     prevSlug: 'breeze',
     nextSlug: 'upshot',
@@ -30,7 +30,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'Upshot',
     repo: 'octadecimal/upshot',
     mediaTabs: ['atlas-project.png', 'atlas-board.png', 'capacity.png'],
-    hasLiveUrl: true,
+    liveLabel: 'upshot-plugin.com',
     hasLicense: false,
     prevSlug: 'folkstead',
     nextSlug: 'emotiona',
@@ -41,7 +41,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'Emotiona',
     repo: 'octadecimal/emotiona',
     mediaTabs: ['overview.png', 'playback.png', 'tour.png'],
-    hasLiveUrl: false,
+    liveLabel: 'emotiona.app',
     hasLicense: true,
     prevSlug: 'upshot',
     nextSlug: 'bloom',
@@ -52,7 +52,6 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'Bay Window Daybed',
     repo: 'octadecimal/ww-daybed',
     mediaTabs: ['v4-finished.png', 'v4-framing.png', 'v4-cutlist.png'],
-    hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'mle',
     nextSlug: 'virtue-crew',
@@ -63,7 +62,6 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'Bloom',
     repo: 'octadecimal/bloom',
     mediaTabs: ['studio-art.png', 'studio-math.png', 'runtime-play.png'],
-    hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'emotiona',
     nextSlug: 'medspread',
@@ -74,7 +72,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'Medspread',
     repo: 'octadecimal/medspread',
     mediaTabs: ['schedule.png', 'patients.png', 'medications.png'],
-    hasLiveUrl: true,
+    liveLabel: 'medspread.io',
     hasLicense: false,
     prevSlug: 'bloom',
     nextSlug: 'homespace',
@@ -85,7 +83,6 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'Homespace',
     repo: 'octadecimal/homespace',
     mediaTabs: ['client-hud.png', 'architecture.png', 'server-contracts.png'],
-    hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'medspread',
     nextSlug: 'mle',
@@ -96,7 +93,6 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     name: 'MLE Platform',
     repo: 'octadecimal/mle',
     mediaTabs: ['eval-gates.png', 'feature-promote.png', 'workspace-routing.png'],
-    hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'homespace',
     nextSlug: 'ww-daybed',
@@ -160,11 +156,9 @@ test.describe('project dossier pages', () => {
 
       // Live URL button matches metadata
       const liveBtn = page.locator('.p-actions a.live');
-      if (project.hasLiveUrl) {
+      if (project.liveLabel) {
         await expect(liveBtn).toBeVisible();
-        await expect(liveBtn).toContainText(
-          project.slug === 'upshot' ? 'upshot-plugin.com' : 'medspread.io',
-        );
+        await expect(liveBtn).toContainText(project.liveLabel);
       } else {
         await expect(liveBtn).toHaveCount(0);
       }
@@ -333,7 +327,7 @@ test.describe('project dossier pages', () => {
         `cat projects/${project.slug}/README.md`,
       );
       await expect(page.locator('#hero-name')).toHaveText(project.name);
-      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 28`);
+      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 30`);
 
       // 2-column body content + spec rail
       await expect(page.locator('.layers li')).toHaveCount(3);

@@ -57,5 +57,6 @@ media:
     caption: "User profile editor for preferences, bio, and portrait uploads."
     objectPosition: "left top"
 githubUrl: "https://github.com/octadecimal/quietly"
+liveUrl: "http://34.3.102.31"
 accentHex: "#8b5cf6"
 ---

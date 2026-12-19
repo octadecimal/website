@@ -1,5 +1,5 @@
 ---
-index: "24"
+index: "25"
 name: "Voyage"
 repo: "octadecimal/voyage"
 defaultBranch: "master"

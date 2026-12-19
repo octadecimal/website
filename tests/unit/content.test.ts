@@ -48,14 +48,14 @@ describe('project content & site data invariants', () => {
     return { slug, filePath, data };
   });
 
-  it('validates all 28 project markdown files against projectFrontmatterSchema', () => {
-    expect(parsedProjects).toHaveLength(28);
+  it('validates all 30 project markdown files against projectFrontmatterSchema', () => {
+    expect(parsedProjects).toHaveLength(30);
 
     const indices = parsedProjects.map((p) => p.data.index).sort();
     expect(indices).toEqual([
       '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11',
       '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22',
-      '23', '24', '25', '26', '27', '28',
+      '23', '24', '25', '26', '27', '28', '29', '30',
     ]);
   });
 
@@ -79,7 +79,7 @@ describe('project content & site data invariants', () => {
       .readdirSync(ASSETS_DIR)
       .filter((f) => f.endsWith('.png'))
       .sort();
-    expect(onDiskPngs).toHaveLength(84);
+    expect(onDiskPngs).toHaveLength(90);
     expect([...referencedFiles].sort()).toEqual(onDiskPngs);
   });
 
@@ -90,7 +90,7 @@ describe('project content & site data invariants', () => {
     }
   });
 
-  it('keeps DEFAULT_COMMAND_PROJECTS aligned with the 8 markdown dossiers', () => {
+  it('keeps DEFAULT_COMMAND_PROJECTS aligned with all 30 markdown dossiers', () => {
     const ordered = [...parsedProjects]
       .sort((a, b) => a.data.index.localeCompare(b.data.index))
       .map((p) => ({

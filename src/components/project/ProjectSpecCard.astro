@@ -34,6 +34,40 @@ const { project } = Astro.props;
         </div>
       )
     }
+    {
+      project.demoUrl && (
+        <div>
+          <dt>demo</dt>
+          <dd>
+            <a
+              class="spec-link"
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              video demo ↗
+            </a>
+          </dd>
+        </div>
+      )
+    }
+    {
+      project.archiveUrl && (
+        <div>
+          <dt>archive</dt>
+          <dd>
+            <a
+              class="spec-link"
+              href={project.archiveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              wayback ↗
+            </a>
+          </dd>
+        </div>
+      )
+    }
   </dl>
 
   <div>
@@ -112,6 +146,17 @@ const { project } = Astro.props;
     text-align: right;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  .spec-link {
+    color: var(--primary);
+    text-decoration: none;
+  }
+
+  .spec-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--strong);
   }
 
   .sec-h {

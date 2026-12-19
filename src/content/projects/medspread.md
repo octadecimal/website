@@ -60,6 +60,6 @@ media:
     caption: "Medication catalog defining required daily doses and maximum limits."
     objectPosition: "left top"
 githubUrl: "https://github.com/octadecimal/medspread"
-liveUrl: "https://medspread.io"
+liveUrl: "https://www.medspread.io"
 accentHex: "#0ea5e9"
 ---

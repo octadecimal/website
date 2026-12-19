@@ -57,5 +57,6 @@ media:
     caption: "Crew home dashboard showing upcoming plans and availability."
     objectPosition: "left top"
 githubUrl: "https://github.com/octadecimal/virtue-crew"
+liveUrl: "https://www.virtue-crew.com"
 accentHex: "#f59e0b"
 ---

@@ -64,5 +64,6 @@ media:
     caption: "Guided genetic search view evolving candidate payout odds across 32 generations for supply efficiency."
     objectPosition: "center"
 githubUrl: "https://github.com/octadecimal/emotiona"
+liveUrl: "https://www.emotiona.app"
 accentHex: "#8b5cf6"
 ---
