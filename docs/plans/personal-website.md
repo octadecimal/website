@@ -1,8 +1,8 @@
 # Personal Website
 
-**Status:** proposed
+**Status:** complete
 
-Proposed on Dec 18, 2026. No slices are authorized yet.
+Proposed and completed on Dec 18, 2026. All 5 slices merged in #3, #4, #5, #6, and #7.
 
 [Planning index](../plans.md)
 
