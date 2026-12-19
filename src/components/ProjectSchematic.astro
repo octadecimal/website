@@ -1,0 +1,280 @@
+---
+import type { ProjectLayer } from '../lib/project-schema';
+
+export interface Props {
+  projectId: string;
+  name: string;
+  layers: readonly ProjectLayer[];
+  variant: 'architecture' | 'card';
+  class?: string;
+  decorative?: boolean;
+}
+
+const {
+  projectId,
+  name,
+  layers,
+  variant,
+  class: className = '',
+  decorative = false,
+} = Astro.props;
+
+const architectureLabel = `Architecture schematic for ${name}: ${layers.map((l) => l.name).join(' to ')}`;
+const cardLabelMap: Record<string, string> = {
+  emotiona: 'Diagram of a payout distribution and reel matrix for Emotiona',
+  bloom: 'Diagram of Bloom trust boundaries: Studio to Trusted Rust Core to Runtime',
+  'virtue-crew': 'Diagram of a group availability overlap grid for Virtue Crew',
+};
+const cardLabel = cardLabelMap[projectId] ?? `Conceptual schematic for ${name}`;
+
+const emotionaBars = [12, 26, 48, 74, 98, 112, 92, 66, 45, 30, 18, 10];
+const virtueCells = Array.from({ length: 28 }, (_, i) => {
+  const col = i % 7;
+  const row = Math.floor(i / 7);
+  const best = (col === 3 || col === 4) && (row === 1 || row === 2);
+  const soft = (col + row * 2) % 3 === 0;
+  return {
+    x: 32 + col * 43,
+    y: 44 + row * 33,
+    fill: best ? 'var(--accent)' : soft ? 'var(--soft)' : 'var(--bg)',
+    stroke: best ? 'var(--accent)' : soft ? 'var(--dim)' : 'var(--line)',
+  };
+});
+---
+
+{
+  variant === 'architecture' ? (
+    <svg
+      class:list={['media-svg', className]}
+      viewBox="0 0 600 264"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : architectureLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      {layers.map((layer, i) => (
+        <g>
+          <rect
+            x={26 + i * 190}
+            y={44}
+            width={168}
+            height={176}
+            rx={8}
+            style={`fill:var(--surface);stroke:${i === 1 ? 'var(--accent)' : 'var(--line-strong)'};stroke-width:${i === 1 ? 1.6 : 1}`}
+          />
+          <text
+            x={42 + i * 190}
+            y={74}
+            style="fill:var(--dim);font-size:11px;font-family:var(--font-mono)"
+          >
+            {`0${i + 1} LAYER`}
+          </text>
+          <text
+            x={42 + i * 190}
+            y={102}
+            style="fill:var(--primary);font-size:15px;font-weight:700;font-family:var(--font-mono)"
+          >
+            {layer.name}
+          </text>
+          <foreignObject x={42 + i * 190} y={116} width={136} height={90}>
+            <div style="font:12px/1.45 var(--font-sans);color:var(--text)">
+              {layer.detail}
+            </div>
+          </foreignObject>
+          {i < layers.length - 1 && (
+            <g>
+              <path
+                d={`M${194 + i * 190} 132 H${212 + i * 190}`}
+                style="stroke:var(--accent);stroke-width:2"
+              />
+              <polygon
+                points={`${210 + i * 190},127 ${218 + i * 190},132 ${210 + i * 190},137`}
+                style="fill:var(--accent)"
+              />
+            </g>
+          )}
+        </g>
+      ))}
+    </svg>
+  ) : projectId === 'emotiona' ? (
+    <svg
+      class:list={['shot', className]}
+      viewBox="0 0 360 225"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : cardLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <rect width="360" height="225" style="fill:var(--bg)" />
+      {emotionaBars.map((h, i) => {
+        const peak = i > 3 && i < 7;
+        return (
+          <rect
+            x={34 + i * 21}
+            y={168 - h}
+            width={15}
+            height={h}
+            rx={3}
+            style={`fill:${peak ? 'var(--accent)' : 'var(--soft)'};stroke:${peak ? 'var(--accent)' : 'var(--dim)'}`}
+          />
+        );
+      })}
+      <path d="M28 168H300" style="stroke:var(--dim)" />
+      {[0, 1, 2].map((i) => (
+        <rect
+          x={306}
+          y={56 + i * 38}
+          width={30}
+          height={30}
+          rx={3}
+          style={`fill:${i === 1 ? 'var(--soft)' : 'var(--bg)'};stroke:${i === 1 ? 'var(--accent)' : 'var(--line)'}`}
+        />
+      ))}
+    </svg>
+  ) : projectId === 'virtue-crew' ? (
+    <svg
+      class:list={['shot', className]}
+      viewBox="0 0 360 225"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : cardLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <rect width="360" height="225" style="fill:var(--bg)" />
+      {virtueCells.map((cell) => (
+        <rect
+          x={cell.x}
+          y={cell.y}
+          width={36}
+          height={26}
+          rx={3}
+          style={`fill:${cell.fill};stroke:${cell.stroke}`}
+        />
+      ))}
+    </svg>
+  ) : projectId === 'bloom' ? (
+    <svg
+      class:list={['shot', className]}
+      viewBox="0 0 360 225"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : cardLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <rect width="360" height="225" style="fill:var(--bg)" />
+      {/* Pillar 1: Studio */}
+      <rect
+        x="18"
+        y="34"
+        width="94"
+        height="156"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--line-strong)"
+      />
+      <rect x="30" y="48" width="46" height="12" rx="6" style="fill:var(--soft)" />
+      <rect x="38" y="52" width="30" height="4" rx="2" style="fill:var(--primary)" />
+      <rect
+        x="30"
+        y="72"
+        width="70"
+        height="52"
+        rx="5"
+        style="fill:var(--bg);stroke:var(--line)"
+      />
+      <circle cx="52" cy="98" r="10" style="fill:var(--soft-strong);stroke:var(--primary)" />
+      <rect x="68" y="88" width="22" height="20" rx="3" style="fill:var(--surface-alt);stroke:var(--dim)" />
+      <rect x="30" y="138" width="66" height="7" rx="3.5" style="fill:var(--muted)" />
+      <rect x="30" y="154" width="48" height="6" rx="3" style="fill:var(--dim)" />
+      {/* Connector 1 */}
+      <path d="M112 112 H130" style="stroke:var(--accent);stroke-width:2;stroke-dasharray:3 3" />
+      <polygon points="129,108 136,112 129,116" style="fill:var(--accent)" />
+      {/* Pillar 2: Trusted Rust Core */}
+      <rect
+        x="138"
+        y="34"
+        width="84"
+        height="156"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--accent);stroke-width:1.6"
+      />
+      <polygon
+        points="180,62 204,76 204,104 180,118 156,104 156,76"
+        style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"
+      />
+      <circle cx="180" cy="90" r="6" style="fill:var(--accent)" />
+      <rect x="152" y="138" width="56" height="7" rx="3.5" style="fill:var(--primary)" />
+      <rect x="158" y="154" width="44" height="6" rx="3" style="fill:var(--dim)" />
+      {/* Connector 2 */}
+      <path d="M222 112 H240" style="stroke:var(--primary);stroke-width:2" />
+      <polygon points="239,108 246,112 239,116" style="fill:var(--primary)" />
+      {/* Pillar 3: Authoritative Runtime */}
+      <rect
+        x="248"
+        y="34"
+        width="94"
+        height="156"
+        rx="8"
+        style="fill:var(--surface);stroke:var(--line-strong)"
+      />
+      {[0, 1, 2].map((row) => (
+        <g>
+          <rect
+            x="260"
+            y={50 + row * 32}
+            width="70"
+            height="22"
+            rx="4"
+            style="fill:var(--bg);stroke:var(--line)"
+          />
+          <circle cx="271" cy={61 + row * 32} r="3" style="fill:var(--primary)" />
+          <rect
+            x="280"
+            y={58 + row * 32}
+            width={34 + (row % 2) * 8}
+            height="6"
+            rx="3"
+            style="fill:var(--muted)"
+          />
+        </g>
+      ))}
+      <rect x="260" y="152" width="70" height="20" rx="4" style="fill:var(--soft);stroke:var(--line)" />
+    </svg>
+  ) : (
+    <svg
+      class:list={['shot', className]}
+      viewBox="0 0 360 225"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : cardLabel}
+      aria-hidden={decorative ? 'true' : undefined}
+    >
+      <rect width="360" height="225" style="fill:var(--bg)" />
+      {layers.map((_, i) => (
+        <g>
+          <rect
+            x={22 + i * 110}
+            y={46}
+            width={96}
+            height={132}
+            rx={6}
+            style={`fill:var(--surface);stroke:${i === 1 ? 'var(--accent)' : 'var(--line-strong)'}`}
+          />
+          <rect x={34 + i * 110} y={66} width={52} height={7} rx={3} style="fill:var(--primary)" />
+          <rect x={34 + i * 110} y={88} width={72} height={6} rx={3} style="fill:var(--dim)" />
+          <rect x={34 + i * 110} y={104} width={60} height={6} rx={3} style="fill:var(--dim)" />
+          {i < layers.length - 1 && (
+            <path
+              d={`M${118 + i * 110} 112 H${132 + i * 110}`}
+              style="stroke:var(--accent);stroke-width:2"
+            />
+          )}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+<style>
+  .media-svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 460px;
+    background: var(--bg);
+  }
+</style>
