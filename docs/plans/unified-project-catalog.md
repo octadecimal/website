@@ -67,27 +67,16 @@ Rules:
 
 ### Slice 2: Unified global catalog section (`2026 → 2013`) on `/`
 
-- **Status:** authorized on Dec 18, 2026
+- **Status:** merged in #11
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-**Outcome** The landing page `/` renders the full prioritized & chronological 15-repository global catalog tail (`#catalog`, `2026 → 2013`, including `chisel`) directly below the 8 featured dossiers using shared `.d-rows` styling, authentic 4-digit last-active years, accessible `>= 44px` domain filter controls with live counts, and full static HTML fallback without JavaScript.
+Added the prioritized, chronological 15-repository global catalog (`CATALOG_REPOS`, `2026 → 2013`, including `virtue-crew` and `chisel`) in `src/data/site.ts`, mounted `#catalog` (`CatalogSection.astro` + `src/scripts/catalog-filter.ts`) directly below the 8 featured rows on `/` using shared `.d-rows` row styling and `>= 44px` `aria-pressed` domain filters, and added unit and Playwright E2E tests verifying authentic years, domain filtering, and the 11-repo exclusion list.
 
-**Changes for members** Visitors landing on `/` can scan the Top 8 featured projects at the top and continue directly into the complete 23-project (`2026 → 2013`) catalog on the same page, filtering the 15-repo tail by domain (`all`, `platforms`, `devtools`, `games-math`, `frameworks`) and jumping straight to any public repository on GitHub.
+Rules:
 
-The slice covers:
-
-- Adding typed `CatalogDomain`, `CatalogDomainSlug`, `CatalogRepo`, `CATALOG_DOMAINS` (`all`, `platforms`, `devtools`, `games-math`, `frameworks`), and `CATALOG_REPOS` (all 15 public tail repositories listed in Decision 4, including `octadecimal/chisel`) in `src/data/site.ts`, with each entry carrying `name`, `repo`, `defaultBranch`, `year`, `description`, `language`, `languageColor`, `domain`, `domainSlug`, and `githubUrl` (Decisions 4, 5, 7). Keep legacy `ARCHIVE_REPOS` intact through Slice 2 so `/archive/` stays green until Slice 3 removes it cleanly.
-- Building `src/components/home/CatalogSection.astro` and `src/scripts/catalog-filter.ts` and mounting `<CatalogSection />` on `src/pages/index.astro` below the 8-project Dossier Index + Peek grid:
-  - Terminal header `$ ls -la catalog/ --sort=year`, section heading (`Full project catalog`), live visible count (`#catalog-count`, `role="status"`, `aria-live="polite"`), and concise subcopy noting the 2026–2013 public engineering span.
-  - `aria-pressed` domain filter buttons (`all`, `platforms`, `devtools`, `games-math`, `frameworks`) with `>= 44px` tap targets (Decisions 1, 5).
-  - Row list (`#catalog-rows`) reusing `src/styles/index-rows.css` `.d-rows` primitives (with a `.d-catalog` modifier widening the left gutter cleanly for 4-digit tabular years `2026`–`2013` on desktop and showing the year inline in the metadata line on mobile `<= 820px`), displaying repo name, domain tag, concise description, language dot + primary language, `octadecimal/<repo>`, and external `↗` icon linking to `githubUrl` (`target="_blank" rel="noopener noreferrer"`). All 15 rows render in static HTML so everything is visible and crawlable with JavaScript disabled (Decisions 1, 4, 7).
-  - Progressive-enhancement filtering in `src/scripts/catalog-filter.ts` toggling `hidden` on non-matching rows, updating `aria-pressed`, updating `#catalog-count`, and revealing an accessible empty-state message if needed, without interfering with `#rows` `j`/`k`/`1`–`8` featured peek shortcuts.
-- Adding unit and Playwright verification:
-  - `tests/unit/content.test.ts`: validate `CATALOG_REPOS` count (15), domain counts (`platforms`: 2, `devtools`: 2, `games-math`: 7, `frameworks`: 4), valid 4-digit years (`2013`–`2026`) in monotonic non-increasing chronological order, `https://github.com/` URLs, zero overlap with the 8 featured dossier slugs, and **zero** of the 11 excluded repositories (`slotkit`, `slotkit-ref`, `autoidlemmo`, `idleidle`, `gnosis`, `Combust.App`, `resume`, `website`, `job-hunter`, `autoswitch`, `MahiTest`) present in featured dossiers or `CATALOG_REPOS` (Decisions 4, 6).
-  - `tests/e2e/home.spec.ts`: verify `#catalog` renders all 15 tail repositories with authentic years (`2026` down to `2013`), domain filters (`all` = 15, `platforms` = 2, `devtools` = 2, `games-math` = 7, `frameworks` = 4) update visible rows and live counts accurately with `>= 44px` tap targets, featured peek shortcuts (`j`/`k`, `1`–`8`) continue working cleanly, and desktop (`1280×800`) + mobile (`390×844`) layouts have zero horizontal overflow.
-
-**Verify** `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` (including updated `home.spec.ts`) pass locally and in CI with zero console errors or horizontal overflow; `npm run upshot -- plans check` exits 0.
+- `src/data/site.ts` exports `CATALOG_REPOS` (15 public repositories ordered non-increasingly `2026 → 2013`: `platforms` 2, `devtools` 2, `games-math` 7, `frameworks` 4) and `CATALOG_DOMAINS` (`all`, `platforms`, `devtools`, `games-math`, `frameworks`), with zero overlap with featured dossiers and zero excluded repositories.
+- `src/components/home/CatalogSection.astro` renders all 15 rows in static HTML inside `#catalog` using `.d-rows.d-catalog` (4-digit tabular year gutter on desktop, inline `.m-year` on mobile `<= 820px`), enhanced client-side by `src/scripts/catalog-filter.ts` without interfering with `#rows` `j`/`k`/`1`–`8` featured peek shortcuts.
 
 ### Slice 3: Retire `/archive/`, unify shell/commands/404, 10-route audit & launch docs
 
