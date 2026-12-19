@@ -15,6 +15,20 @@ const CANONICAL_ROUTES = [
   '/projects/homespace/',
   '/projects/mle/',
   '/projects/ww-daybed/',
+  '/projects/virtue-crew/',
+  '/projects/mesh/',
+  '/projects/quietly/',
+  '/projects/spacer/',
+  '/projects/bloom-unity/',
+  '/projects/o8/',
+  '/projects/slotr/',
+  '/projects/longlost-unity/',
+  '/projects/chisel/',
+  '/projects/rust-slotsim/',
+  '/projects/cs-genetic-reelstrips/',
+  '/projects/octane-core/',
+  '/projects/hx-neato-core/',
+  '/projects/breeze/',
 ] as const;
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -141,7 +155,6 @@ test.describe('site-wide 10-route integration audit', () => {
 
     const homeLink = page.locator('main a[href="/"]').first();
     await expect(homeLink).toBeVisible();
-    await expect(page.locator('main a[href="/#catalog"]').first()).toBeVisible();
     await expect(page.locator('main a[href="/about/"]').first()).toBeVisible();
     await expect(page.locator('a[href*="/archive"]')).toHaveCount(0);
 
@@ -273,9 +286,8 @@ test.describe('site-wide 10-route integration audit', () => {
     ]);
     await expect(page.locator('#cmd-status')).toContainText('https://github.com/octadecimal/chisel');
 
-    // ls inline feedback lists all 8 featured projects + catalog count
+    // ls inline feedback lists all 22 projects
     await runCommand('ls');
-    await expect(page.locator('#cmd-status')).toContainText('+14 in catalog');
     for (const slug of [
       'folkstead',
       'upshot',
@@ -285,24 +297,20 @@ test.describe('site-wide 10-route integration audit', () => {
       'homespace',
       'mle',
       'ww-daybed',
+      'breeze',
+      'chisel',
     ]) {
       await expect(page.locator('#cmd-status')).toContainText(slug);
     }
-
-    // catalog command navigates to /#catalog
-    await runCommand('catalog');
-    await expect(page).toHaveURL(/\/#catalog$/);
-    await expect(page.locator('#catalog-heading')).toHaveText('Full project catalog');
 
     // about command
     await runCommand('about');
     await expect(page).toHaveURL(/\/about\/$/);
     await expect(page.locator('#hero-name')).toHaveText('Dylan Heyes');
 
-    // legacy archive command redirects cleanly to /#catalog
+    // legacy archive command redirects cleanly to /
     await runCommand('archive');
-    await expect(page).toHaveURL(/\/#catalog$/);
-    await expect(page.locator('#catalog-heading')).toHaveText('Full project catalog');
+    await expect(page).toHaveURL(/\/$/);
 
     // theme paper + help + invalid command inline feedback
     await runCommand('theme paper');
@@ -412,12 +420,12 @@ test.describe('site-wide 10-route integration audit', () => {
     const sitemapZeroRes = await request.get('/sitemap-0.xml');
     expect(sitemapZeroRes.status()).toBe(200);
 
-    // dist/_redirects maps retired /archive routes cleanly to /#catalog
+    // dist/_redirects maps retired /archive routes cleanly to /
     const redirectsPath = path.join(DIST_DIR, '_redirects');
     expect(fs.existsSync(redirectsPath)).toBe(true);
     const redirectsText = fs.readFileSync(redirectsPath, 'utf8');
-    expect(redirectsText).toContain('/archive /#catalog 301');
-    expect(redirectsText).toContain('/archive/ /#catalog 301');
+    expect(redirectsText).toContain('/archive / 301');
+    expect(redirectsText).toContain('/archive/ / 301');
   });
 
   test('desktop and mobile viewports have zero horizontal overflow and >= 44px tap targets across all routes', async ({
@@ -552,49 +560,4 @@ test.describe('site-wide 10-route integration audit', () => {
     }
   });
 
-  test('shares consistent terminal .d-rows styling between featured #rows and #catalog-rows on /', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/', { waitUntil: 'networkidle' });
-
-    const { featuredRow, catalogRow } = await page.evaluate(() => {
-      const sample = (selector: string) => {
-        const list = document.querySelector(selector);
-        const link = list?.querySelector('li:nth-child(2) a');
-        const idx = link?.querySelector('.idx');
-        const name = link?.querySelector('.n');
-        const desc = link?.querySelector('.d');
-        if (!list || !link || !idx || !name || !desc) {
-          return null;
-        }
-        const linkStyle = window.getComputedStyle(link);
-        const idxStyle = window.getComputedStyle(idx);
-        const nameStyle = window.getComputedStyle(name);
-        const descStyle = window.getComputedStyle(desc);
-        return {
-          display: linkStyle.display,
-          borderBottomColor: linkStyle.borderBottomColor,
-          paddingTop: linkStyle.paddingTop,
-          paddingBottom: linkStyle.paddingBottom,
-          idxFontSize: idxStyle.fontSize,
-          idxColor: idxStyle.color,
-          nameFontSize: nameStyle.fontSize,
-          nameFontWeight: nameStyle.fontWeight,
-          nameColor: nameStyle.color,
-          descFontSize: descStyle.fontSize,
-          descColor: descStyle.color,
-        };
-      };
-
-      return {
-        featuredRow: sample('ul#rows.d-rows'),
-        catalogRow: sample('ul#catalog-rows.d-rows'),
-      };
-    });
-
-    expect(featuredRow).not.toBeNull();
-    expect(catalogRow).not.toBeNull();
-    expect(catalogRow).toEqual(featuredRow);
-  });
 });

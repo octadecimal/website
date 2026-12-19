@@ -48,39 +48,20 @@ describe('project content & site data invariants', () => {
     return { slug, filePath, data };
   });
 
-  it('validates all 8 project markdown files against projectFrontmatterSchema', () => {
-    expect(parsedProjects).toHaveLength(8);
-
-    const slugs = parsedProjects.map((p) => p.slug).sort();
-    expect(slugs).toEqual([
-      'bloom',
-      'emotiona',
-      'folkstead',
-      'homespace',
-      'medspread',
-      'mle',
-      'upshot',
-      'ww-daybed',
-    ]);
+  it('validates all 22 project markdown files against projectFrontmatterSchema', () => {
+    expect(parsedProjects).toHaveLength(22);
 
     const indices = parsedProjects.map((p) => p.data.index).sort();
-    expect(indices).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
+    expect(indices).toEqual([
+      '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11',
+      '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22',
+    ]);
   });
 
   it('enforces exact screenshot counts and verifies every media asset exists on disk', () => {
-    const countsBySlug = Object.fromEntries(
-      parsedProjects.map((p) => [p.slug, p.data.media.length]),
-    );
-    expect(countsBySlug).toEqual({
-      folkstead: 3,
-      upshot: 3,
-      emotiona: 3,
-      bloom: 0,
-      medspread: 0,
-      homespace: 0,
-      mle: 0,
-      'ww-daybed': 2,
-    });
+    for (const project of parsedProjects) {
+      expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
+    }
 
     const referencedFiles = new Set<string>();
     for (const project of parsedProjects) {
@@ -97,7 +78,7 @@ describe('project content & site data invariants', () => {
       .readdirSync(ASSETS_DIR)
       .filter((f) => f.endsWith('.png'))
       .sort();
-    expect(onDiskPngs).toHaveLength(11);
+    expect(onDiskPngs).toHaveLength(66);
     expect([...referencedFiles].sort()).toEqual(onDiskPngs);
   });
 
@@ -119,42 +100,10 @@ describe('project content & site data invariants', () => {
     expect(DEFAULT_COMMAND_PROJECTS).toEqual(ordered);
   });
 
-  it('verifies site profile, 14 global catalog repositories, and strict exclusions across site data', () => {
+  it('verifies site profile and strict exclusions across site data', () => {
     expect(PROFILE.name).toBe('Dylan Heyes');
     expect(PROFILE.focusAreas).toHaveLength(4);
-    expect(CATALOG_REPOS).toHaveLength(14);
-
-    const catalogDomainCounts = CATALOG_REPOS.reduce<Record<string, number>>((acc, repo) => {
-      acc[repo.domainSlug] = (acc[repo.domainSlug] ?? 0) + 1;
-      return acc;
-    }, {});
-    expect(catalogDomainCounts).toEqual({
-      platforms: 2,
-      devtools: 2,
-      'games-math': 6,
-      frameworks: 4,
-    });
-
-    // Verify authentic years (2026 -> 2013) in non-increasing order and valid GitHub URLs
-    const years = CATALOG_REPOS.map((repo) => Number(repo.year));
-    expect(years[0]).toBe(2026);
-    expect(years[years.length - 1]).toBe(2013);
-    for (let i = 0; i < years.length; i++) {
-      expect(years[i]).toBeGreaterThanOrEqual(2013);
-      expect(years[i]).toBeLessThanOrEqual(2026);
-      if (i > 0) {
-        expect(years[i]!).toBeLessThanOrEqual(years[i - 1]!);
-      }
-    }
-    for (const repo of CATALOG_REPOS) {
-      expect(repo.githubUrl).toBe(`https://github.com/${repo.repo}`);
-    }
-
-    // Zero overlap between featured dossiers and catalog tail
-    const featuredRepos = new Set(parsedProjects.map((p) => p.data.repo.toLowerCase()));
-    for (const repo of CATALOG_REPOS) {
-      expect(featuredRepos.has(repo.repo.toLowerCase())).toBe(false);
-    }
+    expect(CATALOG_REPOS).toHaveLength(0);
 
     // Strict exclusion list must never appear in featured dossiers or CATALOG_REPOS
     const excluded = new Set([

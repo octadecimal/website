@@ -46,7 +46,19 @@ layers:
     detail: "Deterministic canary/shadow/full routing, health evaluation & rollback"
   - name: "Runtime & CLI"
     detail: "Shared contracts, online shadow diffing & feature scaffolding CLI"
-media: []
+media:
+  - label: "eval-gates.png"
+    src: "../../assets/projects/mle-eval-gates.png"
+    caption: "Offline evaluation harness catching a policy regression on candidate v2 while v1 passes all gates."
+    objectPosition: "left top"
+  - label: "feature-promote.png"
+    src: "../../assets/projects/mle-feature-scaffold.png"
+    caption: "Feature scaffolding and promotion pipeline gating canary rollout on offline evals and config checks."
+    objectPosition: "left top"
+  - label: "workspace-routing.png"
+    src: "../../assets/projects/mle-workspace-routing.png"
+    caption: "Six-package Python 3.13 uv workspace with bundle inspection and deterministic traffic routing."
+    objectPosition: "left top"
 githubUrl: "https://github.com/octadecimal/mle"
 accentHex: "#10b981"
 ---

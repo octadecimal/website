@@ -21,7 +21,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     mediaTabs: ['meetup.png', 'communities.png', 'dashboard.png'],
     hasLiveUrl: false,
     hasLicense: false,
-    prevSlug: 'ww-daybed',
+    prevSlug: 'breeze',
     nextSlug: 'upshot',
   },
   {
@@ -51,21 +51,18 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     index: '08',
     name: 'Bay Window Daybed',
     repo: 'octadecimal/ww-daybed',
-    mediaTabs: ['v4-finished.png', 'v4-framing.png'],
+    mediaTabs: ['v4-finished.png', 'v4-framing.png', 'v4-cutlist.png'],
     hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'mle',
-    nextSlug: 'folkstead',
+    nextSlug: 'virtue-crew',
   },
-];
-
-const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
   {
     slug: 'bloom',
     index: '04',
     name: 'Bloom',
     repo: 'octadecimal/bloom',
-    mediaTabs: [],
+    mediaTabs: ['studio-art.png', 'studio-math.png', 'runtime-play.png'],
     hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'emotiona',
@@ -76,8 +73,8 @@ const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
     index: '05',
     name: 'Medspread',
     repo: 'octadecimal/medspread',
-    mediaTabs: [],
-    hasLiveUrl: false,
+    mediaTabs: ['schedule.png', 'patients.png', 'medications.png'],
+    hasLiveUrl: true,
     hasLicense: false,
     prevSlug: 'bloom',
     nextSlug: 'homespace',
@@ -87,7 +84,7 @@ const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
     index: '06',
     name: 'Homespace',
     repo: 'octadecimal/homespace',
-    mediaTabs: [],
+    mediaTabs: ['client-hud.png', 'architecture.png', 'server-contracts.png'],
     hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'medspread',
@@ -98,7 +95,7 @@ const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
     index: '07',
     name: 'MLE Platform',
     repo: 'octadecimal/mle',
-    mediaTabs: [],
+    mediaTabs: ['eval-gates.png', 'feature-promote.png', 'workspace-routing.png'],
     hasLiveUrl: false,
     hasLicense: false,
     prevSlug: 'homespace',
@@ -106,16 +103,11 @@ const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [
   },
 ];
 
-const ALL_PROJECTS: readonly ProjectExpectation[] = [
-  SCREENSHOT_PROJECTS[0]!,
-  SCREENSHOT_PROJECTS[1]!,
-  SCREENSHOT_PROJECTS[2]!,
-  SCHEMATIC_PROJECTS[0]!,
-  SCHEMATIC_PROJECTS[1]!,
-  SCHEMATIC_PROJECTS[2]!,
-  SCHEMATIC_PROJECTS[3]!,
-  SCREENSHOT_PROJECTS[3]!,
-];
+const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [];
+
+const ALL_PROJECTS: readonly ProjectExpectation[] = [...SCREENSHOT_PROJECTS].sort((a, b) =>
+  a.index.localeCompare(b.index),
+);
 
 function trackErrorsAndExternalImages(page: Page) {
   const consoleErrors: string[] = [];
@@ -170,7 +162,9 @@ test.describe('project dossier pages', () => {
       const liveBtn = page.locator('.p-actions a.live');
       if (project.hasLiveUrl) {
         await expect(liveBtn).toBeVisible();
-        await expect(liveBtn).toContainText('upshot-plugin.com');
+        await expect(liveBtn).toContainText(
+          project.slug === 'upshot' ? 'upshot-plugin.com' : 'medspread.io',
+        );
       } else {
         await expect(liveBtn).toHaveCount(0);
       }
@@ -339,7 +333,7 @@ test.describe('project dossier pages', () => {
         `cat projects/${project.slug}/README.md`,
       );
       await expect(page.locator('#hero-name')).toHaveText(project.name);
-      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 08`);
+      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 22`);
 
       // 2-column body content + spec rail
       await expect(page.locator('.layers li')).toHaveCount(3);
@@ -448,8 +442,8 @@ test.describe('project dossier pages', () => {
   test('cyclic prev/next pager navigates across boundaries', async ({ page }) => {
     await page.goto('/projects/folkstead/');
     await page.locator('.p-pager a').first().click();
-    await expect(page).toHaveURL(/\/projects\/ww-daybed\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Bay Window Daybed');
+    await expect(page).toHaveURL(/\/projects\/breeze\/$/);
+    await expect(page.locator('#hero-name')).toHaveText('Breeze');
 
     await page.locator('.p-pager a.next').click();
     await expect(page).toHaveURL(/\/projects\/folkstead\/$/);

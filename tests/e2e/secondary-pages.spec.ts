@@ -16,8 +16,8 @@ test.describe('retired /archive/ redirect configuration', () => {
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter(Boolean);
-    expect(lines).toContain('/archive /#catalog 301');
-    expect(lines).toContain('/archive/ /#catalog 301');
+    expect(lines).toContain('/archive / 301');
+    expect(lines).toContain('/archive/ / 301');
   });
 });
 

@@ -40,7 +40,19 @@ layers:
     detail: "ASP.NET Core endpoints, Repository/UnitOfWork & EF Core persistence"
   - name: "Homespace.Shared"
     detail: "Shared C# requests, results, game entities & crafting recipe models"
-media: []
+media:
+  - label: "client-hud.png"
+    src: "../../assets/projects/homespace-client-hud.png"
+    caption: "Source-grounded reconstruction of the 2017 Unity SceneGame HUD using original ship and task sprites."
+    objectPosition: "center center"
+  - label: "architecture.png"
+    src: "../../assets/projects/homespace-architecture.png"
+    caption: "Three-tier C# architecture spanning Homespace.Client, Homespace.Shared, and Homespace.Server."
+    objectPosition: "center center"
+  - label: "server-contracts.png"
+    src: "../../assets/projects/homespace-server-contracts.png"
+    caption: "ASP.NET Core RefreshController, Repository/UnitOfWork persistence, and shared domain constants."
+    objectPosition: "left top"
 githubUrl: "https://github.com/octadecimal/homespace"
 accentHex: "#7355dd"
 ---
