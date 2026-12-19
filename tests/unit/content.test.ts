@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { ARCHIVE_REPOS, PROFILE } from '../../src/data/site';
+import { ARCHIVE_REPOS, CATALOG_REPOS, PROFILE } from '../../src/data/site';
 import { DEFAULT_COMMAND_PROJECTS } from '../../src/lib/commands';
 import { projectFrontmatterSchema } from '../../src/lib/project-schema';
 
@@ -119,20 +119,69 @@ describe('project content & site data invariants', () => {
     expect(DEFAULT_COMMAND_PROJECTS).toEqual(ordered);
   });
 
-  it('verifies site profile and 7 archive repositories', () => {
+  it('verifies site profile, 15 global catalog repositories, and strict exclusions', () => {
     expect(PROFILE.name).toBe('Dylan Heyes');
     expect(PROFILE.focusAreas).toHaveLength(4);
     expect(ARCHIVE_REPOS).toHaveLength(7);
 
-    const domainCounts = ARCHIVE_REPOS.reduce<Record<string, number>>((acc, repo) => {
-      acc[repo.domain] = (acc[repo.domain] ?? 0) + 1;
+    expect(CATALOG_REPOS).toHaveLength(15);
+
+    const catalogDomainCounts = CATALOG_REPOS.reduce<Record<string, number>>((acc, repo) => {
+      acc[repo.domainSlug] = (acc[repo.domainSlug] ?? 0) + 1;
       return acc;
     }, {});
-    expect(domainCounts).toEqual({
-      Games: 3,
-      Frameworks: 3,
-      Libraries: 1,
+    expect(catalogDomainCounts).toEqual({
+      platforms: 2,
+      devtools: 2,
+      'games-math': 7,
+      frameworks: 4,
     });
+
+    // Verify authentic years (2026 -> 2013) in non-increasing order and valid GitHub URLs
+    const years = CATALOG_REPOS.map((repo) => Number(repo.year));
+    expect(years[0]).toBe(2026);
+    expect(years[years.length - 1]).toBe(2013);
+    for (let i = 0; i < years.length; i++) {
+      expect(years[i]).toBeGreaterThanOrEqual(2013);
+      expect(years[i]).toBeLessThanOrEqual(2026);
+      if (i > 0) {
+        expect(years[i]!).toBeLessThanOrEqual(years[i - 1]!);
+      }
+    }
+    for (const repo of CATALOG_REPOS) {
+      expect(repo.githubUrl).toBe(`https://github.com/${repo.repo}`);
+    }
+
+    // Zero overlap between featured dossiers and catalog tail
+    const featuredRepos = new Set(parsedProjects.map((p) => p.data.repo.toLowerCase()));
+    for (const repo of CATALOG_REPOS) {
+      expect(featuredRepos.has(repo.repo.toLowerCase())).toBe(false);
+    }
+
+    // Strict exclusion list must never appear in featured dossiers or CATALOG_REPOS
+    const excluded = new Set([
+      'slotkit',
+      'slotkit-ref',
+      'autoidlemmo',
+      'idleidle',
+      'gnosis',
+      'combust.app',
+      'resume',
+      'website',
+      'job-hunter',
+      'autoswitch',
+      'mahitest',
+    ]);
+    for (const project of parsedProjects) {
+      const repoName = project.data.repo.split('/')[1]?.toLowerCase() ?? '';
+      expect(excluded.has(repoName), `Excluded repo in dossiers: ${repoName}`).toBe(false);
+      expect(excluded.has(project.slug.toLowerCase())).toBe(false);
+    }
+    for (const repo of CATALOG_REPOS) {
+      const repoName = repo.repo.split('/')[1]?.toLowerCase() ?? '';
+      expect(excluded.has(repoName), `Excluded repo in catalog: ${repoName}`).toBe(false);
+      expect(excluded.has(repo.name.toLowerCase())).toBe(false);
+    }
   });
 
   it('contains zero raw.githubusercontent.com references anywhere under src/', () => {

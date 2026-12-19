@@ -262,4 +262,93 @@ test.describe('Home page — Dossier Index', () => {
     await stuckName.click();
     await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThan(20);
   });
+
+  test('renders unified global catalog (#catalog, 2026-2013) with domain filtering, authentic years, and >= 44px controls', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const catalog = page.locator('#catalog');
+    await expect(catalog).toBeVisible();
+
+    const countEl = page.locator('#catalog-count');
+    const visibleRows = page.locator('#catalog-rows li:visible');
+
+    await expect(countEl).toHaveText('15 repositories');
+    await expect(visibleRows).toHaveCount(15);
+
+    // Authentic era years span 2026 down to 2013 and include both virtue-crew, chisel, and breeze
+    await expect(visibleRows.first().locator('.idx')).toHaveText('2026');
+    await expect(visibleRows.first().locator('.n')).toHaveText('virtue-crew');
+    await expect(visibleRows.last().locator('.idx')).toHaveText('2013');
+    await expect(visibleRows.last().locator('.n')).toHaveText('breeze');
+    await expect(page.locator('#catalog-rows a[href="https://github.com/octadecimal/chisel"]')).toBeVisible();
+
+    const allBtn = catalog.getByRole('button', { name: 'all' });
+    const platformsBtn = catalog.getByRole('button', { name: 'platforms' });
+    const devtoolsBtn = catalog.getByRole('button', { name: 'devtools' });
+    const gamesMathBtn = catalog.getByRole('button', { name: 'games-math' });
+    const frameworksBtn = catalog.getByRole('button', { name: 'frameworks' });
+
+    await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
+    for (const btn of [allBtn, platformsBtn, devtoolsBtn, gamesMathBtn, frameworksBtn]) {
+      const box = await btn.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+    }
+
+    await platformsBtn.click();
+    await expect(platformsBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(allBtn).toHaveAttribute('aria-pressed', 'false');
+    await expect(visibleRows).toHaveCount(2);
+    await expect(countEl).toHaveText('2 repositories');
+
+    await devtoolsBtn.click();
+    await expect(devtoolsBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(visibleRows).toHaveCount(2);
+    await expect(countEl).toHaveText('2 repositories');
+
+    await gamesMathBtn.click();
+    await expect(gamesMathBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(visibleRows).toHaveCount(7);
+    await expect(countEl).toHaveText('7 repositories');
+
+    await frameworksBtn.click();
+    await expect(frameworksBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(visibleRows).toHaveCount(4);
+    await expect(countEl).toHaveText('4 repositories');
+
+    await allBtn.click();
+    await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(visibleRows).toHaveCount(15);
+    await expect(countEl).toHaveText('15 repositories');
+
+    // Featured peek shortcuts remain unaffected by catalog filtering
+    await page.keyboard.press('6');
+    await expect(page.locator('#d-peek .d-peek-panel:not([hidden])')).toHaveAttribute(
+      'data-peek-id',
+      'homespace',
+    );
+
+    // Mobile viewport has zero overflow and shows inline year on catalog rows
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#catalog-rows li .m-year').first()).toBeVisible();
+    await expect(page.locator('#catalog-rows li .m-year').first()).toHaveText('2026');
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(mobileOverflow).toBeLessThanOrEqual(0);
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });
