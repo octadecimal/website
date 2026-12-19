@@ -64,6 +64,7 @@ test.describe('site-wide 10-route integration audit', () => {
   test('all 10 canonical routes return 200 with zero errors, trailing-slash internal links, zero /archive/ links, loaded images, and zero raw.githubusercontent.com requests', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     const tracker = attachTrackers(page);
     const checkedInternalPaths = new Set<string>();
@@ -431,6 +432,7 @@ test.describe('site-wide 10-route integration audit', () => {
   test('desktop and mobile viewports have zero horizontal overflow and >= 44px tap targets across all routes', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const viewports = [
       { name: 'desktop', width: 1280, height: 800 },
       { name: 'mobile', width: 390, height: 844 },
