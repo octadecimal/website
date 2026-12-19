@@ -7,3 +7,4 @@ dependencies. This index only routes: it carries no status.
 | --- | --- |
 | [Personal Website](plans/personal-website.md) | Rebuilding octadecimal.com as a static Astro terminal-dossier personal project site |
 | [Unified Project Catalog](plans/unified-project-catalog.md) | Evolving octadecimal.com into a unified global project catalog on `/` with 8 featured dossiers and retiring `/archive/` |
+| [Cloudflare Pages Deployment](plans/cloudflare-pages-deploy.md) | Setting up CI-gated Cloudflare Pages Direct Upload deploys, PR previews, `public/_headers`, `main` branch protection, and `octadecimal.com` DNS cutover/rollback |
