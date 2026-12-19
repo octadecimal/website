@@ -58,9 +58,11 @@ Rules:
 
 ### Slice 3: Deployment runbook, branch-protection guide & repository docs
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
 - **Depends on:** Slice 1, Slice 2, unified-project-catalog/3
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/12 (ae2f7108fa09e5779de4113ed7da35538a320ebe) on Dec 18, 2026.
 
 **Outcome** `README.md` and `AGENTS.md` replace the superseded Cloudflare Pages Git Integration instructions with an exact, copy-pasteable manual owner runbook for Cloudflare Pages Direct Upload, GitHub Secrets/Variables activation, pre-cutover origin/binding audit, `octadecimal.com` apex binding + `www` 301 Redirect Rule cutover, post-cutover header/route smoke checks (preserving `unified-project-catalog/3`'s 10-route and `/archive/` 301 checks), two-tier rollback, and `main` GitHub Ruleset configuration compatible with solo `merge on green`.
 
