@@ -54,31 +54,16 @@ The initial Astro rebuild (`personal-website`) established a fast static termina
 
 ### Slice 1: Expand featured dossiers to 8, ingest Emotiona screenshots & schematics
 
-- **Status:** authorized on Dec 18, 2026
+- **Status:** merged in #10
 - **Merge:** on green
 
-**Outcome** The `projects` Content Collection serves all 8 featured dossiers (`01`–`08`) at `/projects/<slug>/` and in the `/` Dossier Index + Peek card, Emotiona upgrades from a placeholder schematic to 3 locally bundled build-optimized WebP screenshots with lightbox and WebP `og:image`, and the 3 new schematic-backed dossiers (`medspread`, `homespace`, `mle`) render bespoke `ProjectSchematic` card and architecture diagrams.
+Expanded the `projects` Content Collection to 8 featured dossiers (`01`–`08`), locally bundled Emotiona's 3 Solar Ridge reference screenshots (`emotiona-{overview,playback,tour}.png`, 11 local PNGs total), added bespoke 16:10 `ProjectSchematic` cards for `medspread`, `homespace`, and `mle`, updated `/` jump hints (`1–8 jump`) and `DEFAULT_COMMAND_PROJECTS`, and updated unit and Playwright E2E coverage across all 8 dossiers.
 
-**Changes for members** Visitors see all 8 featured projects (`01`–`08`) on `/` with `1–8` keyboard jump shortcuts, real solar-ridge screenshots on Emotiona, and dedicated `/projects/<slug>/` Editorial Dossiers for Medspread, Homespace, and MLE Platform.
+Rules:
 
-The slice covers:
-
-- Downloading and committing Emotiona's 3 verified reference screenshots locally from `octadecimal/emotiona` `main` (`docs/solar-ridge/reference/{overview,playback,tour}.png`) to `src/assets/projects/emotiona-{overview,playback,tour}.png` (bringing bundled local PNGs from 8 to 11 with zero `raw.githubusercontent.com` references) (Decision 3).
-- Updating `src/content/projects/*.md` (validated by `src/lib/project-schema.ts` and `src/content.config.ts` without changing schema contracts):
-  - Removing `src/content/projects/virtue-crew.md` (demoted to the catalog tail in Slice 2).
-  - Updating `src/content/projects/emotiona.md` (`index: "03"`) with the 3 local `../../assets/projects/emotiona-*.png` media entries (`overview.png`, `playback.png`, `tour.png`), captions, and screenshot-backed `peekCaption`.
-  - Adding `src/content/projects/medspread.md` (`index: "05"`, `octadecimal/medspread`, `master`, `year: "2026"`, `Platforms`/`platforms`, `media: []`).
-  - Adding `src/content/projects/homespace.md` (`index: "06"`, `octadecimal/homespace`, `develop`, `year: "2017"`, `Games & Math`/`games-math`, `media: []`).
-  - Adding `src/content/projects/mle.md` (`index: "07"`, `octadecimal/mle`, `master`, `year: "2026"`, `Developer Tools`/`devtools`, `media: []`).
-  - Renumbering `src/content/projects/ww-daybed.md` from `index: "06"` to `index: "08"`.
-- Updating `src/components/ProjectSchematic.astro` to remove unused `emotiona` and `virtue-crew` card branches and add crisp, theme-token-driven 16:10 `variant="card"` schematics for `medspread` (medication schedule / dose-window matrix), `homespace` (3-tier Unity client -> ASP.NET Core Repository/UnitOfWork API -> Shared models diagram), and `mle` (eval harness -> shadow diff -> deterministic canary/full rollout pipeline) while preserving `bloom`'s trust-boundary card and generic `variant="architecture"` diagram (Decision 3).
-- Updating the `/` desktop key hint in `src/pages/index.astro` from `1–6 jump` to `1–8 jump` (noting `src/scripts/home-index.ts` already supports `1`–`9` bounded by row count) and updating `DEFAULT_COMMAND_PROJECTS` in `src/lib/commands.ts` to the 8 featured dossiers in `01`–`08` order.
-- Updating unit and Playwright tests so CI remains 100% green:
-  - `tests/unit/content.test.ts`: assert 8 Markdown dossiers (`01`–`08`: `folkstead`, `upshot`, `emotiona`, `bloom`, `medspread`, `homespace`, `mle`, `ww-daybed`), exact screenshot counts across all 8 projects (11 total PNGs on disk: Folkstead 3, Upshot 3, Emotiona 3, Bay Window Daybed 2; Bloom/Medspread/Homespace/MLE 0), 100% language totals, `DEFAULT_COMMAND_PROJECTS` alignment, and zero `raw.githubusercontent.com` references.
-  - `tests/unit/commands.test.ts`: update featured slug expectations (`medspread`, `homespace`, `mle` instead of `virtue-crew`) and verify `ls` lists all 8 dossier slugs.
-  - `tests/e2e/shell.spec.ts`, `tests/e2e/home.spec.ts`, `tests/e2e/projects.spec.ts`, and `tests/e2e/site-audit.spec.ts`: update featured expectations for all 8 dossiers (4 screenshot-backed including Emotiona with tabs/lightbox/WebP `og:image`; 4 schematic-backed with `architecture.svg` and `/og-default.png`), cyclic pager boundaries (`01` <-> `08`), `01 / 08` kickers, and `1`–`8` keyboard peek navigation (keeping `/archive/` checks intact until Slice 3).
-
-**Verify** `npm run check`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` pass locally and in CI across all 8 `/projects/<slug>/` dossiers and `/` with 11 local optimized PNGs, Emotiona lightbox + WebP `og:image`, and zero `raw.githubusercontent.com` requests; `npm run upshot -- plans check` exits 0.
+- `src/content/projects/*.md` contains the 8 featured dossiers ordered `01`–`08`: `folkstead` (3 PNGs), `upshot` (3 PNGs), `emotiona` (3 local PNGs from `docs/solar-ridge/reference/`), `bloom` (schematic), `medspread` (schematic), `homespace` (schematic, 2017), `mle` (schematic), and `ww-daybed` (2 PNGs), with zero `raw.githubusercontent.com` references.
+- `src/components/ProjectSchematic.astro` provides bespoke theme-token 16:10 `variant="card"` schematics for `bloom`, `medspread`, `homespace`, and `mle` alongside the generic `variant="architecture"` diagram.
+- `src/lib/commands.ts` (`DEFAULT_COMMAND_PROJECTS`) and `tests/unit/content.test.ts` stay aligned with the 8 featured Markdown dossiers and exact 11-asset local PNG inventory.
 
 ### Slice 2: Unified global catalog section (`2026 → 2013`) on `/`
 
