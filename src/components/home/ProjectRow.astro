@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import ProjectSchematic from '../ProjectSchematic.astro';
+
+export interface Props {
+  project: CollectionEntry<'projects'>;
+  rowIndex: number;
+  isActive: boolean;
+}
+
+const { project, rowIndex, isActive } = Astro.props;
+const { data } = project;
+const heroMedia = data.media[0];
+
+const majorLanguages = data.languages.filter((lang) => lang.percent >= 10).map((lang) => lang.name);
+const languagesSummary =
+  majorLanguages.length > 0 ? majorLanguages.join(', ') : data.primaryLanguage;
+---
+
+<li>
+  <a
+    href={`/projects/${project.id}/`}
+    class:list={[{ on: isActive }]}
+    data-project-index={rowIndex}
+    data-project-id={project.id}
+  >
+    <span class="idx">{data.index}</span>
+    <span class="body">
+      <span class="head">
+        <span class="n">{project.id}</span>
+        <span class="cat">{data.categorySlug}</span>
+      </span>
+      <span class="d">{data.homeTagline}</span>
+      <span class="m">{languagesSummary} · {data.status}</span>
+    </span>
+    <span class="mthumb" aria-hidden="true">
+      {
+        heroMedia ? (
+          <Image
+            src={heroMedia.src}
+            alt=""
+            widths={[88, 176, 264]}
+            sizes="88px"
+            class="shot"
+            style={
+              heroMedia.objectPosition
+                ? `object-position: ${heroMedia.objectPosition}`
+                : undefined
+            }
+            loading="eager"
+          />
+        ) : (
+          <ProjectSchematic
+            projectId={project.id}
+            name={data.name}
+            layers={data.layers}
+            variant="card"
+            decorative
+          />
+        )
+      }
+    </span>
+  </a>
+</li>
