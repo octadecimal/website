@@ -35,7 +35,10 @@ The current baseline in `octadecimal/website` (`origin/main` at `cbe70b0`) is a 
 
 ### Slice 1: Astro foundation, shared shell, content schema, assets & CI
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
 
 **Outcome** The repository builds as a static Astro 5+ site on Node 24 with all shared design tokens, self-hosted fonts, `BaseLayout.astro`, the command parser, Content Collections for all 6 projects with locally bundled screenshots, `ProjectSchematic.astro`, Vitest unit tests, Playwright shell smoke tests, and a green Node 24 verification CI workflow replacing the broken GitHub Pages deploy workflow.
 
@@ -73,8 +76,11 @@ The slice covers:
 
 ### Slice 2: Home page — Dossier Index
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
 - **Depends on:** Slice 1
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
 
 Mockup: [Home — Dossier Index](mockups/personal-website/2.html)
 
@@ -95,8 +101,11 @@ The slice covers:
 
 ### Slice 3: Project dossier pages (`/projects/[slug]`)
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
 - **Depends on:** Slice 1
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
 
 Mockup: [Project — Editorial Dossier](mockups/personal-website/3.html)
 
@@ -123,8 +132,11 @@ The slice covers:
 
 ### Slice 4: Archive & About pages (`/archive`, `/about`)
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
 - **Depends on:** Slice 1
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
 
 **Outcome** `/archive` and `/about` ship as static pages inside `BaseLayout.astro`, delivering the filterable 7-repo archive index and the `$ man dylan-heyes` craft/bio page with a clean handoff to `dylanheyes.com` for full résumé details.
 
@@ -145,8 +157,11 @@ The slice covers:
 
 ### Slice 5: Site-wide integration, SEO/OG verification & launch readiness
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
 - **Depends on:** Slice 2, Slice 3, Slice 4
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/1 (d1943de7f2310301f2e13a0db8fdea686e408c75) on Dec 18, 2026.
 
 **Outcome** The complete 9-route static site is verified end-to-end across routes, themes, command-bar navigation, SEO/OG/sitemap outputs, and desktop/mobile viewports, with a terminal-styled 404 page and an updated `README.md` documenting Astro workflows and manual Cloudflare Pages launch steps.
 
