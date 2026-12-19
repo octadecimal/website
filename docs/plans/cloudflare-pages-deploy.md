@@ -31,8 +31,10 @@ The Astro rebuild (`personal-website`) established local and CI verification, bu
 
 ### Slice 1: Edge headers (`public/_headers`) & static build/header verification
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/12 (ae2f7108fa09e5779de4113ed7da35538a320ebe) on Dec 18, 2026.
 
 **Outcome** Astro ships a validated `public/_headers` file verbatim into `dist/_headers` that enforces immutable `/_astro/*` asset caching, baseline security headers on all routes without breaking `BaseLayout.astro`'s inline theme script or `data:` favicon, and `X-Robots-Tag: noindex` on Cloudflare's `.pages.dev` production alias, verified by dedicated unit and Playwright specs.
 
@@ -51,8 +53,10 @@ The slice covers:
 
 ### Slice 2: CI-gated Cloudflare Pages Direct Upload workflow
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/12 (ae2f7108fa09e5779de4113ed7da35538a320ebe) on Dec 18, 2026.
 
 **Outcome** `.github/workflows/ci.yml` builds and Playwright-verifies `dist/` once per run in `Verify site`, hands that exact verified artifact to conditional Cloudflare Pages Direct Upload jobs for `main` production deploys, `workflow_dispatch` on `main`, and same-repo PR previews—staying green before manual setup is enabled, failing loudly once enabled if secrets or uploads fail, and safely skipping deploy on fork PRs—backed by deterministic workflow unit tests.
 
