@@ -71,13 +71,13 @@ export const PROFILE: PersonProfile = {
     'Building platforms, developer tools, deterministic game engines, and parametric furniture.',
   homeBio:
     'Principal Software Architect in Las Vegas with 16+ years building regulated game platforms, custom engines, and shared runtimes powering 100+ titles and 120M+ daily rounds. Outside of work I build community apps, AI developer tools, woodworking projects, and pizza from scratch.',
-  bio: 'Principal Software Architect and hands-on engineer in Las Vegas with 16+ years building regulated game platforms, shared runtimes (100+ titles, 120M+ daily rounds), custom game engines, and AI developer toolingâ€”plus woodworking and making pizza from scratch.',
+  bio: 'Principal Software Architect and hands-on engineer in Las Vegas with 16+ years building regulated game platforms, shared runtimes (100+ titles, 120M+ daily rounds), custom game engines, and AI developer tooling—plus woodworking and making pizza from scratch.',
   extendedBio: [
-    'Over 16+ years in Las Vegasâ€”including Principal Architect and Lead Game Developer roles at MahiGaming (Games Global)â€”I have designed organization-wide game platforms, custom engines, visual node-graph editors, and shared runtimes shipping 100+ regulated titles at 120M+ daily rounds.',
+    'Over 16+ years in Las Vegas—including Principal Architect and Lead Game Developer roles at MahiGaming (Games Global)—I have designed organization-wide game platforms, custom engines, visual node-graph editors, and shared runtimes shipping 100+ regulated titles at 120M+ daily rounds.',
     'Outside of work I build independent community apps, multi-agent coding tools, deterministic Rust slot-math studios, parametric woodworking furniture, and pizza from scratch.',
   ],
   location: 'Las Vegas, NV',
-  coordinates: '36.1699Â° N, 115.1398Â° W',
+  coordinates: '36.1699° N, 115.1398° W',
   yearsExperience: '16+ yrs',
   focusAreas: [
     {
@@ -105,7 +105,7 @@ export const PROFILE: PersonProfile = {
   links: [
     { label: 'GitHub', handle: 'github.com/octadecimal', href: GITHUB_PROFILE_URL },
     { label: 'LinkedIn', handle: 'in/dylanheyes', href: LINKEDIN_URL },
-    { label: 'RÃ©sumÃ©', handle: 'dylanheyes.com', href: RESUME_URL },
+    { label: 'Résumé', handle: 'dylanheyes.com', href: RESUME_URL },
   ],
 } as const;
 
