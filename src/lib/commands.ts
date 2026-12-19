@@ -56,9 +56,19 @@ export const DEFAULT_COMMAND_PROJECTS: readonly CommandProject[] = [
     githubUrl: 'https://github.com/octadecimal/hx-neato-core',
   },
   { id: 'alchemical', name: 'Alchemical', githubUrl: 'https://github.com/octadecimal/alchemical' },
+  {
+    id: 'unity-terrain-gen',
+    name: 'UnityTerrainGen',
+    githubUrl: 'https://github.com/octadecimal/UnityTerrainGen',
+  },
   { id: 'voyage', name: 'Voyage', githubUrl: 'https://github.com/octadecimal/voyage' },
   { id: 'nodebend', name: 'Nodebend', githubUrl: 'https://github.com/octadecimal/nodebend' },
   { id: 'curvebend', name: 'Curvebend', githubUrl: 'https://github.com/octadecimal/curvebend' },
+  {
+    id: 'neuralsense',
+    name: 'NeuralSense',
+    githubUrl: 'https://github.com/octadecimal/neuralsense',
+  },
   { id: 'tilebreeze', name: 'TileBreeze', githubUrl: 'https://github.com/octadecimal/tilebreeze' },
   { id: 'breeze', name: 'Breeze', githubUrl: 'https://github.com/octadecimal/breeze' },
 ] as const;

@@ -62,6 +62,8 @@ export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TI
       ),
       githubUrl: z.string().url(),
       liveUrl: z.string().url().optional(),
+      archiveUrl: z.string().url().optional(),
+      demoUrl: z.string().url().optional(),
       accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     })
     .refine(

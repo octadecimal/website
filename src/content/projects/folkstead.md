@@ -61,5 +61,6 @@ media:
     caption: "Community organizer dashboard and overview."
     objectPosition: "top"
 githubUrl: "https://github.com/folkstead/folkstead"
+liveUrl: "https://www.folkstead.app"
 accentHex: "#2f6f4e"
 ---
