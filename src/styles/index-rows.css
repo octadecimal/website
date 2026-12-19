@@ -1,0 +1,135 @@
+.d-rows li:first-child a {
+  border-top: 1px solid var(--line);
+}
+
+.d-rows a {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  padding: 15px 14px 15px 12px;
+  margin: 0 -12px;
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  text-decoration: none;
+  color: inherit;
+  align-items: baseline;
+}
+
+.d-rows a:hover,
+.d-rows a.on {
+  background: var(--soft);
+  border-left-color: var(--primary);
+}
+
+.d-rows .idx {
+  font-size: 13px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.d-rows a.on .idx {
+  color: var(--accent);
+}
+
+.d-rows .body {
+  min-width: 0;
+}
+
+.d-rows .head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.d-rows .n {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+}
+
+.d-rows a.on .n {
+  color: var(--strong);
+}
+
+.d-rows .cat {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.d-rows .d {
+  display: block;
+  margin-top: 3px;
+  font: 15px/1.45 var(--font-sans);
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.d-rows .m {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.d-rows .mthumb {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .d-rows a,
+  .d-rows a.on {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+    padding: 14px 0;
+    margin: 0;
+    background: none;
+    border-left: 0;
+    align-items: start;
+  }
+
+  .d-rows a.on .n {
+    color: var(--primary);
+  }
+
+  .d-rows .idx,
+  .d-rows .cat {
+    display: none;
+  }
+
+  .d-rows .head {
+    gap: 4px 8px;
+  }
+
+  .d-rows .n {
+    font-size: 16.5px;
+  }
+
+  .d-rows .d {
+    font-size: 14.5px;
+  }
+
+  .d-rows .mthumb {
+    display: block;
+    width: 88px;
+    aspect-ratio: 16 / 10;
+    margin-top: 3px;
+  }
+
+  .d-rows .mthumb .shot,
+  .d-rows .mthumb img,
+  .d-rows .mthumb svg {
+    width: 88px;
+    height: 55px;
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .d-rows a {
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  }
+}

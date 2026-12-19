@@ -1,28 +1,29 @@
 {
   "name": "octadecimal-website",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Personal website and design mockup exploration studio for Dylan Heyes (@octadecimal).",
+  "description": "Static Astro terminal-dossier personal project showcase for Dylan Heyes (@octadecimal).",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
-    "preview": "vite preview",
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
     "upshot": "npx --yes github:octadecimal/upshot#4cfdd3251fd2bdcb899889b221eb2a9b5810c4fa"
   },
   "dependencies": {
-    "lucide-react": "^0.511.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "^5.18.2"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.4",
-    "@types/react": "^19.1.2",
-    "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react": "^4.4.1",
-    "tailwindcss": "^4.1.4",
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.15.0",
     "typescript": "^5.8.3",
-    "vite": "^6.3.2"
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
   }
 }

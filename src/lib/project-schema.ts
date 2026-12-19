@@ -1,0 +1,93 @@
+import { z } from 'astro/zod';
+
+export const PROJECT_CATEGORIES = [
+  'Platforms',
+  'Developer Tools',
+  'Games & Math',
+  'Physical Craft',
+] as const;
+
+export const PROJECT_CATEGORY_SLUGS = [
+  'platforms',
+  'devtools',
+  'games-math',
+  'craft',
+] as const;
+
+export const projectCategorySchema = z.enum(PROJECT_CATEGORIES);
+export const projectCategorySlugSchema = z.enum(PROJECT_CATEGORY_SLUGS);
+
+export const languageShareSchema = z.object({
+  name: z.string().min(1),
+  percent: z.number().int().min(1).max(100),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+export const projectLayerSchema = z.object({
+  name: z.string().min(1),
+  detail: z.string().min(1),
+});
+
+export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TImage) {
+  return z
+    .object({
+      index: z.string().regex(/^\d{2}$/),
+      name: z.string().min(1),
+      repo: z.string().regex(/^[^/\s]+\/[^/\s]+$/),
+      defaultBranch: z.string().min(1),
+      category: projectCategorySchema,
+      categorySlug: projectCategorySlugSchema,
+      status: z.string().min(1),
+      year: z.string().regex(/^\d{4}$/),
+      license: z.string().min(1).optional(),
+      tagline: z.string().min(1),
+      homeTagline: z.string().min(1),
+      summary: z.string().min(1),
+      homeSummary: z.string().min(1),
+      peekCaption: z.string().min(1),
+      primaryLanguage: z.string().min(1),
+      languageColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+      languages: z.array(languageShareSchema).min(1),
+      stack: z.array(z.string().min(1)).min(1),
+      homeStack: z.array(z.string().min(1)).min(1),
+      highlights: z.array(z.string().min(1)).min(1),
+      layers: z.array(projectLayerSchema).length(3),
+      media: z.array(
+        z.object({
+          label: z.string().min(1),
+          src: imageSchema,
+          caption: z.string().min(1),
+          objectPosition: z.string().min(1).optional(),
+        }),
+      ),
+      githubUrl: z.string().url(),
+      liveUrl: z.string().url().optional(),
+      accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    })
+    .refine(
+      (data) => data.languages.reduce((sum, lang) => sum + lang.percent, 0) === 100,
+      {
+        message: 'languages percentages must sum to 100',
+        path: ['languages'],
+      },
+    );
+}
+
+export const projectFrontmatterSchema = createProjectSchema(
+  z
+    .string()
+    .min(1)
+    .refine(
+      (value) =>
+        value.startsWith('../../assets/projects/') &&
+        !/^[a-z][a-z0-9+.-]*:/i.test(value) &&
+        !value.startsWith('//'),
+      'media.src must be a relative local path under ../../assets/projects/',
+    ),
+);
+
+export type ProjectCategory = z.infer<typeof projectCategorySchema>;
+export type ProjectCategorySlug = z.infer<typeof projectCategorySlugSchema>;
+export type LanguageShare = z.infer<typeof languageShareSchema>;
+export type ProjectLayer = z.infer<typeof projectLayerSchema>;
+export type ProjectFrontmatter = z.infer<typeof projectFrontmatterSchema>;

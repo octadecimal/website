@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROFILE } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) =>
+  a.data.index.localeCompare(b.data.index),
+);
+---
+
+<BaseLayout
+  title={`${PROFILE.name} (@${PROFILE.handle})`}
+  description={PROFILE.homeBio}
+  activeNav="projects"
+  stuckLabel={PROFILE.name}
+>
+  <section class="placeholder-hero">
+    <p class="d-cmd"><b>$</b> whoami</p>
+    <h1 id="hero-name">{PROFILE.name}</h1>
+    <p class="lead">{PROFILE.homeBio}</p>
+  </section>
+
+  <section class="placeholder-list" aria-label="Projects">
+    <p class="d-cmd"><b>$</b> ls projects ({projects.length})</p>
+    <ul class="d-rows">
+      {
+        projects.map((project) => (
+          <li>
+            <a href={`/projects/${project.id}/`}>
+              <span class="idx">{project.data.index}</span>
+              <span class="body">
+                <span class="head">
+                  <span class="n">{project.id}</span>
+                  <span class="cat">{project.data.categorySlug}</span>
+                </span>
+                <span class="d">{project.data.homeTagline}</span>
+                <span class="m">
+                  {project.data.primaryLanguage} · {project.data.status}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .placeholder-hero {
+    padding: 28px 0 30px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .placeholder-hero h1 {
+    margin-top: 6px;
+    font-size: clamp(30px, 4.6vw, 46px);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    color: var(--strong);
+  }
+
+  .lead {
+    margin-top: 12px;
+    font: 400 17px/1.55 var(--font-sans);
+    max-width: 40em;
+    color: var(--text);
+  }
+
+  .placeholder-list {
+    padding-top: 24px;
+    min-height: 120vh;
+  }
+
+  .placeholder-list .d-cmd {
+    margin-bottom: 14px;
+  }
+</style>

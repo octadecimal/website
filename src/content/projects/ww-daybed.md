@@ -1,0 +1,53 @@
+---
+index: "06"
+name: "Bay Window Daybed"
+repo: "octadecimal/ww-daybed"
+defaultBranch: "main"
+category: "Physical Craft"
+categorySlug: "craft"
+status: "v4 model"
+year: "2026"
+tagline: "Python and Blender furniture-design tools that generate daybed models, dimensions, and woodworking cut lists."
+homeTagline: "Python and Blender tools that generate a daybed and its cut list."
+summary: "Code-driven furniture engineering for a three-module bay window daybed. Generates square-cut 2×4 framing separately from plywood and finish objects, runs automated fit/clearance checks, and emits shop fabrication reports."
+homeSummary: "Code-driven furniture engineering generating square-cut 2×4 framing, automated fit checks, isometric renders, and shop fabrication cut lists."
+peekCaption: "Blender render of the V4 three-module bay window daybed"
+primaryLanguage: "Python"
+languageColor: "#38bdf8"
+languages:
+  - name: "Python"
+    percent: 100
+    color: "#38bdf8"
+stack:
+  - "Python"
+  - "Blender 5.2"
+  - "Parametric CAD"
+  - "Geometry Checks"
+  - "Woodworking"
+homeStack:
+  - "Python"
+  - "Blender 5.2"
+  - "Parametric CAD"
+highlights:
+  - "Three-module build: raised wood landing, central cushioned deck & lower right wing"
+  - "Automated geometry checks covering dimensions, clearances, and assembly constraints"
+  - "Single parametric source of truth for isometric 3D renders and woodworking cut lists"
+layers:
+  - name: "Parameters"
+    detail: "Bay room dimensions, cushion stack & framing specifications"
+  - name: "Generator"
+    detail: "Headless Blender 5.2 Python script for 2×4 framing & plywood"
+  - name: "Fabrication"
+    detail: "Saved isometric cameras, geometry checks & shop cut lists"
+media:
+  - label: "v4-finished.png"
+    src: "../../assets/projects/ww-daybed-v4-finished.png"
+    caption: "Rendered finished V4 three-module bay window daybed model from Blender."
+    objectPosition: "center"
+  - label: "v4-framing.png"
+    src: "../../assets/projects/ww-daybed-v4-framing.png"
+    caption: "Underlying square-cut 2×4 framing assembly generated from the same parameters."
+    objectPosition: "center"
+githubUrl: "https://github.com/octadecimal/ww-daybed"
+accentHex: "#b45309"
+---
