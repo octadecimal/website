@@ -97,8 +97,9 @@ const visuals = [...shots, {
         <header>
           <h2 id="lb-title"></h2>
           <button type="button" class="btn" id="lb-close">Close</button>
+          <button type="button" class="btn" id="lb-size" aria-controls="lb-media">Fit image</button>
         </header>
-        <div id="lb-media"></div>
+        <div id="lb-media" role="region" aria-label="Screenshot" tabindex="0"></div>
         <p id="lb-cap"></p>
       </div>
     </dialog>
@@ -230,17 +231,24 @@ const visuals = [...shots, {
     border: 1px solid var(--line-2);
     border-radius: var(--r);
     padding: 0;
-    width: fit-content;
-    max-width: 95vw;
-    max-height: 95dvh;
+    width: 95vw;
+    height: 95dvh;
+    max-width: none;
+    max-height: none;
   }
   #lightbox::backdrop {
     background: rgba(0, 0, 0, 0.8);
   }
+  .viewer {
+    display: grid;
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
   .viewer header {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
     padding: 10px 16px;
   }
@@ -252,10 +260,40 @@ const visuals = [...shots, {
   .viewer p {
     font-size: 14px;
     padding: 12px 16px;
+    max-height: 22dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+  #lb-media {
+    display: flex;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
+    outline-offset: -3px;
   }
   #lb-media :global(img) {
-    max-height: 72dvh;
+    flex: none;
+    max-width: none;
+    min-width: 125%;
     margin: auto;
+  }
+  #lb-media.fit :global(img) {
+    min-width: 0;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  @media (max-width: 560px) {
+    .viewer header {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .viewer h2 {
+      grid-column: 1 / -1;
+      font-size: 14px;
+    }
+    .viewer .btn {
+      justify-content: center;
+    }
   }
   @media (max-width: 820px) {
     .pstage {

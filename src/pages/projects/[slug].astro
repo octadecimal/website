@@ -66,7 +66,7 @@ const cloneCommand = `git clone https://github.com/${data.repo}.git`;
         <b aria-current="page">{data.name}</b>
       </nav>
       <nav class="pgr" aria-label="Adjacent projects">
-        <span>{data.index} / {totalCount}</span>
+        <span>{data.index}&nbsp;/ {totalCount}</span>
         <a href={`/projects/${prev.id}/`} aria-label={`Previous: ${prev.data.name}`}>←</a>
         <a href={`/projects/${next.id}/`} aria-label={`Next: ${next.data.name}`}>→</a>
       </nav>
@@ -410,6 +410,7 @@ const cloneCommand = `git clone https://github.com/${data.repo}.git`;
   .feedback input {
     display: block;
     width: 100%;
+    margin-top: 8px;
     padding: 10px;
     background: var(--surface);
     border: 1px solid var(--line-2);

@@ -87,6 +87,13 @@ function initMediaViewer() {
   const dialog = viewer.querySelector<HTMLDialogElement>('#lightbox');
   if (!dialog) return;
   const media = dialog.querySelector<HTMLElement>('#lb-media')!;
+  const size = dialog.querySelector<HTMLButtonElement>('#lb-size')!;
+  function fitImage(fit: boolean) {
+    media.classList.toggle('fit', fit);
+    size.textContent = fit ? 'Zoom in' : 'Fit image';
+    media.scrollTo(0, 0);
+  }
+  size.addEventListener('click', () => fitImage(!media.classList.contains('fit')));
   for (const trigger of viewer.querySelectorAll<HTMLButtonElement>('.zoom')) {
     trigger.addEventListener('click', () => {
       const image = new Image();
@@ -97,6 +104,7 @@ function initMediaViewer() {
       dialog.querySelector('#lb-cap')!.textContent = image.alt;
       trigger.focus();
       dialog.showModal();
+      fitImage(false);
     });
   }
 

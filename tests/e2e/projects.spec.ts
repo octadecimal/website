@@ -59,6 +59,18 @@ test('denied copy offers a selected manual command without announcing success', 
   const manual = page.getByRole('textbox', { name: 'Clone command' });
   await expect(manual).toHaveValue(command);
   await expect(manual).toBeFocused();
+  const clearance = await manual.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    return {
+      reach,
+      gap:
+        el.getBoundingClientRect().top -
+        document.querySelector('#copy-clone-status')!.getBoundingClientRect().bottom,
+    };
+  });
+  expect(clearance.reach).toBeGreaterThan(0);
+  expect(clearance.gap).toBeGreaterThan(clearance.reach);
   expect(
     await manual.evaluate((input: HTMLInputElement) => input.selectionEnd! - input.selectionStart!),
   ).toBe(command.length);
@@ -279,6 +291,22 @@ for (const [index, slug] of slugs.entries()) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('.rail')).toHaveCSS('position', 'static');
+    await page.evaluate(() => document.fonts.ready);
+    const pager = await page.locator('.pgr').evaluate((el) => {
+      const count = el.querySelector('span')!;
+      const [prev, next] = Array.from(el.querySelectorAll('a'), (link) =>
+        link.getBoundingClientRect(),
+      );
+      return {
+        lines:
+          count.getBoundingClientRect().height / parseFloat(getComputedStyle(count).lineHeight),
+        gap: next!.left - prev!.right,
+        end: next!.right,
+      };
+    });
+    expect(pager.lines).toBeLessThanOrEqual(2);
+    expect(pager.gap).toBeGreaterThanOrEqual(0);
+    expect(pager.end).toBeLessThanOrEqual(390);
     expect(
       await page.evaluate(
         () =>
@@ -366,5 +394,73 @@ for (const theme of ['ink', 'paper']) {
       });
       expect(contrast).toBeGreaterThanOrEqual(4.5);
     }
+  });
+}
+
+test('Medspread uses the apex host on Home and in both dossier links', async ({ page }) => {
+  const destination = 'https://medspread.io';
+  await page.goto('/projects/medspread/');
+  await expect(page.locator('.pacts .solid')).toHaveAttribute('href', destination);
+  await expect(page.locator('.rlinks a').first()).toHaveAttribute('href', destination);
+  await page.goto('/');
+  await expect(page.locator('main a[href*="medspread.io"]')).toHaveAttribute('href', destination);
+});
+
+for (const [width, height] of [
+  [1280, 720],
+  [390, 844],
+] as const) {
+  test(`zoom magnifies, pans with the keyboard and fits the full image at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/projects/upshot/');
+    const trigger = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    const dialog = page.locator('#lightbox');
+    const image = dialog.getByRole('img');
+    const close = dialog.getByRole('button', { name: 'Close' });
+    const stageWidth = (await trigger.boundingBox())!.width;
+    await trigger.press('Enter');
+    await image.evaluate((el: HTMLImageElement) => el.decode());
+    expect((await image.boundingBox())!.width).toBeGreaterThan(stageWidth);
+    const viewport = dialog.getByRole('region', { name: 'Screenshot' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Fit image' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(viewport).toBeFocused();
+    for (const [key, axis] of [
+      ['ArrowRight', 'scrollLeft'],
+      ['ArrowDown', 'scrollTop'],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expect.poll(() => viewport.evaluate((el, axis) => el[axis], axis)).toBeGreaterThan(0);
+    }
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Zoom in' })).toBeFocused();
+    expect(
+      await viewport.evaluate((el) => [
+        el.scrollWidth - el.clientWidth,
+        el.scrollHeight - el.clientHeight,
+      ]),
+    ).toEqual([0, 0]);
+    const fitted = await image.boundingBox();
+    const ratio = await image.evaluate(
+      (el: HTMLImageElement) => el.naturalWidth / el.naturalHeight,
+    );
+    expect(fitted!.width / fitted!.height).toBeCloseTo(ratio, 2);
+    await page.keyboard.press('Enter');
+    expect((await image.boundingBox())!.width).toBeGreaterThan(stageWidth);
+    expect(
+      await dialog.evaluate((el) => [
+        el.scrollWidth - el.clientWidth,
+        el.scrollHeight - el.clientHeight,
+      ]),
+    ).toEqual([0, 0]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
   });
 }
