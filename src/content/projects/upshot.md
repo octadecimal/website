@@ -57,7 +57,7 @@ media:
     objectPosition: "left top"
   - label: "atlas-board.png"
     src: "../../assets/projects/upshot-atlas-board.png"
-    caption: "Board tracks work in progress and shows which work depends on a merge-rules decision."
+    caption: "The board shows three slices in progress. One needs an answer, and background retries are blocked."
     objectPosition: "left top"
   - label: "atlas-insights.png"
     src: "../../assets/projects/upshot-atlas-insights.png"
