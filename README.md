@@ -36,7 +36,7 @@ npm run dev
 | `npm run test:e2e` | Run the full Playwright E2E suite against built `dist/` |
 | `npm run upshot -- plans check` | Validate the planning index and plans |
 
-For visual review, use `npm run preview -- --host 127.0.0.1 --port <port>` after building, or run the dev server on a dedicated port. Check desktop and phone widths in both themes and follow the preview-sharing guidance in [AGENTS.md](AGENTS.md). The Cloudflare edge rules are checked against the build artifacts locally and exercised over HTTP on the deployed preview.
+For visual review, use `npm run preview -- --host 127.0.0.1 --port <port>` after building, or run the dev server on a dedicated port. Check desktop and phone widths in both themes and follow the preview-sharing guidance in [AGENTS.md](AGENTS.md). Automated tests check the built edge files. Verify the Cloudflare HTTP behavior manually on a deployed preview using the launch checklist below.
 
 Install Chromium before running Playwright for the first time.
 

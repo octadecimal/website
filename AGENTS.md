@@ -58,7 +58,7 @@ An approved mockup is the visual specification for the change it covers.
 ## Local previews
 
 - For UI or layout changes, start `npm run dev` or `npm run preview` from the feature worktree on its own port, check desktop and phone widths in Ink and Paper, and keep the preview available through review if requested.
-- On Windows, share the demo or test preview with `C:\Users\dheye\preview-relay\share-preview.ps1 <port>`. Remove that port with `share-preview.ps1 -Off <port>` when the preview stops. Keep previews with operator data local.
+- Share demo and test previews over Tailscale for phone or remote review, for example with `tailscale serve --bg http://127.0.0.1:<port>`. Remove the preview's share when it stops. Keep previews with operator data local.
 - For UI review, share both the local URL and the Tailscale HTTPS URL as clickable Markdown links alongside a short verification checklist with expected results.
 - Record the processes you start. Before stopping a process, verify that it belongs to your preview (using its recorded PID or confirming the listener on your preview port belongs to your worktree).
 

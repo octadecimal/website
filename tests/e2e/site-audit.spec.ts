@@ -40,7 +40,8 @@ const CANONICAL_ROUTES = [
 ] as const;
 
 const THEMES = ['ink', 'paper'] as const;
-const RETIRED_COPY = /\$\s*(?:whoami|man dylan-heyes)|Dossier Peek|120\s*(?:M|million)\s*\+?\s*(?:rounds|game rounds)/i;
+const RETIRED_COPY = /\$\s*(?:whoami|man dylan-heyes)|Dossier Peek|120\s*(?:M|million)\s*\+?(?:\s+[\w-]+){0,4}\s*rounds\b/i;
+const RETIRED_IDS = ['catalog', 'catalog-rows', 'dossier-peek', 'prompt-form', 'cmd', 'cmd-status'];
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
@@ -75,13 +76,12 @@ function attachTrackers(page: Page, expectedMissingPath?: string) {
 }
 
 test.describe('site-wide 32-route integration audit', () => {
-  test('all 32 canonical routes return 200 with zero errors, trailing-slash internal links, zero /archive/ links, loaded images, and zero raw.githubusercontent.com requests', async ({
+  test('all 32 canonical routes return 200 with zero errors, loaded local images, and zero raw.githubusercontent.com requests', async ({
     page,
   }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     const tracker = attachTrackers(page);
-    const checkedInternalPaths = new Set<string>();
 
     for (const route of CANONICAL_ROUTES) {
       const response = await page.goto(route, { waitUntil: 'networkidle' });
@@ -91,49 +91,6 @@ test.describe('site-wide 32-route integration audit', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       await expect(page.getByRole('button', { name: 'Search projects' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Switch theme' })).toBeVisible();
-      const invalidLinks = await page.locator('a[href]').evaluateAll((links) =>
-        links.map((link) => link.getAttribute('href')!.trim()).filter((href) => {
-          if (href.startsWith('#')) return !document.getElementById(href.slice(1));
-          return !href || /^javascript:/i.test(href);
-        }),
-      );
-      expect(invalidLinks, `Placeholder links on ${route}`).toEqual([]);
-
-      // Verify all internal links follow the trailing-slash canonical convention and resolve 200
-      const internalHrefs = await page.evaluate(() =>
-        Array.from(document.querySelectorAll('a[href]'))
-          .map((a) => a.getAttribute('href') ?? '')
-          .filter(
-            (href) =>
-              href.length > 0 &&
-              !href.startsWith('#') &&
-              !href.startsWith('mailto:') &&
-              !href.startsWith('http://') &&
-              !href.startsWith('https://'),
-          ),
-      );
-
-      for (const href of internalHrefs) {
-        expect(href, `Internal link "${href}" on ${route} must start with /`).toMatch(/^\//);
-        expect(href, `Internal link "${href}" on ${route} must not use legacy query params`).not.toContain(
-          '?',
-        );
-        expect(href, `Retired /archive/ link found on ${route}`).not.toMatch(/^\/archive(?:\/|$)/);
-        const pathWithoutHash = href.split('#')[0] ?? href;
-        expect(
-          pathWithoutHash.endsWith('/'),
-          `Internal link "${href}" on ${route} must use trailing slash`,
-        ).toBe(true);
-
-        if (!checkedInternalPaths.has(pathWithoutHash)) {
-          checkedInternalPaths.add(pathWithoutHash);
-          const linkResponse = await page.request.get(pathWithoutHash);
-          expect(
-            linkResponse.status(),
-            `Internal link target ${pathWithoutHash} referenced from ${route}`,
-          ).toBe(200);
-        }
-      }
 
       // Verify every <img> loads cleanly with local src (zero raw.githubusercontent.com)
       await page.evaluate(async () => {
@@ -163,7 +120,6 @@ test.describe('site-wide 32-route integration audit', () => {
       }
     }
 
-    expect(checkedInternalPaths.size).toBeGreaterThanOrEqual(CANONICAL_ROUTES.length);
     expect(tracker.rawGithubRequests).toEqual([]);
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
@@ -304,6 +260,57 @@ test.describe('site-wide 32-route integration audit', () => {
     expect(tracker.pageErrors).toEqual([]);
   });
 
+  test('built pages have valid internal links and omit retired UI and claims', async ({ page }) => {
+    const pages = new Map<string, { ids: string[]; hrefs: string[] }>();
+    for (const route of [...CANONICAL_ROUTES, '/404.html']) {
+      const htmlPath = route === '/404.html' ? path.join(DIST_DIR, '404.html') : routeToDistHtmlPath(route);
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      const { ids, hrefs, copy } = await page.evaluate((markup) => {
+        const document = new DOMParser().parseFromString(markup, 'text/html');
+        document.querySelectorAll('script, style, template').forEach((element) => element.remove());
+        return {
+          ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
+          hrefs: [...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href')!.trim()),
+          copy: [
+            document.title,
+            document.body.textContent,
+            ...[...document.querySelectorAll('meta[content]')].map((meta) => meta.getAttribute('content')),
+          ].map((value) => value?.replace(/\s+/g, ' ').trim() ?? ''),
+        };
+      }, html);
+
+      for (const text of copy) {
+        expect(text, `Retired copy on ${route}`).not.toMatch(RETIRED_COPY);
+      }
+      expect(ids.filter((id) => RETIRED_IDS.includes(id)), `Retired controls on ${route}`).toEqual([]);
+      pages.set(route, { ids, hrefs });
+    }
+
+    const linkedRoutes = new Set<string>();
+    for (const [route, { hrefs }] of pages) {
+      for (const href of hrefs) {
+        const message = `Link "${href}" on ${route}`;
+        expect(href, message).not.toMatch(/^(?:#?$|javascript:)/i);
+        const target = new URL(href, new URL(route, SITE_ORIGIN));
+        if (target.origin !== SITE_ORIGIN) continue;
+
+        expect(href, message).toMatch(/^(?:[\/#]|https:\/\/)/);
+        expect(target.search, message).toBe('');
+        expect(target.pathname, message).not.toMatch(/^\/archive(?:\/|$)/);
+        expect(target.pathname, message).toMatch(/\/$/);
+        const targetPage = pages.get(target.pathname);
+        expect(targetPage, message).toBeDefined();
+        linkedRoutes.add(target.pathname);
+        if (target.hash) {
+          const fragment = decodeURIComponent(target.hash.slice(1));
+          expect(fragment.toLowerCase(), message).not.toBe('catalog');
+          expect(targetPage?.ids, message).toContain(fragment);
+        }
+      }
+    }
+    expect([...linkedRoutes].sort()).toEqual([...CANONICAL_ROUTES].sort());
+  });
+
   test('built HTML SEO/OG tags, robots.txt, sitemap-index.xml, and sitemap-0.xml are complete and accurate', async ({
     request,
   }) => {
@@ -318,9 +325,6 @@ test.describe('site-wide 32-route integration audit', () => {
       expect(html, `No raw.githubusercontent.com in built HTML for ${route}`).not.toContain(
         'raw.githubusercontent.com',
       );
-
-      expect(html, `Retired UI or copy on ${route}`).not.toMatch(RETIRED_COPY);
-      expect(html, `Retired controls on ${route}`).not.toMatch(/id="(?:catalog|catalog-rows|dossier-peek|prompt-form|cmd|cmd-status)"/);
 
       const titleMatch = html.match(/<title>([^<]+)<\/title>/);
       expect(titleMatch?.[1]?.trim(), `Non-empty <title> on ${route}`).toBeTruthy();
@@ -392,9 +396,6 @@ test.describe('site-wide 32-route integration audit', () => {
     const sitemapZeroRes = await request.get('/sitemap-0.xml');
     expect(sitemapZeroRes.status()).toBe(200);
 
-    const notFoundHtml = fs.readFileSync(path.join(DIST_DIR, '404.html'), 'utf8');
-    expect(notFoundHtml).not.toMatch(RETIRED_COPY);
-
     // dist/_redirects maps retired /archive routes cleanly to /
     const redirectsPath = path.join(DIST_DIR, '_redirects');
     expect(fs.existsSync(redirectsPath)).toBe(true);
@@ -433,15 +434,28 @@ test.describe('site-wide 32-route integration audit', () => {
           expect(initial.overflow, `${route} at the top`).toBe(0);
           const headerBefore = (await header.boundingBox())!;
           const mainBefore = (await main.boundingBox())!;
-          const controls = page.locator(
-            'header nav a, #theme, #open-pal, main [role="tab"], main [aria-pressed], main nav a, .nf-btn, main [aria-label="Zoom screenshot"]',
-          );
-          for (const control of await controls.all()) {
-            await expect(control).toBeVisible();
-            const box = (await control.boundingBox())!;
-            const description = await control.getAttribute('aria-label') ?? await control.innerText();
-            expect(box.width, `${route} ${description} width`).toBeGreaterThanOrEqual(44);
-            expect(box.height, `${route} ${description} height`).toBeGreaterThanOrEqual(44);
+          const dossier = route.startsWith('/projects/');
+          const controlGroups = [
+            [header.getByRole('navigation', { name: 'Sections' }).getByRole('link'), 2],
+            [header.getByRole('button', { name: 'Switch theme' }), 1],
+            [header.getByRole('button', { name: 'Search projects' }), 1],
+            [main.getByRole('tab'), dossier ? 4 : 0],
+            [main.locator('.zoom:visible'), dossier ? 1 : 0],
+            [main.getByRole('group', { name: 'Filter by domain' }).getByRole('button'), route === '/' ? 5 : 0],
+            [main.getByRole('navigation', { name: 'Adjacent projects' }).getByRole('link'), dossier ? 2 : 0],
+            [main.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'), dossier ? 1 : 0],
+            [main.locator('.nf-btn'), route === '/404.html' ? 2 : 0],
+          ] as const;
+
+          for (const [controls, count] of controlGroups) {
+            await expect(controls, `Control count on ${route}`).toHaveCount(count);
+            for (const control of await controls.all()) {
+              await expect(control).toBeVisible();
+              const box = (await control.boundingBox())!;
+              const description = await control.getAttribute('aria-label') ?? await control.innerText();
+              expect(box.width, `${route} ${description} width`).toBeGreaterThanOrEqual(44);
+              expect(box.height, `${route} ${description} height`).toBeGreaterThanOrEqual(44);
+            }
           }
 
           await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
