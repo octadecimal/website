@@ -1,9 +1,9 @@
 # Website Redesign
 
-**Status:** proposed
+**Status:** complete
 
-The owner approved `redesign@5` on Dec 19, 2026. All five slices are proposed.
-The merge policy applies when the slices are picked for a build.
+The owner approved `redesign@5` on Dec 19, 2026. All five slices merged
+that day in #31, #33, #34, #32 and #35 (in slice order).
 
 [Planning index](../plans.md)
 
@@ -55,6 +55,12 @@ planning handoff.
    approval pause. Keep the previews, checks and visual comparisons. Any
    remaining visible deviation still requires the owner's explicit approval
    before merge under [AGENTS.md](../../AGENTS.md).
+8. Derive project order, search, statistics and eligible links from the
+   validated collection. Exclude raw IP addresses from public actions and
+   use the repository as the frame label when no site qualifies (#31).
+9. Keep `main` full width and use the shared wrapper inside sections. Use
+   bundled variable Inter, Ink and Paper, visible focus and 44px targets.
+   Keep global shortcuts out of editable fields and other dialogs (#31).
 
 ## Approach and limits
 
