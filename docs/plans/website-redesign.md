@@ -194,37 +194,20 @@ Rules:
 
 ### Slice 4 — About and résumé handoff
 
-- **Status:** in progress
+- **Status:** merged in #32
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
+Replaced the About manual page with a responsive profile and biography,
+four numbered focus areas, a slash-separated stack and a résumé handoff.
+Both résumé links open dylanheyes.com for work history and downloads.
 
-Mockup: [About at redesign@5](mockups/website-redesign/4.html)
+Rules:
 
-**Outcome** About presents the approved biography, career context, focus
-areas and stack with direct links to the full résumé.
+- Keep the programming start, professional tenure and iGaming tenure distinct.
+- Keep the About stack in its approved order and on one line at wide desktop
+  widths. Wrap only at separators when viewport space is limited.
 
-**Changes for members** A profile column and readable background replace
-the manual-page layout. Work history and downloads remain on dylanheyes.com.
-
-This slice uses Slice 1's revised profile fields, shared type and sticky
-header offset. It owns `src/pages/about.astro` and `secondary-pages.spec.ts`.
-
-- Use the sticky identity column with role, location, programming since
-  1998, professional and industry tenure, GitHub, LinkedIn and résumé.
-  Reproduce the two-tone statement, three Background paragraphs, four
-  numbered focus areas, slash-separated stack and résumé panel (Decision 3).
-- Stack the columns on phones. At 390px the study's unbroken Core stack
-  makes the document 660px wide in both themes. Allow wrapping at separators
-  without changing the order or type. Show this visible correction in the
-  comparison for owner approval.
-
-**Verify** In `secondary-pages.spec.ts` compare top, scrolled profile, stack
-and handoff at both widths. Check exact words and chronology, eight stack
-items, four focus areas, real profile and résumé URLs, visible focus, no
-horizontal overflow and no rounds claim. Preserve the archive redirect
-assertions and correct the stale test title to show the actual `/` destination.
 
 ### Slice 5 — Cross-route verification and contributor guidance
 
