@@ -137,6 +137,27 @@ test('gallery rotates screenshots every six seconds only while in view', async (
   await expect(page.locator('body')).toBeFocused();
 });
 
+for (const slug of ['upshot', 'bloom']) {
+  test(`${slug} screenshot captions keep the mobile thumbnails in place`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/projects/${slug}/`);
+    await page.evaluate(() => document.fonts.ready);
+    const thumbnails = page.getByRole('tablist', { name: 'Project visuals' });
+    const tabs = thumbnails.getByRole('tab');
+    const documentTop = () =>
+      thumbnails.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await tabs.first().focus();
+    const initialTop = await documentTop();
+
+    for (const item of source(slug).media.slice(1)) {
+      await page.keyboard.press('ArrowRight');
+      await expect(thumbnails.getByRole('tab', { selected: true })).toHaveAccessibleName(item.label);
+      await expect(page.locator('#media-caption')).toHaveText(item.caption);
+      expect(Math.abs(await documentTop() - initialTop)).toBeLessThan(0.5);
+    }
+  });
+}
+
 test('gallery resumes after hover and stops on focus or manual selection', async ({ page }) => {
   await page.clock.install();
   await page.goto('/projects/upshot/');
