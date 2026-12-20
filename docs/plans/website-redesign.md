@@ -139,8 +139,10 @@ contributor guidance after all three page changes.
 
 ### Slice 1 — Shared shell, project search and content
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
 
 Mockup: [Shared shell and search at redesign@5](mockups/website-redesign/1.html)
 
@@ -221,9 +223,11 @@ with aligned inner gutters, no page overflow and loaded local assets.
 
 ### Slice 2 — Home, selected work and full index
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
 - **Depends on:** Slice 1
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
 
 Mockup: [Home at redesign@5](mockups/website-redesign/2.html)
 
@@ -269,9 +273,11 @@ every small dot, tab order, reduced motion, phone scrolling and static HTML.
 
 ### Slice 3 — Project dossiers and gallery
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
 - **Depends on:** Slice 1
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
 
 Mockup: [Project view at redesign@5](mockups/website-redesign/3.html)
 
@@ -313,9 +319,11 @@ backdrop and interaction with search. Check no empty images or IP links.
 
 ### Slice 4 — About and résumé handoff
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
 - **Depends on:** Slice 1
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
 
 Mockup: [About at redesign@5](mockups/website-redesign/4.html)
 
@@ -345,9 +353,11 @@ assertions and correct the stale test title to show the actual `/` destination.
 
 ### Slice 5 — Cross-route verification and contributor guidance
 
-- **Status:** proposed
+- **Status:** in progress
 - **Merge:** on green
 - **Depends on:** Slice 2, Slice 3, Slice 4
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
 
 **Outcome** The site audit follows real journeys through the completed pages
 and the repository map, tests and launch checks describe the same site.
