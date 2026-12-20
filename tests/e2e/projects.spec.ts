@@ -47,10 +47,10 @@ const command = 'git clone https://github.com/octadecimal/upshot.git';
 test('centers Folkstead artwork in each dossier gallery panel', async ({ page }) => {
   await page.setViewportSize({ width: 821, height: 900 });
   await page.goto('/projects/folkstead/');
-  const images = ['dashboard.png', 'meetup.png', 'chat.png'];
+  const images = ['Dashboard', 'Meetup', 'Chat'];
   const tabs = page.getByRole('tab');
   await expect(tabs).toHaveCount(images.length + 1);
-  for (const [index, name] of [...images, 'architecture.svg'].entries()) {
+  for (const [index, name] of [...images, 'Architecture diagram'].entries()) {
     await expect(tabs.nth(index)).toHaveAccessibleName(name);
   }
   for (const name of images) {
@@ -65,7 +65,7 @@ test('centers Folkstead artwork in each dossier gallery panel', async ({ page })
 test('centers Folkstead artwork in gallery thumbnails and the next-project preview', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 900 });
   await page.goto('/projects/folkstead/');
-  for (const name of ['dashboard.png', 'meetup.png', 'chat.png']) {
+  for (const name of ['Dashboard', 'Meetup', 'Chat']) {
     const thumbnail = page.getByRole('tab', { name }).locator('img');
     await expect.soft(thumbnail).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   }
@@ -123,17 +123,17 @@ test('Upshot gallery synchronizes captions, tab focus and the layer diagram', as
   await page.goto('/projects/upshot/');
   const tabs = page.getByRole('tab');
   const names = [
-    'workflow.png',
-    'timeline.png',
-    'companion.png',
-    'questions.png',
-    'plans.png',
-    'chat.png',
-    'architecture.svg',
+    'Workflow',
+    'Timeline',
+    'Companion',
+    'Questions',
+    'Plans',
+    'Chat',
+    'Architecture diagram',
   ];
   const architecture = names.length - 1;
   const project = source('upshot');
-  await expect(tabs).toHaveText(names.map((name) => name.replace(/\.(png|svg)$/, '')));
+  await expect(tabs.locator('.filename')).toHaveText(names);
   for (const [index, name] of names.entries()) {
     const tab = tabs.nth(index);
     await expect(tab).toHaveAccessibleName(name);
@@ -161,7 +161,10 @@ test('Upshot gallery synchronizes captions, tab focus and the layer diagram', as
       'id',
       (await tabs.nth(index).getAttribute('aria-controls'))!,
     );
-    await expect(page.locator('#media-count')).toHaveText(`${index + 1} / ${names.length}`);
+    if (index === architecture) await expect(page.locator('#media-count')).toBeHidden();
+    else await expect(page.locator('#media-count')).toHaveText(
+      (index + 1) + ' / ' + architecture,
+    );
     await expect(page.locator('#media-caption')).toHaveText(
       project.media[index]?.caption ?? 'Three-layer architecture schematic.',
     );
@@ -185,26 +188,52 @@ test('gallery rotates screenshots every six seconds only while in view', async (
   const { media } = source('upshot');
   await expect(stage).not.toBeInViewport();
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('workflow.png');
+  await expect(selected).toHaveAccessibleName('Workflow');
 
   await stage.scrollIntoViewIfNeeded();
   await expect(stage).toBeInViewport();
   await page.clock.runFor(5900);
-  await expect(selected).toHaveAccessibleName('workflow.png');
+  await expect(selected).toHaveAccessibleName('Workflow');
   await page.clock.runFor(250);
-  await expect(selected).toHaveAccessibleName('timeline.png');
+  await expect(selected).toHaveAccessibleName('Timeline');
   await expect(page.locator('#media-caption')).toHaveText(media[1]!.caption);
-  for (const [index, name] of ['companion.png', 'questions.png', 'plans.png', 'chat.png'].entries()) {
+  for (const [index, name] of ['Companion', 'Questions', 'Plans', 'Chat'].entries()) {
     await page.clock.runFor(6000);
     await expect(selected).toHaveAccessibleName(name);
     await expect(page.locator('#media-caption')).toHaveText(media[index + 2]!.caption);
-    await expect(page.locator('#media-count')).toHaveText(`${index + 3} / ${media.length + 1}`);
+    await expect(page.locator('#media-count')).toHaveText(`${index + 3} / ${media.length}`);
   }
   await page.clock.runFor(6000);
-  await expect(selected).toHaveAccessibleName('workflow.png');
+  await expect(selected).toHaveAccessibleName('Workflow');
   await expect(page.locator('#media-caption')).toHaveText(media[0]!.caption);
-  await expect(page.locator('#media-count')).toHaveText(`1 / ${media.length + 1}`);
+  await expect(page.locator('#media-count')).toHaveText(`1 / ${media.length}`);
   await expect(page.locator('body')).toBeFocused();
+});
+
+test('a hidden tab freezes the six-second timer and its progress line', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/projects/emotiona/');
+  const stage = page.locator('#media-stage');
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toBeInViewport();
+  await page.clock.runFor(2000);
+  const progress = stage.locator('..').locator('.progress');
+  await expect(progress).toHaveCSS('height', '2px');
+  const setHidden = (hidden: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await setHidden(true);
+  const before = await progress.evaluate((line) => line.getAnimations()[0]!.currentTime);
+  await page.clock.runFor(8000);
+  expect(await progress.evaluate((line) => line.getAnimations()[0]!.currentTime)).toBe(before);
+  const selected = page.getByRole('tab', { selected: true });
+  await expect(selected).toHaveAccessibleName('Playtest');
+  await setHidden(false);
+  await page.clock.runFor(3300);
+  await expect(selected).toHaveAccessibleName('Playtest');
+  await page.clock.runFor(1000);
+  await expect(selected).toHaveAccessibleName('Optimizer');
 });
 
 for (const slug of ['upshot', 'bloom']) {
@@ -221,45 +250,53 @@ for (const slug of ['upshot', 'bloom']) {
 
     for (const item of source(slug).media.slice(1)) {
       await page.keyboard.press('ArrowRight');
-      await expect(thumbnails.getByRole('tab', { selected: true })).toHaveAccessibleName(item.label);
+      await expect(thumbnails.getByRole('tab', { selected: true })).toHaveAccessibleName(RegExp(item.label.replace(/\.png$/, '').replaceAll('-', ' '), 'i'));
       await expect(page.locator('#media-caption')).toHaveText(item.caption);
       expect(Math.abs(await documentTop() - initialTop)).toBeLessThan(0.5);
     }
   });
 }
 
-test('gallery resumes after hover and stops on focus or manual selection', async ({ page }) => {
+test('gallery freezes on hover and focus and requires Play after manual selection', async ({ page }) => {
   await page.clock.install();
   await page.goto('/projects/upshot/');
   const stage = page.locator('.pstage');
   const selected = page.getByRole('tab', { selected: true });
   await stage.hover();
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('workflow.png');
+  await expect(selected).toHaveAccessibleName('Workflow');
   await page.mouse.move(0, 0);
   await page.clock.runFor(6100);
-  await expect(selected).toHaveAccessibleName('timeline.png');
+  await expect(selected).toHaveAccessibleName('Timeline');
 
-  const zoom = page.getByRole('button', { name: 'Zoom timeline.png' });
+  const zoom = page.getByRole('button', { name: 'Zoom Timeline' });
   await zoom.focus();
   await page.clock.runFor(6500);
   await expect(zoom).toBeFocused();
-  await expect(selected).toHaveAccessibleName('timeline.png');
-  await page.getByRole('button', { name: 'Play slideshow' }).click();
+  await expect(selected).toHaveAccessibleName('Timeline');
+  await expect(page.getByRole('button', { name: 'Pause slideshow' })).toBeVisible();
+  await zoom.press('ArrowRight');
+  await expect(selected).toHaveAccessibleName('Companion');
+  await page.getByRole('button', { name: 'Zoom Companion' }).blur();
   await page.clock.runFor(6100);
-  await expect(selected).toHaveAccessibleName('companion.png');
+  await expect(selected).toHaveAccessibleName('Companion');
+  await page.getByRole('button', { name: 'Play slideshow' }).click();
+  await page.mouse.move(0, 0);
+  await page.getByRole('button', { name: 'Pause slideshow' }).blur();
+  await page.clock.runFor(6100);
+  await expect(selected).toHaveAccessibleName('Questions');
   await page.mouse.move(0, 0);
   await stage.hover();
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('companion.png');
+  await expect(selected).toHaveAccessibleName('Questions');
   await page.getByRole('button', { name: 'Pause slideshow' }).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('companion.png');
-  await page.getByRole('tab', { name: 'architecture.svg' }).click();
+  await expect(selected).toHaveAccessibleName('Questions');
+  await page.getByRole('tab', { name: 'Architecture diagram' }).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('architecture.svg');
+  await expect(selected).toHaveAccessibleName('Architecture diagram');
 });
 
 test('the pause control has a visible Play icon in forced colors', async ({ page }) => {
@@ -299,7 +336,7 @@ test.describe('mobile gallery playback', () => {
   test('a vertical touch scroll pauses playback only during the gesture', async ({ page, context }) => {
     await page.clock.install();
     await page.goto('/projects/upshot/');
-    const zoom = page.getByRole('button', { name: 'Zoom workflow.png' });
+    const zoom = page.getByRole('button', { name: 'Zoom Workflow' });
     await zoom.scrollIntoViewIfNeeded();
     const { x, y, width, height } = (await zoom.boundingBox())!;
     const centerX = Math.round(x + width / 2);
@@ -311,7 +348,7 @@ test.describe('mobile gallery playback', () => {
     });
     await page.clock.runFor(6100);
     const selected = page.getByRole('tab', { selected: true });
-    await expect(selected).toHaveAccessibleName('workflow.png');
+    await expect(selected).toHaveAccessibleName('Workflow');
     for (const distance of [25, 50, 80]) {
       await client.send('Input.dispatchTouchEvent', {
         type: 'touchMove', touchPoints: [{ x: centerX, y: centerY - distance }],
@@ -320,7 +357,7 @@ test.describe('mobile gallery playback', () => {
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollTop);
     await page.clock.runFor(6100);
-    await expect(selected).toHaveAccessibleName('timeline.png');
+    await expect(selected).toHaveAccessibleName('Timeline');
   });
 });
 
@@ -330,11 +367,156 @@ test('reduced motion keeps the gallery manual', async ({ page }) => {
   await page.goto('/projects/upshot/');
   await page.locator('.pstage').scrollIntoViewIfNeeded();
   await page.clock.runFor(6500);
-  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('workflow.png');
+  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('Workflow');
   await expect(page.getByRole('button', { name: /slideshow/ })).toBeHidden();
-  const timeline = page.getByRole('tab', { name: 'timeline.png' });
+  const timeline = page.getByRole('tab', { name: 'Timeline' });
   await timeline.click();
   await expect(timeline).toHaveAttribute('aria-selected', 'true');
+});
+
+test('zoom opens fitted and advances independently to the next screenshot', async ({ page }) => {
+  await page.goto('/projects/emotiona/');
+  await page.getByRole('tab').first().click();
+  await expect(page.getByRole('button', { name: 'Next screenshot' })).toBeVisible();
+  await page.locator('.zoom:visible').press('Enter');
+  const dialog = page.getByRole('dialog');
+  const viewport = dialog.getByRole('region', { name: 'Screenshot' });
+  await dialog.getByRole('img').evaluate((img: HTMLImageElement) => img.decode());
+  expect(await viewport.evaluate((el) => [
+    el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight,
+  ])).toEqual([0, 0]);
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog).toHaveAccessibleName('Emotiona · Optimizer');
+  await expect(dialog.getByText('2 / 4')).toBeVisible();
+  const last = dialog.getByRole('button', { name: 'Next screenshot' });
+  await last.focus();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Actual size' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(last).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Zoom Optimizer' })).toBeFocused();
+});
+
+test('the screenshot visible on pointerdown stays selected through a slide transition', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/projects/emotiona/');
+  const stage = page.locator('#media-stage');
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toBeInViewport();
+  await page.clock.runFor(6100);
+  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('Optimizer');
+
+  const incoming = page.getByRole('button', { name: 'Zoom Optimizer' });
+  const box = (await incoming.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await stage.evaluate((el) => {
+    for (const animation of el.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = 20;
+    }
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await stage.evaluate((el) => {
+    for (const animation of el.getAnimations({ subtree: true })) animation.finish();
+  });
+  await page.mouse.up();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveAccessibleName('Emotiona · Playtest');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Zoom Playtest' })).toBeFocused();
+
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y);
+  await page.mouse.move(x, y);
+  await page.mouse.up();
+  await expect(dialog).toBeHidden();
+});
+
+test('thumbnail labels preserve acronyms and eager images load below the fold', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto('/projects/rust-slotsim/');
+  const strip = page.getByRole('tablist', { name: 'Project visuals' });
+  await expect(strip).not.toBeInViewport();
+  await expect(strip.getByRole('tab', { name: 'CLI run' })).toHaveCount(1);
+  await expect(strip.getByRole('tab', { name: 'Architecture diagram' })).toHaveCount(1);
+  const thumbs = strip.locator('img');
+  await expect.poll(() => thumbs.evaluateAll((images: HTMLImageElement[]) =>
+    images.every((image) => image.loading === 'eager' && image.naturalWidth > 0),
+  )).toBe(true);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test.describe('touch zoom', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('tap, double tap, swipe, pan, pinch and backdrop gestures stay distinct', async ({ page, context }) => {
+    await page.goto('/projects/emotiona/');
+    await page.getByRole('button', { name: 'Zoom Playtest' }).tap();
+    const dialog = page.getByRole('dialog');
+    const image = dialog.getByRole('img');
+    const media = dialog.getByRole('region', { name: 'Screenshot' });
+    const actual = dialog.getByRole('button', { name: 'Actual size' });
+    const fit = dialog.getByRole('button', { name: 'Fit to screen' });
+    await image.evaluate((img: HTMLImageElement) => img.decode());
+    await expect(actual).toBeVisible();
+    const client = await context.newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: { x: number; y: number; id?: number }[]) =>
+      client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const frame = (await media.boundingBox())!;
+    const shot = (await image.boundingBox())!;
+    const center = { x: Math.round(shot.x + shot.width / 2), y: Math.round(shot.y + shot.height / 2) };
+    const letterbox = shot.y > frame.y + 2
+      ? { x: center.x, y: Math.round(frame.y + 1) }
+      : { x: Math.round(frame.x + 1), y: center.y };
+    await touch('touchStart', letterbox);
+    await touch('touchEnd');
+    await expect(actual).toBeVisible();
+
+    await touch('touchStart', center);
+    await touch('touchEnd');
+    await expect(fit).toBeVisible();
+    await fit.press('Enter');
+    await expect(actual).toBeVisible();
+    await touch('touchStart', center);
+    await touch('touchEnd');
+    await touch('touchStart', center);
+    await touch('touchEnd');
+    await expect(fit).toBeVisible();
+
+    async function dragLeft() {
+      await touch('touchStart', center);
+      for (const dx of [20, 55, 90]) await touch('touchMove', { x: center.x - dx, y: center.y });
+      await touch('touchEnd');
+    }
+    const leftBefore = await media.evaluate((el) => el.scrollLeft);
+    await dragLeft();
+    await expect.poll(() => media.evaluate((el) => el.scrollLeft)).toBeGreaterThan(leftBefore);
+    await expect(dialog).toHaveAccessibleName('Emotiona · Playtest');
+    await fit.press('Enter');
+    await expect(actual).toBeVisible();
+
+    await touch('touchStart', { ...center, id: 1 });
+    await touch('touchStart', { ...center, id: 1 }, { x: center.x + 25, y: center.y, id: 2 });
+    await touch('touchMove', { x: center.x - 20, y: center.y, id: 1 }, { x: center.x + 45, y: center.y, id: 2 });
+    await touch('touchEnd');
+    await expect(actual).toBeVisible();
+    await dragLeft();
+    await expect(dialog).toHaveAccessibleName('Emotiona · Optimizer');
+    await expect(actual).toBeVisible();
+
+    const bounds = (await dialog.boundingBox())!;
+    const outside = { x: 3, y: bounds.y > 20 ? 3 : 840 };
+    await touch('touchStart', center);
+    await touch('touchMove', outside);
+    await touch('touchEnd');
+    await expect(dialog).toBeVisible();
+    await page.touchscreen.tap(outside.x, outside.y);
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Zoom Optimizer' })).toBeFocused();
+  });
 });
 
 test('a mobile screenshot swipe selects the next image without opening zoom', async ({
@@ -350,7 +532,7 @@ test('a mobile screenshot swipe selects the next image without opening zoom', as
   try {
     const page = await context.newPage();
     await page.goto('/projects/upshot/');
-    const first = page.getByRole('button', { name: 'Zoom workflow.png' });
+    const first = page.getByRole('button', { name: 'Zoom Workflow' });
     await first.scrollIntoViewIfNeeded();
     await first.tap();
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -370,10 +552,10 @@ test('a mobile screenshot swipe selects the next image without opening zoom', as
     }
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const dialog = page.getByRole('dialog');
-    await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('timeline.png');
+    await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('Timeline');
     await expect(dialog).toBeHidden();
     await expect(page.locator('#media-panel-0')).toBeHidden();
-    const next = page.getByRole('button', { name: 'Zoom timeline.png' });
+    const next = page.getByRole('button', { name: 'Zoom Timeline' });
     await expect(next).toBeFocused();
     await next.tap();
     await expect(dialog).toBeVisible();
@@ -419,8 +601,8 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
   page,
 }) => {
   await page.goto('/projects/upshot/');
-  await page.getByRole('tab', { name: 'questions.png' }).click();
-  const trigger = page.getByRole('button', { name: 'Zoom questions.png' });
+  await page.getByRole('tab', { name: 'Questions' }).click();
+  const trigger = page.getByRole('button', { name: 'Zoom Questions' });
   const dialog = page.locator('#lightbox');
   const close = dialog.getByRole('button', { name: 'Close' });
   const theme = await page.locator('html').getAttribute('data-theme');
@@ -428,7 +610,7 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
     if (exit === 'escape') await trigger.press('Enter');
     else await trigger.click();
     await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAccessibleName('octadecimal/upshot / questions.png');
+    await expect(dialog).toHaveAccessibleName('Upshot · Questions');
     await expect(dialog).toHaveAccessibleDescription(
       source('upshot').media.find(({ label }) => label === 'questions.png')!.caption,
     );
@@ -552,16 +734,16 @@ for (const [index, slug] of slugs.entries()) {
     await expect(page.locator('.thumbs img')).toHaveCount(project.media.length);
     await expect(page.getByRole('tab', { selected: false })).toHaveCount(project.media.length);
     if (slug === 'emotiona') {
-      const order = ['playtest.png', 'optimizer.png', 'reels.png', 'payout-distribution.png', 'architecture.svg'];
+      const order = ['Playtest', 'Optimizer', 'Reels', 'Payout distribution', 'Architecture diagram'];
       for (const [index, name] of order.entries()) {
         await expect(tabs.nth(index)).toHaveAccessibleName(name);
       }
     }
     for (const [i, item] of project.media.entries()) {
-      const tab = page.getByRole('tab', { name: item.label, exact: true });
+      const tab = tabs.nth(i);
       if (i > 0) await tab.click();
       await expect(tab).toHaveAttribute('aria-selected', 'true');
-      await expect(page.locator('#media-count')).toHaveText(`${i + 1} / ${tabCount}`);
+      await expect(page.locator('#media-count')).toHaveText(`${i + 1} / ${project.media.length}`);
       await expect(page.locator('#media-caption')).toHaveText(item.caption);
       const img = page.getByRole('tabpanel').locator('img');
       await expect(img).toHaveAttribute('src', /^\/_astro\/.+\.webp$/);
@@ -571,11 +753,11 @@ for (const [index, slug] of slugs.entries()) {
         await expect(img).toHaveCSS('object-position', '50% 50%');
       }
       await expect(
-        page.getByRole('button', { name: `Zoom ${item.label}`, exact: true }),
+        page.getByRole('button', { name: `Zoom ${await tab.getAttribute('title')}`, exact: true }),
       ).toBeVisible();
     }
-    await page.getByRole('tab', { name: 'architecture.svg' }).click();
-    await expect(page.locator('#media-count')).toHaveText(`${tabCount} / ${tabCount}`);
+    await page.getByRole('tab', { name: 'Architecture diagram' }).click();
+    await expect(page.locator('#media-count')).toBeHidden();
     await expect(page.getByRole('tabpanel').locator('svg.media-svg')).toBeVisible();
     await expect(page.locator('.zoom:visible')).toHaveCount(0);
     expect(
@@ -633,7 +815,7 @@ for (const [index, slug] of slugs.entries()) {
     expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     expect(
-      await page.locator('main img').evaluateAll(async (imgs: HTMLImageElement[]) =>
+      await page.locator('main img[src]').evaluateAll(async (imgs: HTMLImageElement[]) =>
         Promise.all(
           imgs.map(async (img) => {
             img.loading = 'eager';
@@ -660,7 +842,7 @@ for (const theme of ['ink', 'paper']) {
     await page.goto('/projects/upshot/');
     if (theme === 'paper') await page.locator('#theme').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    const tab = page.getByRole('tab', { name: 'timeline.png' });
+    const tab = page.getByRole('tab', { name: 'Timeline' });
     for (const state of ['inactive', 'hover', 'focus', 'selected']) {
       if (state === 'hover') await tab.hover();
       if (state === 'focus') {
@@ -708,18 +890,23 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/projects/upshot/');
-    const trigger = page.getByRole('button', { name: 'Zoom workflow.png' });
+    const trigger = page.getByRole('button', { name: 'Zoom Workflow' });
     const dialog = page.locator('#lightbox');
     const image = dialog.getByRole('img');
     const close = dialog.getByRole('button', { name: 'Close' });
-    const stageWidth = (await trigger.boundingBox())!.width;
     await trigger.press('Enter');
     await image.evaluate((el: HTMLImageElement) => el.decode());
-    expect((await image.boundingBox())!.width).toBeGreaterThan(stageWidth);
     const viewport = dialog.getByRole('region', { name: 'Screenshot' });
     await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    const size = dialog.getByRole('button', { name: 'Actual size' });
+    await expect(size).toBeFocused();
+    const fitted = await image.boundingBox();
+    const ratio = await image.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight);
+    expect(fitted!.width / fitted!.height).toBeCloseTo(ratio, 2);
+    await page.keyboard.press('Enter');
+    expect((await image.boundingBox())!.width).toBeGreaterThan(fitted!.width);
     await page.keyboard.press('Tab');
-    await expect(dialog.getByRole('button', { name: 'Fit image' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(viewport).toBeFocused();
     for (const [key, axis] of [
@@ -730,21 +917,15 @@ for (const [width, height] of [
       await expect.poll(() => viewport.evaluate((el, axis) => el[axis], axis)).toBeGreaterThan(0);
     }
     await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter');
-    await expect(dialog.getByRole('button', { name: 'Zoom in' })).toBeFocused();
+    await expect(size).toBeFocused();
     expect(
       await viewport.evaluate((el) => [
         el.scrollWidth - el.clientWidth,
         el.scrollHeight - el.clientHeight,
       ]),
     ).toEqual([0, 0]);
-    const fitted = await image.boundingBox();
-    const ratio = await image.evaluate(
-      (el: HTMLImageElement) => el.naturalWidth / el.naturalHeight,
-    );
-    expect(fitted!.width / fitted!.height).toBeCloseTo(ratio, 2);
-    await page.keyboard.press('Enter');
-    expect((await image.boundingBox())!.width).toBeGreaterThan(stageWidth);
     expect(
       await dialog.evaluate((el) => [
         el.scrollWidth - el.clientWidth,

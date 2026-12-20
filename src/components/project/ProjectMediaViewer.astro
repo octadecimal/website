@@ -9,20 +9,31 @@ export interface Props {
 }
 
 const { project } = Astro.props;
-const { name, media, layers, repo, accentHex } = project.data;
+const { name, media, layers, accentHex } = project.data;
+const acronyms = new Set(['AIR', 'CLI', 'GUI', 'HUD', 'IDE', 'IO', 'MVC', 'UI']);
+
+function viewerLabel(label: string) {
+  return label.replace(/\.[^.]+$/, '').split(/[-_\s]+/).map((part, index) => {
+    const upper = part.toUpperCase();
+    if (acronyms.has(upper)) return upper;
+    return index === 0 ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : part.toLowerCase();
+  }).join(' ');
+}
+
 const shots = await Promise.all(media.map(async (item, index) => ({
   ...item,
+  label: viewerLabel(item.label),
   id: String(index),
   zoom: (await getImage({ src: item.src, format: 'webp' })).src,
 })));
 const visuals = [...shots, {
   id: 'arch',
-  label: 'architecture.svg',
+  label: 'Architecture diagram',
   caption: 'Three-layer architecture schematic.',
 }];
 ---
 
-<section data-media-viewer aria-label={`${name} visuals`} style={{'--a': accentHex}}>
+<section data-media-viewer aria-label={`${name} visuals`} data-project={project.id} style={{'--a': accentHex}}>
   <figure class="pstage">
     <div class="media-stage" id="media-stage">
       {visuals.map((item, index) => (
@@ -45,7 +56,7 @@ const visuals = [...shots, {
                 aria-label={`Zoom ${item.label}`}
                 aria-haspopup="dialog"
                 data-src={item.zoom}
-                data-title={`${repo} / ${item.label}`}
+                data-title={`${name} · ${item.label}`}
               >
                 <Image
                   src={item.src}
@@ -63,8 +74,15 @@ const visuals = [...shots, {
           </div>
         </div>
       ))}
+      {shots.length > 1 && (
+        <div class="stage-arrows" hidden>
+          <button class="arrow arrow-previous" type="button" data-stage-step="-1" aria-label="Previous screenshot">‹</button>
+          <button class="arrow arrow-next" type="button" data-stage-step="1" aria-label="Next screenshot">›</button>
+        </div>
+      )}
     </div>
     <figcaption>
+      <span class="progress" aria-hidden="true"></span>
       <div class="caption-copy">
         <span id="media-caption" aria-live="polite">{visuals[0]!.caption}</span>
         {visuals.map(({ caption }) => (
@@ -72,11 +90,9 @@ const visuals = [...shots, {
         ))}
       </div>
       <div class="media-controls">
-        <span id="media-count">1 / {visuals.length}</span>
+        <span id="media-count">1 / {shots.length}</span>
         {shots.length > 1 && (
-          <button type="button" class="playback" aria-controls="media-stage" hidden>
-            Pause slideshow
-          </button>
+          <button type="button" class="playback" aria-controls="media-stage" disabled>Pause slideshow</button>
         )}
       </div>
     </figcaption>
@@ -93,23 +109,24 @@ const visuals = [...shots, {
         id={`media-tab-${item.id}`}
         tabindex={index === 0 ? 0 : -1}
         data-caption={item.caption}
+        title={item.label}
       >
         <span class="ti" aria-hidden="true">
           {'src' in item ? (
             <Image
               src={item.src}
               alt=""
-              widths={[132, 264]}
-              sizes="132px"
+              widths={[112, 148, 224, 296]}
+              sizes="(max-width: 700px) 112px, 148px"
               format="webp"
+              loading="eager"
               style={centeredArtworkStyle(item.objectPosition)}
             />
           ) : (
-            <span class="mini"><i></i><i></i><i></i></span>
+            <span class="mini">⌗</span>
           )}
         </span>
-        <span class="filename">{item.label.replace(/\.(png|svg)$/, '')}</span>
-        {'src' in item && <span class="progress" aria-hidden="true"></span>}
+        <span class="filename">{item.label}</span>
       </button>
     ))}
   </div>
@@ -119,10 +136,19 @@ const visuals = [...shots, {
       <div class="viewer">
         <header>
           <h2 id="lb-title"></h2>
-          <button type="button" class="btn" id="lb-close">Close</button>
-          <button type="button" class="btn" id="lb-size" aria-controls="lb-media">Fit image</button>
+          <small id="lb-count"></small>
+          <button type="button" id="lb-size" aria-controls="lb-media">Actual size</button>
+          <button type="button" id="lb-close" aria-label="Close" autofocus>✕</button>
         </header>
-        <div id="lb-media" role="region" aria-label="Screenshot" tabindex="0"></div>
+        <div class="lightbox-stage">
+          <div id="lb-media" role="region" aria-label="Screenshot" tabindex="0">
+            <img id="lb-image" alt="" />
+          </div>
+          {shots.length > 1 && <>
+            <button class="arrow arrow-previous" type="button" data-zoom-step="-1" aria-label="Previous screenshot">‹</button>
+            <button class="arrow arrow-next" type="button" data-zoom-step="1" aria-label="Next screenshot">›</button>
+          </>}
+        </div>
         <p id="lb-cap"></p>
       </div>
     </dialog>
@@ -131,39 +157,96 @@ const visuals = [...shots, {
 
 <style>
   .pstage {
+    --stage-inset: 48px;
     margin-top: 32px;
-    border: 1px solid var(--line);
-    border-radius: var(--r);
-    overflow: hidden;
-    background: var(--surface);
-  }
-  .pstage .stage {
-    aspect-ratio: 16/8.6;
-    padding: 48px 56px 0;
-    border-bottom: 1px solid var(--line);
   }
   .media-stage {
     position: relative;
     overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--a) 40%, #1d1340),
+      #1d1340
+    );
   }
-  .media-stage .stage[data-outgoing] {
+  [data-project='emotiona'] .media-stage {
+    background: linear-gradient(135deg, #3a2a6b, #1d1340);
+  }
+  .pstage .stage {
+    aspect-ratio: auto;
+    padding: 40px var(--stage-inset) 0;
+    border: 0;
+    background: none;
+  }
+  .pstage .stage::before {
+    content: none;
+  }
+  .pstage .stage[data-outgoing] {
     position: absolute;
     inset: 0;
     z-index: 1;
     pointer-events: none;
   }
   .pstage .frame img {
+    aspect-ratio: 2400 / 1290;
+    height: auto;
     object-position: top center;
   }
+  .arrow {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+    isolation: isolate;
+  }
+  .arrow::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(10, 11, 10, 0.6);
+    backdrop-filter: blur(6px);
+  }
+  .arrow-previous { left: 14px; }
+  .arrow-next { right: 14px; }
+  @media (hover: hover) and (pointer: fine) {
+    .stage-arrows {
+      opacity: 0;
+      pointer-events: none;
+    }
+    [data-media-viewer]:hover .stage-arrows,
+    [data-media-viewer]:focus-within .stage-arrows {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
   .pstage figcaption {
+    position: relative;
     display: flex;
-    justify-content: space-between;
     gap: 16px;
     align-items: center;
-    padding: 0 20px;
-    min-height: 52px;
-    font-size: 14.5px;
-    color: var(--muted);
+    padding: 8px 18px;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 16px 16px;
+    background: var(--surface);
+    font-size: 15px;
+    color: var(--text);
   }
   .caption-copy {
     display: grid;
@@ -171,44 +254,49 @@ const visuals = [...shots, {
     min-width: 0;
     align-items: center;
   }
-  .caption-copy > span {
-    grid-area: 1 / 1;
-  }
-  /* Reserve space for the longest wrapped caption at the current width. */
-  .caption-sizing {
-    visibility: hidden;
-  }
+  .caption-copy > span { grid-area: 1 / 1; }
+  .caption-sizing { visibility: hidden; }
   .media-controls {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
   }
   #media-count {
-    font: 400 12px/1 var(--mono);
     color: var(--dim);
+    font-size: smaller;
     white-space: nowrap;
   }
   .playback {
-    min-height: 44px;
+    position: relative;
+    height: 44px;
     width: 44px;
     padding: 0;
+    margin-inline: -4px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 8px;
     background: none;
-    color: var(--muted);
+    display: grid;
+    place-items: center;
+    color: inherit;
     cursor: pointer;
     font-size: 0;
   }
-  .playback:hover {
-    color: var(--strong);
-    background: var(--surface-2);
+  .playback:disabled { visibility: hidden; }
+  .playback[hidden] { display: none; }
+  .playback::after {
+    position: absolute;
+    content: '';
+    inset: 4px;
+    border-radius: inherit;
+    border: 1px solid var(--line-2);
   }
   .playback::before {
+    position: absolute;
+    inset: 0;
+    margin: auto;
     content: '';
-    display: block;
     width: 10px;
     height: 12px;
-    margin: auto;
     border-inline: 3px solid currentColor;
   }
   .playback[data-paused]::before {
@@ -222,11 +310,17 @@ const visuals = [...shots, {
       background: ButtonText;
     }
   }
-  @media (max-width: 820px) and (prefers-reduced-motion: no-preference) {
-    .playback[hidden] {
-      display: block;
-      visibility: hidden;
-    }
+  .progress {
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--brand);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  figcaption:has(.playback[data-paused]) .progress { opacity: 0.35; }
+  .thumbs[data-more] {
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
   }
   .thumbs {
     display: flex;
@@ -234,114 +328,77 @@ const visuals = [...shots, {
     margin-top: 12px;
     overflow-x: auto;
     padding: 2px;
+    scroll-padding-inline: 2px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
   .thumbs button {
-    position: relative;
-    flex: none;
-    width: 132px;
+    flex: 0 0 148px;
+    min-width: 0;
+    scroll-snap-align: start;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
     background: var(--surface);
     cursor: pointer;
     text-align: left;
   }
-  .progress {
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--a);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  .thumbs button:hover {
-    border-color: var(--line-2);
-  }
   .thumbs button[aria-selected='true'] {
     border-color: var(--brand);
     box-shadow: 0 0 0 1px var(--brand);
   }
-  .thumbs .ti {
-    height: 74px;
-    background: var(--surface-2);
+  .ti {
     display: grid;
+    aspect-ratio: 16 / 9;
+    background: var(--surface-2);
     place-items: center;
     overflow: hidden;
   }
-  .thumbs .ti img {
+  .ti img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: top left;
   }
-  .thumbs .filename {
+  .filename {
     display: block;
-    padding: 8px 10px;
-    font: 400 11px/1 var(--mono);
+    padding: 6px 10px;
+    font-size: 13px;
     color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    border-top: 1px solid var(--line);
   }
-  .mini {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    width: 70%;
-  }
-  .mini i {
-    height: 11px;
-    border-radius: 2px;
-    border: 1px solid var(--line-2);
-    background: var(--raised);
-  }
-  .thumbs button:not(:hover):not(:focus-visible)[aria-selected='false'] .ti {
-    opacity: 0.72;
-  }
+  .mini { font-size: 24px; color: var(--muted); }
   .thumbs button:focus-visible,
   .zoom:focus-visible,
-  .stage:focus-visible {
-    outline-offset: -3px;
-  }
+  .stage:focus-visible { outline-offset: -3px; }
   .zoom {
     display: block;
-    flex: 1;
-    min-height: 0;
+    width: 100%;
     padding: 0;
     border: 0;
     background: none;
     cursor: zoom-in;
   }
-  .zoom img {
-    height: 100%;
-  }
   [data-enhanced] .zoom {
     touch-action: pan-y pinch-zoom;
   }
-  /* Keep the three layers visible when the screenshot aspect ratio is too shallow. */
-  #media-panel-arch {
-    width: 100%;
-    min-height: 470px;
-  }
-  :global(html:has(#lightbox[open])) {
-    overflow: hidden;
-  }
+  /* The diagram keeps its layer text visible independently of screenshot sizing. */
+  #media-panel-arch { height: 470px; }
+  :global(html:has(#lightbox[open])) { overflow: hidden; }
   #lightbox {
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r);
-    padding: 0;
-    width: 95vw;
-    height: 95dvh;
+    color: #f4f6f3;
+    background: rgba(5, 6, 5, 0.92);
+    border: 0;
+    padding: 18px;
+    position: fixed;
+    inset: clamp(0px, var(--viewer-top), 100dvh - var(--viewer-height)) 0 auto;
+    margin: 0 auto;
+    width: min(var(--viewer-width), 100vw);
+    height: min(var(--viewer-height), 100dvh);
     max-width: none;
     max-height: none;
   }
-  #lightbox::backdrop {
-    background: rgba(0, 0, 0, 0.8);
-  }
+  #lightbox::backdrop { background: transparent; }
   .viewer {
     display: grid;
     height: 100%;
@@ -349,79 +406,91 @@ const visuals = [...shots, {
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .viewer header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px;
   }
-  .viewer h2 {
-    color: var(--strong);
-    font-size: 16px;
-    overflow-wrap: anywhere;
-  }
-  .viewer p {
+  .viewer h2 { flex: 1; font-size: 16px; font-weight: 600; }
+  .viewer small { color: #9aa39c; margin-right: 8px; white-space: nowrap; }
+  .viewer header button {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
     font-size: 14px;
-    padding: 12px 16px;
+    cursor: pointer;
+  }
+  #lb-close { width: 44px; padding: 0; font-size: 18px; flex: none; }
+  #lb-cap {
+    color: #c5cbc6;
+    text-align: center;
+    font-size: 15px;
+    padding: 4px 0 2px;
     max-height: 22dvh;
     overflow: auto;
-    overflow-wrap: anywhere;
+  }
+  .lightbox-stage {
+    position: relative;
+    display: flex;
+    padding: 18px 64px;
   }
   #lb-media {
+    flex: 1;
+    min-width: 0;
     display: flex;
     overflow: auto;
     overscroll-behavior: contain;
-    background: var(--bg);
     outline-offset: -3px;
   }
-  #lb-media :global(img) {
+  #lb-image {
     flex: none;
     max-width: none;
-    min-width: 125%;
     margin: auto;
+    border-radius: 8px;
+    cursor: zoom-out;
+    user-select: none;
   }
-  #lb-media.fit :global(img) {
-    min-width: 0;
+  #lb-media.fit {
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+  }
+  #lb-media.fit #lb-image {
     max-width: 100%;
     max-height: 100%;
-  }
-  @media (max-width: 560px) {
-    .viewer header {
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .viewer h2 {
-      grid-column: 1 / -1;
-      font-size: 14px;
-    }
-    .viewer .btn {
-      justify-content: center;
-    }
+    object-fit: contain;
+    cursor: zoom-in;
   }
   @media (max-width: 820px) {
-    .pstage {
-      margin: 24px -20px 0;
+    .pstage { margin-inline: -20px; }
+    .media-stage, .pstage figcaption {
+      border-inline: 0;
       border-radius: 0;
-      border-left: 0;
-      border-right: 0;
     }
-    .pstage .stage {
-      padding: 20px 16px 0;
-      aspect-ratio: 16/10.4;
-    }
-    .pstage figcaption {
-      padding: 12px 20px;
+  }
+  @media (max-width: 700px) {
+    .pstage .stage { padding: 16px 16px 0; }
+    .pstage figcaption { font-size: 14px; }
+    .arrow { font-size: 16px; }
+    .arrow::before { inset: 4px; }
+    .arrow-previous { left: 2px; }
+    .arrow-next { right: 2px; }
+    .thumbs { margin-inline: -4px; }
+    .thumbs button { flex-basis: 112px; }
+    .lightbox-stage { padding: 10px 0; }
+    .viewer header { gap: 8px; }
+    .viewer h2 { font-size: 14px; }
+    .viewer small { margin-right: 0; }
+    #lb-size { padding-inline: 8px; }
+    #lb-size:not(:focus-visible) {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
       min-height: 0;
-      font-size: 14px;
-    }
-    #media-count {
-      display: none;
-    }
-    .thumbs button {
-      width: 108px;
-    }
-    .thumbs .ti {
-      height: 60px;
+      padding: 0;
+      overflow: hidden;
     }
   }
 </style>
