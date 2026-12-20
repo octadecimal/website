@@ -6,6 +6,7 @@ interface Props {
   projects: CollectionEntry<'projects'>[];
 }
 const { projects } = Astro.props;
+const suggestions = ['Rust', 'Unity', 'Platforms', 'Developer Tools'];
 ---
 
 <dialog class="pal" id="pal" aria-label="Search projects">
@@ -26,18 +27,21 @@ const { projects } = Astro.props;
     <div class="pal-list">
       {projects.map(({ id, data }) => (
         <a href={`/projects/${id}/`} data-search={searchText(id, data)}>
-          <span class="no">{data.index}</span>
           <b>{data.name}</b>
           <span class="d">{data.homeTagline}</span>
           <span class="y">{data.year}</span>
         </a>
       ))}
-      <p class="empty" role="status"></p>
+      <div class="empty" hidden>
+        <p>No projects match. Try a language or domain.</p>
+        <div class="suggestions">
+          {suggestions.map((query) => <button type="button" value={query}>{query}</button>)}
+        </div>
+      </div>
     </div>
     <div class="pal-foot">
       <span>↑↓ select</span>
       <span>↵ open</span>
-      <span>t theme</span>
     </div>
     <span class="announcement" role="status"></span>
   </div>
@@ -105,17 +109,13 @@ const { projects } = Astro.props;
   }
   .pal-list a:not([hidden]) {
     display: grid;
-    grid-template-columns: 2.2em minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
     gap: 12px;
     align-items: center;
     padding: 0 12px;
     min-height: 44px;
     border-radius: 8px;
     font-size: 14.5px;
-  }
-  .pal-list a .no {
-    font: 400 12px var(--mono);
-    color: var(--dim);
   }
   .pal-list a b {
     font-weight: 600;
@@ -172,9 +172,27 @@ const { projects } = Astro.props;
   .pal-list b {
     overflow-wrap: anywhere;
   }
-  .empty:not(:empty) {
+  .empty {
     padding: 20px 12px;
     color: var(--muted);
+  }
+  .empty p {
+    margin: 0 0 12px;
+  }
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .suggestions button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
   }
   .announcement {
     position: absolute;
@@ -183,7 +201,7 @@ const { projects } = Astro.props;
     height: 1px;
     overflow: hidden;
   }
-  .pal-list a:is(.sel, :hover) :is(.no, .y) {
+  .pal-list a:is(.sel, :hover) .y {
     color: var(--dim-raised);
   }
 </style>

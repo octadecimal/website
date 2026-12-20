@@ -9,6 +9,8 @@ const input = dialog.querySelector('input')!;
 const closeButton = dialog.querySelector('button')!;
 const links = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('a[data-search]'));
 const empty = dialog.querySelector<HTMLElement>('.empty')!;
+const suggestions = Array.from(empty.querySelectorAll('button'));
+const emptyMessage = empty.querySelector('p')!.textContent;
 const announcement = dialog.querySelector<HTMLElement>('.announcement')!;
 let matches = links;
 let selected = 0;
@@ -31,7 +33,7 @@ function select(index: number) {
   link?.scrollIntoView({ block: 'nearest' });
   announcement.textContent = link
     ? `${link.querySelector('b')?.textContent}, ${selected + 1} of ${matches.length}`
-    : '';
+    : emptyMessage;
 }
 
 function filter() {
@@ -40,7 +42,7 @@ function filter() {
     link.hidden = !matchesQuery(link.dataset['search']!, input.value);
     return !link.hidden;
   });
-  empty.textContent = matches.length ? '' : 'No projects match.';
+  empty.hidden = matches.length > 0;
   select(0);
 }
 
@@ -56,6 +58,13 @@ function openSearch() {
 theme.addEventListener('click', toggleTheme);
 trigger.addEventListener('click', openSearch);
 input.addEventListener('input', filter);
+for (const button of suggestions) {
+  button.addEventListener('click', () => {
+    input.value = button.value;
+    filter();
+    input.focus();
+  });
+}
 closeButton.addEventListener('click', () => dialog.close());
 let backdropPress = false;
 dialog.addEventListener('pointerdown', (event) => {
@@ -69,7 +78,7 @@ dialog.addEventListener('click', (event) => {
 dialog.addEventListener('keydown', (event) => {
   if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Tab') {
-    const last = matches.at(-1) ?? closeButton;
+    const last = (empty.hidden ? matches.at(-1) : suggestions.at(-1)) ?? closeButton;
     if (event.shiftKey && event.target === input) {
       event.preventDefault();
       last.focus();
