@@ -212,6 +212,29 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
 });
 
+test.describe('full-row tablet card', () => {
+  test.use({ deviceScaleFactor: 1 });
+
+  for (const width of [821, 1080]) {
+    test(`loads a screenshot wide enough for the last card at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const image = page.locator('.work article').last().locator('img');
+      await image.scrollIntoViewIfNeeded();
+      const { rendered, pixels } = await image.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        // Reading the chosen file alone avoids srcset density correction of naturalWidth.
+        const file = new Image();
+        file.src = img.currentSrc;
+        await file.decode();
+        return { rendered: img.clientWidth, pixels: file.naturalWidth };
+      });
+      expect(rendered).toBe(width - 140);
+      expect(pixels).toBeGreaterThanOrEqual(rendered);
+    });
+  }
+});
+
 const domains = [
   ['All', 30],
   ['Platforms', 5],

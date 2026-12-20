@@ -32,8 +32,8 @@ const filters = ['All', ...PROJECT_CATEGORIES];
         <a class="tlink" href="#index"><u>Full index</u> <span class="arr" aria-hidden="true">↓</span></a>
       </div>
       <div class="work">
-        {projects.slice(0, 8).map((project, i) => (
-          <ProjectCard {project} lead={i === 0} small={i > 4} />
+        {projects.slice(0, 8).map((project, i, selected) => (
+          <ProjectCard {project} lead={i === 0} small={i > 4} last={i === selected.length - 1} />
         ))}
       </div>
     </div>
