@@ -194,64 +194,22 @@ Rules:
 
 ### Slice 3: Now building, statistics and Full index
 
-- **Status:** in progress
+- **Status:** merged in #49
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
+Replaced Home's timeline with five direct project links and updated the career
+statistics. Selected cards keep their numbers and share a View project action.
+The Full index uses Selected tags, concise descriptions and wrapping filters.
 
-Mockup: [Home](mockups/site-polish/3.html#home)
+Rules:
 
-**Outcome** Visitors see current work immediately and can scan the full
-collection by year or domain.
-
-**Changes for members** Five direct project links replace the timeline.
-Selected cards and index rows are easier to distinguish on a phone.
-
-Apply Decisions 1, 3 and 8–10 in `index.astro`, `src/components/home/`,
-`index-rows.css` and the corresponding project summaries.
-
-- Curate five active or pre-release projects with local images, short
-  descriptions, status text and dots. Propose Emotiona (active), Upshot
-  (active · v3), Folkstead (pre-release), Medspread (active) and Virtue Crew
-  (active). Check each against the collection. The study's fifth sample,
-  Scenerra, is in design and remains a Selected card. Record this sample
-  substitution in the comparison. Preserve approved copy for shared rows.
-  Keep the panel top-aligned alongside the bio and match the phone flow.
-- In a Home-only module keep an ordered list of five slugs from the seven
-  currently eligible projects and an editorial review month (“Updated Dec
-  2026”). Refresh it when revising the selection. At build time reject
-  missing, duplicate or ineligible picks. Use collection names, first images,
-  URLs and statuses, including the compact “v3” from Upshot's versioned
-  status. Use `homeTagline` unless the study calls for shorter panel copy,
-  stored alongside that slug. No schema changes. Link “All 31 projects”
-  to `#index` using the collection count.
-- Use **18** years building software professionally, **16** years in regulated
-  casino gaming, **100+** games built on the platform I designed and **31**
-  personal projects in this index. Derive tenure and count. Match four equal
-  columns on desktop and 2×2 on phone. Align first cells to the content edge,
-  with no left padding or divider, including the third on phone. Put the
-  horizontal rule only between rows inside the outer borders.
-- Keep the lead, two-column and three-column rhythm for all eight cards.
-  Use “A few I'd show you first.” and “View project” throughout. Keep
-  independent eligible site links and Scenerra's GitHub action as shown.
-  Drop fallback years. Use “archived · prototype” where applicable and
-  “active · v4” for Daybed only with evidence of activity.
-- Remove index numbers, tag the eight Selected rows, use initial tiles for
-  dark archived previews and the illustrated Mesh row, and wrap all five
-  filters on phone. Preserve counts, sorting and static links. Review all
-  31 `homeTagline` values for plain descriptions of roughly eight words.
-  Keep approved wording and allow two lines. Check reuse in search and cards.
-
-**Verify** In `content.test.ts` and `home.spec.ts` replace timeline tests
-with selection rejection cases, five ordered links, descriptions, statuses,
-review month, exact stats and grid alignment. Verify cards, ordered rows,
-tags, summaries, filter counts and reset. With Slice 2 integrated, measure
-both sections at 390×844 after Inter loads. In Clean mode in
-both themes the approved first Now building row starts at y=1,041px and
-the first Selected card at y=1,932px from the canvas top. The latter is
-666px beyond the earlier 1.5-screen aspiration. Preserve the approved layout
-and report differences from both positions. Capture hero, stats, first
-card, secondary cards and filtered and unfiltered index.
+- Keep the editorial review month alongside five distinct active or pre-release
+  project slugs. Validate their eligibility and use local collection artwork.
+- Derive tenure and project count from site and collection data. Keep four
+  equal desktop columns and a phone grid with first-column cells flush left.
+- Keep index links static, sorted newest year first and by project number
+  within each year. Keep visible numbers on Selected cards and use tags in
+  the Full index.
 
 ### Slice 4: Project stories, navigation and filters
 
