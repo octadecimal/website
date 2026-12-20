@@ -2,15 +2,14 @@
 import type { CollectionEntry } from 'astro:content';
 import EmailContact from '../EmailContact.astro';
 import { EMAIL_URL, PROFILE } from '../../data/site';
-import { type projectStats, statusKind } from '../../lib/projects';
+import HomeStats from './HomeStats.astro';
+import NowBuilding from './NowBuilding.astro';
 
 interface Props {
-  years: { year: number; entries: CollectionEntry<'projects'>[] }[];
-  stats: ReturnType<typeof projectStats>;
+  projects: CollectionEntry<'projects'>[];
 }
 
-const { years, stats } = Astro.props;
-const { firstYear, lastYear, count, languages } = stats;
+const { projects } = Astro.props;
 ---
 
 <section class="hero">
@@ -31,38 +30,8 @@ const { firstYear, lastYear, count, languages } = stats;
         </div>
         <EmailContact />
       </div>
-      <figure class="tl" aria-label={`Projects by year, ${firstYear} to ${lastYear}`} style={`--years:${years.length}`}>
-        <div class="tl-head">
-          <span class="label">{count} projects by year</span>
-          <span class="label">{firstYear} — {lastYear}</span>
-        </div>
-        <div class="tl-cols">
-          {years.map(({ year, entries }) => (
-            <div class="tl-col">
-              {entries.map(({ id, data }) => (
-                <a class:list={['dot', statusKind(data.status)]} href={`/projects/${id}/`}
-                  aria-label={`${data.name}, ${year}, ${data.status}`}>
-                  <span aria-hidden="true">{data.name} · {year}</span>
-                </a>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div class="tl-years" aria-hidden="true">
-          {years.map(({ year }, i) => <span class:list={{ k: i % 4 === 0 }}>{year}</span>)}
-        </div>
-        <div class="tl-leg">
-          <span><i class="dot live"></i>active</span>
-          <span><i class="dot wip"></i>in progress</span>
-          <span><i class="dot"></i>archived</span>
-        </div>
-      </figure>
+      <NowBuilding {projects} />
     </div>
-    <div class="stats">
-      <div class="stat"><b>{PROFILE.professionalYears}</b><span>years building software professionally</span></div>
-      <div class="stat"><b>{firstYear}</b><span>oldest code in this index</span></div>
-      <div class="stat"><b>{languages}</b><span>primary languages across {count} projects</span></div>
-      <div class="stat"><b>{PROFILE.daybedIterations}</b><span>iterations of one daybed</span></div>
-    </div>
+    <HomeStats count={projects.length} />
   </div>
 </section>

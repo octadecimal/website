@@ -65,12 +65,12 @@ test('introduces Dylan and separates career length from project statistics', asy
     'https://github.com/octadecimal',
     'https://www.linkedin.com/in/dylanheyes/',
   ]);
-  await expect(page.locator('.stat b')).toHaveText(['18', '2009', '7', '4']);
+  await expect(page.locator('.stat b')).toHaveText(['18', '16', '100+', '31']);
   await expect(page.locator('.stat span')).toHaveText([
     'years building software professionally',
-    'oldest code in this index',
-    'primary languages across 31 projects',
-    'iterations of one daybed',
+    'years in regulated casino gaming',
+    'games built on the platform I designed',
+    'personal projects in this index',
   ]);
   await expect(page.locator('.availability')).toHaveText('Open to principal and architect roles, remote or in Las Vegas');
   await expect(page.locator('.hero a', { hasText: 'dheyes@gmail.com' })).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
@@ -86,18 +86,29 @@ test('introduces Dylan and separates career length from project statistics', asy
   await expect(page.locator('#d-peek, .d-keys')).toHaveCount(0);
 });
 
-test('each timeline link has a large equivalent in the static chronological index', async ({
+test('Now building and the chronological index work without JavaScript', async ({
   browser,
   baseURL,
 }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   try {
     await page.goto('/');
-    await expect(page.locator('.tl-head span')).toHaveText(['31 projects by year', '2009 — 2026']);
-    await expect(page.locator('.tl-leg span')).toHaveText(['active', 'in progress', 'archived']);
-    await expect(page.locator('.tl-col')).toHaveCount(18);
-    await expect(page.locator('.tl-col:last-child a')).toHaveCount(11);
-    await expect(page.locator('.tl a')).toHaveCount(31);
+    const panel = page.getByRole('complementary', { name: 'Now building' });
+    const picks = panel.locator('.nrow');
+    await expect(panel.locator('small')).toHaveText('Updated Dec 2026');
+    await expect(picks.locator('b')).toHaveText(['Emotiona', 'Upshot', 'Folkstead', 'Medspread', 'Virtue Crew']);
+    await expect(picks.locator('div span')).toHaveText([
+      'A studio for exploring slot math.',
+      'A workflow plugin for coding agents.',
+      'A home for independent communities.',
+      'Medication scheduling across web and Android.',
+      'An invite-only meetup planner with group chat and RSVP proposals.',
+    ]);
+    await expect(picks.locator('.st')).toHaveText(['active', 'v3', 'pre-release', 'active', 'active']);
+    expect(await picks.evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.pathname)))
+      .toEqual(['emotiona', 'upshot', 'folkstead', 'medspread', 'virtue-crew'].map(path));
+    await expect(picks.nth(3).locator('img')).toHaveAttribute('src', /medspread-dashboard/);
+    await expect(panel.getByRole('link', { name: 'All 31 projects' })).toHaveAttribute('href', '#index');
     await expect(page.locator('.row')).toHaveCount(31);
     await expect(page.locator('.filters')).toBeHidden();
     const groups = await page.locator('.yr').evaluateAll((groups) =>
@@ -111,30 +122,33 @@ test('each timeline link has a large equivalent in the static chronological inde
         .reverse()
         .map(([year, ids]) => ({ year, links: ids.map(path) })),
     );
-    const dots = await page.locator('.tl-col').evaluateAll((columns) =>
-      columns.flatMap((column, i) =>
-        [...column.querySelectorAll('a')].map((dot) => {
-          const row = document.querySelector<HTMLAnchorElement>(
-            `#index a[href="${dot.pathname}"]`,
-          )!;
-          return {
-            href: dot.pathname,
-            label: dot.ariaLabel,
-            expected: [
-              row.querySelector('.nm')!.textContent,
-              2009 + i,
-              row.querySelector('.st')!.textContent,
-            ].join(', '),
-            size: Math.min(row.offsetWidth, row.offsetHeight),
-          };
-        }),
-      ),
+    const rows = page.locator('#index .row');
+    await expect(rows.locator('.no')).toHaveCount(0);
+    const tileProjects = await rows.filter({ has: page.locator('.initial') }).evaluateAll(
+      (links: HTMLAnchorElement[]) => links.map((link) => link.pathname).sort(),
     );
-    expect(dots.map((dot) => dot.href)).toEqual(Object.values(years).flat().map(path));
-    for (const dot of dots) {
-      expect(dot.label).toBe(dot.expected);
-      expect(dot.size).toBeGreaterThanOrEqual(44);
+    expect(tileProjects).toEqual([
+      'alchemical', 'chisel', 'cs-genetic-reelstrips', 'curvebend', 'mesh', 'nodebend',
+      'o8', 'rust-slotsim', 'slotr', 'storm', 'unity-terrain-gen', 'voyage',
+    ].map(path));
+    await expect(rows.locator('.sel')).toHaveText(Array(8).fill('Selected'));
+    expect(await rows.filter({ has: page.locator('.sel') }).evaluateAll(
+      (links: HTMLAnchorElement[]) => links.map((link) => link.pathname),
+    )).toEqual(years[2026].slice(0, 8).map(path));
+    for (const [slug, letter, summary] of [
+      ['mesh', 'M', 'Run, watch and steer local coding-agent sessions across your repositories.'],
+      ['chisel', 'C', 'A hex-grid strategy prototype with pathfinding and generated terrain.'],
+      ['rust-slotsim', 'R', 'An early Rust slot-math simulator and reel-strip generator.'],
+    ] as const) {
+      const row = rows.and(page.locator(`[href="${path(slug)}"]`));
+      await expect(row.locator('.initial')).toHaveText(letter);
+      await expect(row.locator('.ds')).toHaveText(summary);
+      await expect(row.locator('.st')).toHaveText(slug === 'mesh' ? 'active' : 'archived · prototype');
     }
+    expect(await rows.evaluateAll((links) => links.every((row) => {
+      const box = row.getBoundingClientRect();
+      return box.width >= 44 && box.height >= 44 && Boolean(row.querySelector('.ds')?.textContent?.trim());
+    }))).toBe(true);
     await page.locator('.row').last().click();
     await expect(page).toHaveURL(/\/projects\/breeze\/$/);
   } finally {
@@ -167,7 +181,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
   ).toEqual(years[2026].slice(0, 8).map(path));
   await expect(cards.locator('.n')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);
   await expect(cards.locator('.tag')).toHaveCount(8);
-  await expect(cards.locator('.cmeta span:nth-child(2)')).toHaveText([
+  await expect(cards.locator('.go')).toHaveText(Array(8).fill('View project →'));
+  await expect(page.locator('#work .sec-head p')).toHaveText("A few I'd show you first.");
+  await expect(cards.locator('.cmeta .category')).toHaveText([
     'Games & Math',
     'Developer Tools',
     'Platforms',
@@ -188,9 +204,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
     'v4 model',
   ]);
   await expect(cards.locator('.sum')).toHaveText(
-    'Interactive workbench pairing a TypeScript studio frontend with a compiled Rust core to simulate paytables, volatility profiles, and payout distributions.',
+    'Interactive workbench pairing a TypeScript studio with a compiled Rust core to simulate paytables, volatility profiles, and payout distributions.',
   );
-  await expect(cards.locator('li')).toHaveText(['TypeScript', 'Rust', 'pnpm', 'Simulation']);
+  await expect(cards.locator('li')).toHaveText(['TypeScript', 'Rust', 'Simulation']);
   await expect(cards.first().locator('img')).toHaveAttribute('src', /emotiona-overview/);
   const images = await page.locator('main img').evaluateAll(async (images) =>
     Promise.all(
@@ -202,18 +218,18 @@ test('selected work uses local screenshots, independent site links and keyboard 
       }),
     ),
   );
-  expect(images).toEqual(Array(39).fill(true));
+  expect(images).toEqual(Array(32).fill(true));
   const sites = [
     'https://www.emotiona.app',
     'https://www.upshot-plugin.com',
     'https://www.folkstead.app',
-    null,
+    'https://github.com/octadecimal/scenerra',
     'https://medspread.io',
     'https://www.virtue-crew.com',
     null,
     null,
   ];
-  await page.locator('#work .tlink').focus();
+  await page.locator('#work .btn').focus();
   for (const [i, site] of sites.entries()) {
     const card = cards.nth(i);
     await page.keyboard.press('Tab');
@@ -226,7 +242,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
       await expect(link).toHaveAttribute('target', '_blank');
       await link.click({ trial: true });
     } else {
-      await expect(card.locator('span.ext')).toHaveText('2026');
+      await expect(card.locator('.ext')).toHaveCount(0);
       await expect(card.locator('a')).toHaveCount(1);
     }
   }
@@ -289,7 +305,7 @@ const domains = [
 ] as const;
 
 for (const width of [1440, 390]) {
-  test(`edge labels, motion and responsive layout at ${width}px`, async ({ page }) => {
+  test(`Now building, stats alignment and responsive layout at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -299,41 +315,44 @@ for (const width of [1440, 390]) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Copy', exact: true }).first()).toBeFocused();
     await page.keyboard.press('Tab');
-    const first = page.locator('.tl a').first();
-    await expect(first).toBeFocused();
-    await expect(first.locator('span')).toHaveText('TileBreeze · 2009');
-    for (const dot of [first, page.locator('.tl a').last()]) {
-      if (dot !== first) await dot.hover();
-      const label = dot.locator('span');
-      await expect(label).toBeVisible();
-      const box = (await label.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-    }
+    await expect(page.locator('.nrow').first()).toBeFocused();
     await expect(page.locator('.card .frame').first()).toHaveCSS('transition-duration', '0s');
-    const overlapping = await page.locator('.tl a').evaluateAll((links) => {
-      const boxes = links.map((a) => a.getBoundingClientRect());
-      return boxes.some((a, i) =>
-        boxes
-          .slice(i + 1)
-          .some(
-            (b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
-          ),
+    const cells = await page.locator('.stats > div').evaluateAll((items) => items.map((cell) => {
+      const { x, y, width } = cell.getBoundingClientRect();
+      const css = getComputedStyle(cell);
+      return { x, y, width, left: css.borderLeftWidth, top: css.borderTopWidth, padding: css.paddingLeft };
+    }));
+    expect(cells).toHaveLength(4);
+    expect(new Set(cells.map(cell => cell.width)).size).toBe(1);
+    expect(cells[0]).toMatchObject({ left: '0px', top: '0px', padding: '0px' });
+    expect(cells[1]).toMatchObject({ left: '1px', top: '0px' });
+    if (width === 390) {
+      expect(cells[2]).toMatchObject({ x: cells[0]?.x, left: '0px', padding: '0px', top: '1px' });
+      expect(cells[3]).toMatchObject({ x: cells[1]?.x, y: cells[2]?.y, left: '1px', top: '1px' });
+      expect(cells[2]!.y).toBeGreaterThan(cells[0]!.y);
+    } else {
+      expect(cells.slice(2).every(cell => cell.left === '1px' && cell.top === '0px')).toBe(true);
+      expect(new Set(cells.map(cell => cell.y)).size).toBe(1);
+    }
+    if (width === 1440) {
+      const stages = await page.locator('.work .card:not(.lead,.sm) .stage').evaluateAll(
+        (items) => items.map((stage) => stage.getBoundingClientRect().height),
       );
-    });
-    expect(overlapping).toBe(false);
+      expect(stages).toHaveLength(4);
+      expect(Math.max(...stages) - Math.min(...stages)).toBeLessThan(1);
+    }
     const widths = await page
       .locator('.card')
       .evaluateAll((cards) => cards.map((c) => c.clientWidth));
     expect(new Set(widths).size).toBe(width === 390 ? 1 : 3);
-    await page.locator('#work .tlink').click();
+    await page.locator('#work .btn').click();
     await expect(page).toHaveURL(/#index$/);
     await expect(page.locator('.yr h3').first()).toHaveCSS(
       'position',
       width === 390 ? 'static' : 'sticky',
     );
     await expect(page.locator('.th').first()).toHaveCSS('width', width === 390 ? '72px' : '64px');
-    await expect(page.locator('.th').first()).toHaveCSS('height', width === 390 ? '48px' : '42px');
+    await expect(page.locator('.th').first()).toHaveCSS('height', width === 390 ? '46px' : '40px');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
     await page.locator('.brand').click();
@@ -346,6 +365,12 @@ for (const width of [1440, 390]) {
     const filters = page.getByRole('group', { name: 'Filter by domain' });
     const chips = filters.getByRole('button');
     await expect(chips).toHaveCount(5);
+    if (width === 390) {
+      expect(await chips.last().evaluate((last) =>
+        last.getBoundingClientRect().top > last.parentElement!.firstElementChild!.getBoundingClientRect().top,
+      )).toBe(true);
+      expect(await filters.evaluate(el => el.scrollWidth)).toBe(await filters.evaluate(el => el.clientWidth));
+    }
     await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
     const totals = domains.map(([, n]) => String(n));
     for (const mode of ['pointer', 'keyboard']) {
@@ -360,10 +385,9 @@ for (const width of [1440, 390]) {
         if (name !== 'All')
           await expect(page.locator(`.row:visible[data-category="${name}"]`)).toHaveCount(count);
         await expect(page.locator('.yr:visible:not(:has(.row:visible))')).toHaveCount(0);
-        await expect(page.locator('.tl a:visible')).toHaveCount(31);
+        await expect(page.locator('.nrow:visible')).toHaveCount(5);
         await expect(page.locator('.card:visible')).toHaveCount(8);
-        if (width === 390 && name === 'Physical Craft')
-          expect(await filters.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+
       }
     }
     await expect(page.locator('.yr:visible')).toHaveCount(12);

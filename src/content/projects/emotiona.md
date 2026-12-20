@@ -11,7 +11,7 @@ license: "PolyForm Noncommercial 1.0"
 tagline: "A studio for exploring slot math."
 homeTagline: "A studio for exploring slot math."
 summary: "An interactive workbench pairing a TypeScript studio frontend with a compiled Rust math core to model, simulate, and explore probabilistic slot mechanics, volatility profiles, and payout distributions."
-homeSummary: "Interactive workbench pairing a TypeScript studio frontend with a compiled Rust core to simulate paytables, volatility profiles, and payout distributions."
+homeSummary: "Interactive workbench pairing a TypeScript studio with a compiled Rust core to simulate paytables, volatility profiles, and payout distributions."
 peekCaption: "Playtest shows a winning line and how its payout affects the session"
 primaryLanguage: "TypeScript"
 languageColor: "#3178c6"
@@ -37,7 +37,6 @@ stack:
 homeStack:
   - "TypeScript"
   - "Rust"
-  - "pnpm"
   - "Simulation"
 highlights:
   - "High-throughput Rust simulation core paired with an interactive TypeScript studio"
