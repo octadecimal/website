@@ -30,179 +30,154 @@ test.describe('shared shell invariants', () => {
       const iconRes = await page.request.get(href!);
       expect(iconRes.status(), `Icon asset ${href} should resolve 200`).toBe(200);
     }
-    await expect(page.locator('.d-brand .d-brand-mark')).toBeVisible();
+    await expect(page.locator('.brand .mark')).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
 
-  test('cycles themes via button and t shortcut with reload persistence', async ({ page }) => {
-    await page.goto('/');
+  for (const saved of ['slate', 'phosphor', 'invalid', 'paper', null]) {
+    test(`applies ${saved} preference before the first body render`, async ({ page }) => {
+      await page.addInitScript((value) => {
+        if (value) localStorage.setItem('octadecimal-theme', value);
+        const observer = new MutationObserver(() => {
+          if (document.body) {
+            observer.disconnect();
+            document.body.dataset['initial'] = document.documentElement.dataset['theme'];
+          }
+        });
+        observer.observe(document, { subtree: true, childList: true });
+      }, saved);
+      await page.goto('/');
+      const theme = saved === 'paper' ? 'paper' : 'ink';
+      await expect(page.locator('body')).toHaveAttribute('data-initial', theme);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator(theme === 'ink' ? '.moon' : '.sun')).toBeVisible();
+      if (saved === 'slate' || saved === 'phosphor') {
+        expect(await page.evaluate(() => localStorage.getItem('octadecimal-theme'))).toBe('ink');
+      }
+    });
+  }
 
+  test('switches with blocked storage and ignores shortcuts in editors', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new Error('blocked');
+        },
+      });
+    });
+    await page.goto('/');
     const html = page.locator('html');
-    const themeBtn = page.locator('#site-theme');
-
-    await expect(html).toHaveAttribute('data-theme', 'phosphor');
-    await expect(themeBtn).toHaveAttribute('aria-label', 'Cycle theme (current: phosphor)');
-    await expect(themeBtn.locator('.t-lbl')).toHaveText('phosphor');
-
-    await themeBtn.click();
-    await expect(html).toHaveAttribute('data-theme', 'slate');
-    await expect(themeBtn).toHaveAttribute('aria-label', 'Cycle theme (current: slate)');
-    await expect(themeBtn.locator('.t-lbl')).toHaveText('slate');
-
-    await page.reload();
-    await expect(html).toHaveAttribute('data-theme', 'slate');
-    await expect(themeBtn).toHaveAttribute('aria-label', 'Cycle theme (current: slate)');
-    await expect(themeBtn.locator('.t-lbl')).toHaveText('slate');
-
+    await expect(html).toHaveAttribute('data-theme', 'ink');
     await page.keyboard.press('t');
     await expect(html).toHaveAttribute('data-theme', 'paper');
-    await expect(themeBtn).toHaveAttribute('aria-label', 'Cycle theme (current: paper)');
-
-    await page.reload();
-    await expect(html).toHaveAttribute('data-theme', 'paper');
-
-    await page.keyboard.press('t');
-    await expect(html).toHaveAttribute('data-theme', 'phosphor');
+    await page.locator('#theme').click();
+    await expect(html).toHaveAttribute('data-theme', 'ink');
+    await page.evaluate(() => {
+      const editor = document.createElement('div');
+      editor.contentEditable = 'true';
+      document.body.append(editor);
+      editor.focus();
+    });
+    await page.keyboard.type('t/');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#pal')).toBeHidden();
+    await expect(html).toHaveAttribute('data-theme', 'ink');
   });
 
-  test('focuses command prompt with / and reports inline command feedback', async ({ page }) => {
+  test('filters, resets, announces and opens real links in order', async ({ page }) => {
     await page.goto('/');
-
-    const cmdInput = page.locator('#cmd');
-    const status = page.locator('#cmd-status');
-
     await page.keyboard.press('/');
-    await expect(cmdInput).toBeFocused();
-
-    await cmdInput.fill('ls');
-    await cmdInput.press('Enter');
-    for (const slug of [
-      'folkstead',
-      'upshot',
-      'emotiona',
-      'bloom',
-      'medspread',
-      'homespace',
-      'mle',
-      'ww-daybed',
-    ]) {
-      await expect(status).toContainText(slug);
-    }
-
-    await cmdInput.fill('theme paper');
-    await cmdInput.press('Enter');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(status).toContainText('paper');
-
-    await cmdInput.fill('theme invalid');
-    await cmdInput.press('Enter');
-    await expect(status).toContainText('phosphor');
-    await expect(status).toContainText('slate');
-    await expect(status).toContainText('paper');
-
-    await cmdInput.fill('help');
-    await cmdInput.press('Enter');
-    await expect(status).toContainText('commands:');
+    const dialog = page.getByRole('dialog');
+    const input = dialog.getByRole('textbox');
+    const links = dialog.getByRole('link');
+    await expect(input).toBeFocused();
+    await expect(links).toHaveCount(30);
+    await expect(links.first()).toHaveAttribute('href', '/projects/emotiona/');
+    await expect(links.last()).toHaveAttribute('href', '/projects/breeze/');
+    await input.press('ArrowDown');
+    await expect(dialog.locator('.sel')).toContainText('Upshot');
+    await expect(dialog.locator('.sel .no')).toHaveCSS('color', 'rgb(127, 136, 129)');
+    await links.first().hover();
+    await expect(links.first().locator('.y')).toHaveCSS('color', 'rgb(127, 136, 129)');
+    await input.fill('  FoLksTEad ');
+    await expect(dialog.locator('.sel')).toContainText('Folkstead');
+    await input.fill('<img src=x>');
+    await expect(dialog.locator('.empty')).toHaveText('No projects match.');
+    await expect(links).toHaveCount(0);
+    await input.press('Enter');
+    await expect(input).toBeFocused();
+    await input.fill('');
+    await input.press('ArrowDown');
+    await input.press('ArrowUp');
+    await input.press('Enter');
+    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
   });
 
-  test('shrinks sticky header on desktop scroll with zero layout shift', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/');
-
-    const hdrWrap = page.locator('#hdr-wrap');
-    const topBar = page.locator('.d-top-bar');
-    const stuckName = page.locator('#stuck-name');
-
-    await expect(hdrWrap).not.toHaveClass(/\bstuck\b/);
-    const initialMetrics = await page.evaluate(() => {
-      const wrap = document.getElementById('hdr-wrap')!;
-      const bar = document.querySelector('.d-top-bar')!;
-      const main = document.querySelector('main')!;
-      const hero = document.getElementById('hero-name')!;
-      return {
-        wrapHeight: Math.round(wrap.getBoundingClientRect().height),
-        barHeight: Math.round(bar.getBoundingClientRect().height),
-        mainDocTop: Math.round(main.getBoundingClientRect().top + window.scrollY),
-        heroBottom: Math.round(hero.getBoundingClientRect().bottom + window.scrollY),
-      };
-    });
-
-    expect(initialMetrics.wrapHeight).toBe(72);
-    expect(initialMetrics.barHeight).toBe(72);
-
-    await page.evaluate((y) => window.scrollTo(0, y), initialMetrics.heroBottom + 60);
-    await expect(hdrWrap).toHaveClass(/\bstuck\b/);
-    await expect(stuckName).toHaveAttribute('tabindex', '0');
-
-    // Wait for CSS height transition to settle
-    await expect
-      .poll(async () => Math.round((await topBar.boundingBox())?.height ?? 0))
-      .toBe(52);
-
-    const stuckMetrics = await page.evaluate(() => {
-      const wrap = document.getElementById('hdr-wrap')!;
-      const main = document.querySelector('main')!;
-      return {
-        wrapHeight: Math.round(wrap.getBoundingClientRect().height),
-        mainDocTop: Math.round(main.getBoundingClientRect().top + window.scrollY),
-        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      };
-    });
-
-    expect(stuckMetrics.wrapHeight).toBe(72);
-    expect(stuckMetrics.mainDocTop).toBe(initialMetrics.mainDocTop);
-    expect(stuckMetrics.overflowX).toBeLessThanOrEqual(0);
-  });
-
-  test('shrinks sticky header on mobile scroll with zero layout shift and no horizontal overflow', async ({
+  test('contains focus, restores the invoker and only dismisses on intentional clicks', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-
-    const hdrWrap = page.locator('#hdr-wrap');
-    const topBar = page.locator('.d-top-bar');
-
-    await expect(hdrWrap).not.toHaveClass(/\bstuck\b/);
-    const initialMetrics = await page.evaluate(() => {
-      const wrap = document.getElementById('hdr-wrap')!;
-      const bar = document.querySelector('.d-top-bar')!;
-      const main = document.querySelector('main')!;
-      const hero = document.getElementById('hero-name')!;
-      return {
-        wrapHeight: Math.round(wrap.getBoundingClientRect().height),
-        barHeight: Math.round(bar.getBoundingClientRect().height),
-        mainDocTop: Math.round(main.getBoundingClientRect().top + window.scrollY),
-        heroBottom: Math.round(hero.getBoundingClientRect().bottom + window.scrollY),
-        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      };
-    });
-
-    expect(initialMetrics.wrapHeight).toBe(98);
-    expect(initialMetrics.barHeight).toBe(98);
-    expect(initialMetrics.overflowX).toBeLessThanOrEqual(0);
-
-    await page.evaluate((y) => window.scrollTo(0, y), initialMetrics.heroBottom + 60);
-    await expect(hdrWrap).toHaveClass(/\bstuck\b/);
-
-    await expect
-      .poll(async () => Math.round((await topBar.boundingBox())?.height ?? 0))
-      .toBe(52);
-
-    const stuckMetrics = await page.evaluate(() => {
-      const wrap = document.getElementById('hdr-wrap')!;
-      const main = document.querySelector('main')!;
-      return {
-        wrapHeight: Math.round(wrap.getBoundingClientRect().height),
-        mainDocTop: Math.round(main.getBoundingClientRect().top + window.scrollY),
-        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      };
-    });
-
-    expect(stuckMetrics.wrapHeight).toBe(98);
-    expect(stuckMetrics.mainDocTop).toBe(initialMetrics.mainDocTop);
-    expect(stuckMetrics.overflowX).toBeLessThanOrEqual(0);
+    await page.goto('/about/');
+    const trigger = page.locator('#open-pal');
+    const dialog = page.getByRole('dialog');
+    const input = dialog.getByRole('textbox');
+    await trigger.click();
+    await input.press('Shift+Tab');
+    await expect(dialog.getByRole('link').last()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+    await input.pressSequentially('t/');
+    await expect(input).toHaveValue('t/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+    await input.press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await dialog.getByRole('button', { name: 'Close search' }).click();
+    await expect(trigger).toBeFocused();
+    for (const key of ['Control+k', 'Meta+k']) {
+      await page.locator('.brand').focus();
+      await page.keyboard.press(key);
+      await expect(input).toHaveValue('');
+      await dialog.locator('.pal-foot').click();
+      await expect(input).toBeVisible();
+      await page.mouse.click(5, 5);
+      await expect(dialog).toHaveCount(0);
+      await expect(page.locator('.brand')).toBeFocused();
+    }
   });
+
+  for (const width of [1440, 820, 390, 320]) {
+    test(`keeps full-width main, aligned gutters and sticky controls at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const height = width > 820 ? 60 : 56;
+      await expect(page.locator('.hdr .wrap')).toHaveCSS('height', height + 'px');
+      await expect(page.locator('main')).toHaveCSS('width', width + 'px');
+      for (const selector of ['.brand', 'main .wrap > :first-child', '.foot-top']) {
+        const box = await page.locator(selector).first().boundingBox();
+        expect(box?.x).toBe(Math.max(0, (width - 1240) / 2) + (width > 820 ? 40 : 20));
+      }
+      const metrics = await page
+        .locator('.hdr a,.hdr button')
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+      let end = 0;
+      for (const box of metrics) {
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(end);
+        end = box.right;
+      }
+      expect(end).toBeLessThanOrEqual(width);
+      await page.evaluate(() => window.scrollTo(0, 600));
+      expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expect(page.locator('.nav [aria-current]')).toHaveText('Work');
+      await expect(page.locator('.foot')).toContainText('Thirty projects, 2009–2026.');
+      await expect(page.locator('.foot a')).toHaveCount(5);
+    });
+  }
 });

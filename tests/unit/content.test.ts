@@ -3,8 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { CATALOG_REPOS, PROFILE } from '../../src/data/site';
-import { DEFAULT_COMMAND_PROJECTS } from '../../src/lib/commands';
+import { frameLabel, publicSite, statusKind } from '../../src/lib/projects';
+import { PROFILE } from '../../src/data/site';
 import { projectFrontmatterSchema } from '../../src/lib/project-schema';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -53,10 +53,68 @@ describe('project content & site data invariants', () => {
 
     const indices = parsedProjects.map((p) => p.data.index).sort();
     expect(indices).toEqual([
-      '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11',
-      '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22',
-      '23', '24', '25', '26', '27', '28', '29', '30',
+      '01',
+      '02',
+      '03',
+      '04',
+      '05',
+      '06',
+      '07',
+      '08',
+      '09',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+      '30',
     ]);
+  });
+
+  it('classifies status and validates destinations before rendering links', () => {
+    expect(statusKind('active archive')).toBe('live');
+    expect(statusKind('now archived')).toBe('arch');
+    expect(statusKind('v4 model')).toBe('wip');
+    expect(publicSite('https://www.example.org/path')?.label).toBe('example.org');
+    for (const raw of [
+      'http://127.1',
+      'https://[::1]',
+      'https://0x7f000001',
+      'http://example.org@127.0.0.1',
+      'javascript:alert(1)',
+      'ftp://example.org',
+      'https:example.org',
+      '//example.org',
+      'invalid',
+    ]) {
+      expect(publicSite(raw)).toBeUndefined();
+    }
+    const quietly = parsedProjects.find(({ slug }) => slug === 'quietly')!.data;
+    expect(quietly.liveUrl).toBeUndefined();
+    expect(frameLabel(quietly)).toBe('github.com/' + quietly.repo);
+    expect(frameLabel(parsedProjects.find(({ slug }) => slug === 'emotiona')!.data)).toBe(
+      'emotiona.app',
+    );
+    for (const field of ['githubUrl', 'archiveUrl', 'demoUrl']) {
+      expect(
+        projectFrontmatterSchema.safeParse({ ...quietly, [field]: 'javascript:alert(1)' }).success,
+      ).toBe(false);
+    }
   });
 
   it('enforces exact screenshot counts and verifies every media asset exists on disk', () => {
@@ -90,23 +148,32 @@ describe('project content & site data invariants', () => {
     }
   });
 
-  it('keeps DEFAULT_COMMAND_PROJECTS aligned with all 30 markdown dossiers', () => {
-    const ordered = [...parsedProjects]
-      .sort((a, b) => a.data.index.localeCompare(b.data.index))
-      .map((p) => ({
-        id: p.slug,
-        name: p.data.name,
-        githubUrl: p.data.githubUrl,
-      }));
-    expect(DEFAULT_COMMAND_PROJECTS).toEqual(ordered);
+  it('orders the selected eight and Homespace, with validated timeline facts', () => {
+    const ordered = [...parsedProjects].sort((a, b) => a.data.index.localeCompare(b.data.index));
+    expect(ordered.slice(0, 9).map(({ slug }) => slug)).toEqual([
+      'emotiona',
+      'upshot',
+      'folkstead',
+      'bloom',
+      'medspread',
+      'virtue-crew',
+      'mle',
+      'ww-daybed',
+      'homespace',
+    ]);
+    expect(ordered[7]?.data.status).toBe('v4 model');
+    const years = ordered.map(({ data }) => Number(data.year));
+    expect([Math.min(...years), Math.max(...years)]).toEqual([2009, 2026]);
+    expect(new Set(ordered.map(({ data }) => data.primaryLanguage)).size).toBe(7);
   });
 
   it('verifies site profile and strict exclusions across site data', () => {
     expect(PROFILE.name).toBe('Dylan Heyes');
     expect(PROFILE.focusAreas).toHaveLength(4);
-    expect(CATALOG_REPOS).toHaveLength(0);
+    expect(PROFILE.homeBio).toContain('programming since 1998');
+    expect(JSON.stringify(PROFILE)).not.toContain('120M');
 
-    // Strict exclusion list must never appear in featured dossiers or CATALOG_REPOS
+    // Strict exclusion list must never appear in featured dossiers
     const excluded = new Set([
       'slotkit',
       'slotkit-ref',
@@ -126,12 +193,6 @@ describe('project content & site data invariants', () => {
       expect(excluded.has(repoName), `Excluded repo in dossiers: ${repoName}`).toBe(false);
       expect(excluded.has(project.slug.toLowerCase())).toBe(false);
     }
-    for (const repo of CATALOG_REPOS) {
-      const repoName = repo.repo.split('/')[1]?.toLowerCase() ?? '';
-      expect(excluded.has(repoName), `Excluded repo in catalog: ${repoName}`).toBe(false);
-      expect(excluded.has(repo.name.toLowerCase())).toBe(false);
-    }
-
     // Ensure no excluded repository URLs appear anywhere in src/data/site.ts
     const siteSource = fs.readFileSync(path.join(ROOT, 'src/data/site.ts'), 'utf8').toLowerCase();
     for (const name of excluded) {

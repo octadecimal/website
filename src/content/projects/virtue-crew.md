@@ -1,5 +1,5 @@
 ---
-index: "09"
+index: "06"
 name: "Virtue Crew"
 repo: "octadecimal/virtue-crew"
 defaultBranch: "master"

@@ -1,152 +1,22 @@
----
----
-
-<a
-  class="upshot-badge"
-  href="https://www.upshot-plugin.com"
-  target="_blank"
-  rel="noopener noreferrer"
-  title="Built with Upshot — www.upshot-plugin.com"
->
-  <span class="upshot-badge-left">
-    <svg class="upshot-badge-mark" viewBox="0 0 512 512" aria-hidden="true">
-      <rect width="512" height="512" rx="112" fill="#16233B" />
-      <rect
-        x="6"
-        y="6"
-        width="500"
-        height="500"
-        rx="106"
-        fill="none"
-        stroke="#34476C"
-        stroke-width="14"
-      />
-      <path
-        d="M168 214V298a88 88 0 0 0 176 0V172"
-        fill="none"
-        stroke="#F4F1EA"
-        stroke-width="40"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <circle cx="344" cy="158" r="56" fill="#16233B" />
-      <circle cx="344" cy="158" r="42" fill="#F6A623" />
-    </svg>
-    <span class="upshot-badge-stack">
-      <span class="upshot-badge-eyebrow">Built with</span>
-      <span class="upshot-badge-name">Upshot</span>
-    </span>
-  </span>
-  <span class="upshot-badge-right">
-    <span>upshot-plugin.com</span>
-    <span class="upshot-badge-arrow" aria-hidden="true">↗</span>
-  </span>
+<a class="badge" href="https://www.upshot-plugin.com" target="_blank" rel="noopener noreferrer">
+  <b aria-hidden="true">▲</b> Built with Upshot ↗
 </a>
-
 <style>
-  .upshot-badge {
-    display: inline-flex;
-    align-items: stretch;
-    max-width: 100%;
-    border-radius: 9px;
-    overflow: hidden;
-    text-decoration: none;
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
-    font-family: var(--font-sans);
-    user-select: none;
-    transition:
-      border-color 160ms ease,
-      transform 140ms ease,
-      box-shadow 160ms ease;
-  }
-
-  .upshot-badge:hover {
-    border-color: var(--primary);
-    box-shadow:
-      0 6px 18px rgba(0, 0, 0, 0.28),
-      0 0 0 2px var(--soft);
-    transform: translateY(-1px);
-  }
-
-  .upshot-badge-left {
+  .badge {
+    color: var(--muted);
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 9px 5px 7px;
-    background: linear-gradient(135deg, var(--surface-alt), var(--surface));
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-height: 36px;
   }
-
-  .upshot-badge-mark {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    display: block;
-  }
-
-  .upshot-badge-stack {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    gap: 1px;
-  }
-
-  .upshot-badge-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 8px;
-    font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--accent);
-    line-height: 1;
-  }
-
-  .upshot-badge-name {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--strong);
-    line-height: 1.1;
-  }
-
-  .upshot-badge-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 5px 9px;
-    background: var(--bg);
-    border-left: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: 10px;
+  .badge b {
+    color: var(--warn);
     font-weight: 500;
-    color: var(--primary);
-    white-space: nowrap;
   }
-
-  .upshot-badge-arrow {
-    transition: transform 140ms ease;
-  }
-
-  .upshot-badge:hover .upshot-badge-arrow {
-    transform: translate(1.5px, -1.5px);
-  }
-
-  @media (max-width: 820px) {
-    .upshot-badge {
-      margin-top: 4px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .upshot-badge,
-    .upshot-badge-arrow {
-      transition: none;
-    }
-
-    .upshot-badge:hover,
-    .upshot-badge:hover .upshot-badge-arrow {
-      transform: none;
-    }
+  .badge:hover {
+    color: var(--strong);
   }
 </style>

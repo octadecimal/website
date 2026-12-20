@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { frameLabel } from '../lib/projects';
+
+interface Props {
+  project: CollectionEntry<'projects'>['data'];
+  label?: string;
+}
+
+const { project, label = frameLabel(project) } = Astro.props;
+---
+
+<div class="stage" style={`--a:${project.accentHex}`}>
+  <div class="frame">
+    <div class="chrome">
+      <i></i>
+      <i></i>
+      <i></i>
+      <span>{label}</span>
+    </div>
+    <slot />
+  </div>
+</div>

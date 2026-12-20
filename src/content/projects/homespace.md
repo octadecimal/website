@@ -1,5 +1,5 @@
 ---
-index: "06"
+index: "09"
 name: "Homespace"
 repo: "octadecimal/homespace"
 defaultBranch: "develop"
