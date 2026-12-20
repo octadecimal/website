@@ -1,0 +1,53 @@
+---
+index: "31"
+name: "Scenerra"
+repo: "octadecimal/scenerra"
+defaultBranch: "master"
+category: "Games & Math"
+categorySlug: "games-math"
+status: "In design"
+year: "2026"
+tagline: "A desktop studio for directing slot game artwork."
+homeTagline: "A desktop studio for directing slot game artwork."
+summary: "Scenerra is a desktop studio concept for turning a prompt into an editable slot game scene. The workflow starts with a visual concept and a build plan the artist can revise before assembly. On the canvas, the background, reel frame and foreground props become independent elements around a dedicated reel area. An artist can refine one prop in conversation, compare its variants in place and keep working with the same scene after reopening the project."
+homeSummary: "Turn a prompt into an art direction, then assemble a slot game scene from editable layers and reusable artwork."
+peekCaption: "A scene study with a layer hierarchy, canvas and inspector"
+primaryLanguage: "Design"
+languageColor: "#ff8a2b"
+languages: []
+stack: []
+homeStack:
+  - "Scene composition"
+  - "Art direction"
+  - "Asset variants"
+designFocus:
+  - "Scene composition"
+  - "Art direction"
+  - "Asset variants"
+highlights:
+  - "Start with a prompt, compare visual directions and revise the proposed layer plan before building the scene."
+  - "Move a foreground brazier, hide another and inspect the artwork behind it while keeping the reel area in place."
+  - "Ask for a more ornate prop, compare the variant at the same placement and keep the original artwork available."
+layers:
+  - name: "Art Direction"
+    detail: "Prompts, visual references, concept comparisons and an approved layer plan"
+  - name: "Scene Composition"
+    detail: "Editable hierarchy, layer placement, draw order and a named reel container"
+  - name: "Artwork Library"
+    detail: "Source artwork, retained variants and references for reopening a scene"
+media:
+  - label: "From prompt to scene"
+    src: "../../assets/projects/scenerra-scene.png"
+    caption: "Workspace concept for assembling a slot game scene on a canvas with editable layers."
+    objectPosition: "50% 50%"
+  - label: "Direct the mood"
+    src: "../../assets/projects/scenerra-direction.png"
+    caption: "Art direction study for exploring a visual concept and comparing variations before assembly."
+    objectPosition: "50% 50%"
+  - label: "Inside the art library"
+    src: "../../assets/projects/scenerra-assets.png"
+    caption: "Asset library study for browsing scene artwork and keeping alternate versions available."
+    objectPosition: "50% 50%"
+githubUrl: "https://github.com/octadecimal/scenerra"
+accentHex: "#ff8a2b"
+---

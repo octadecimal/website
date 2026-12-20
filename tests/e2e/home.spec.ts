@@ -12,6 +12,7 @@ const years = {
     'ww-daybed',
     'mesh',
     'quietly',
+    'scenerra',
   ],
   2025: ['spacer', 'storm'],
   2024: ['bloom-unity'],
@@ -62,7 +63,7 @@ test('introduces Dylan and separates career length from project statistics', asy
   await expect(page.locator('.stat span')).toHaveText([
     'years building software professionally',
     'oldest code in this index',
-    'primary languages across 30 projects',
+    'primary languages across 31 projects',
     'iterations of one daybed',
   ]);
   const glow = await page.locator('.hero').evaluate((hero) => {
@@ -81,12 +82,12 @@ test('each timeline link has a large equivalent in the static chronological inde
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   try {
     await page.goto('/');
-    await expect(page.locator('.tl-head span')).toHaveText(['30 projects by year', '2009 — 2026']);
+    await expect(page.locator('.tl-head span')).toHaveText(['31 projects by year', '2009 — 2026']);
     await expect(page.locator('.tl-leg span')).toHaveText(['active', 'in progress', 'archived']);
     await expect(page.locator('.tl-col')).toHaveCount(18);
-    await expect(page.locator('.tl-col:last-child a')).toHaveCount(10);
-    await expect(page.locator('.tl a')).toHaveCount(30);
-    await expect(page.locator('.row')).toHaveCount(30);
+    await expect(page.locator('.tl-col:last-child a')).toHaveCount(11);
+    await expect(page.locator('.tl a')).toHaveCount(31);
+    await expect(page.locator('.row')).toHaveCount(31);
     await expect(page.locator('.filters')).toBeHidden();
     const groups = await page.locator('.yr').evaluateAll((groups) =>
       groups.map((group) => ({
@@ -190,7 +191,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
       }),
     ),
   );
-  expect(images).toEqual(Array(38).fill(true));
+  expect(images).toEqual(Array(39).fill(true));
   const sites = [
     'https://www.emotiona.app',
     'https://www.upshot-plugin.com',
@@ -225,6 +226,20 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
 });
 
+test('keeps the full Emotiona lead artwork visible at 821px', async ({ page }) => {
+  await page.setViewportSize({ width: 821, height: 900 });
+  await page.goto('/');
+  const image = page.locator('.card.lead .frame img');
+  await expect(image).toBeVisible();
+  expect(await image.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    const { width, height } = img.getBoundingClientRect();
+    const naturalRatio = img.naturalWidth / img.naturalHeight;
+    return getComputedStyle(img).objectFit === 'contain' ||
+      Math.abs(height - width / naturalRatio) < 1;
+  })).toBe(true);
+});
+
 test.describe('full-row tablet card', () => {
   test.use({ deviceScaleFactor: 1 });
 
@@ -249,10 +264,10 @@ test.describe('full-row tablet card', () => {
 });
 
 const domains = [
-  ['All', 30],
+  ['All', 31],
   ['Platforms', 5],
   ['Developer Tools', 7],
-  ['Games & Math', 17],
+  ['Games & Math', 18],
   ['Physical Craft', 1],
 ] as const;
 
@@ -324,7 +339,7 @@ for (const width of [1440, 390]) {
         if (name !== 'All')
           await expect(page.locator(`.row:visible[data-category="${name}"]`)).toHaveCount(count);
         await expect(page.locator('.yr:visible:not(:has(.row:visible))')).toHaveCount(0);
-        await expect(page.locator('.tl a:visible')).toHaveCount(30);
+        await expect(page.locator('.tl a:visible')).toHaveCount(31);
         await expect(page.locator('.card:visible')).toHaveCount(8);
         if (width === 390 && name === 'Physical Craft')
           expect(await filters.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);

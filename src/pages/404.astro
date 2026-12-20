@@ -1,6 +1,10 @@
 ---
+import { getCollection } from 'astro:content';
 import { PROFILE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { projectStats } from '../lib/projects';
+
+const { count, firstYear, lastYear } = projectStats(await getCollection('projects'));
 ---
 
 <BaseLayout
@@ -27,7 +31,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <li>
           <a href="/">
             <span class="r-path">/</span>
-            <span class="r-desc">All 30 project dossiers (2009–2026)</span>
+            <span class="r-desc">All {count} project dossiers ({firstYear}–{lastYear})</span>
           </a>
         </li>
         <li>

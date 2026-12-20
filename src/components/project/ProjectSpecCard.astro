@@ -1,12 +1,14 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { publicSite } from '../../lib/projects';
+import { DESIGN_STATUS, publicSite } from '../../lib/projects';
 
 export interface Props {
   project: CollectionEntry<'projects'>['data'];
 }
 
 const { project } = Astro.props;
+const inDesign = project.status === DESIGN_STATUS;
+const chips = inDesign ? project.designFocus : project.stack;
 const live = publicSite(project.liveUrl);
 const links = [
   live,
@@ -16,8 +18,8 @@ const links = [
 ];
 ---
 
-<aside class="rail" aria-label="Technical specifications">
-  <section>
+<aside class="rail" aria-label={inDesign ? 'Project details' : 'Technical specifications'}>
+  {project.languages.length > 0 && <section>
     <h2>Languages</h2>
     <div class="lbar" aria-hidden="true">
       {project.languages.map(lang => <i style={{width: `${lang.percent}%`, background: lang.color}}></i>)}
@@ -27,10 +29,10 @@ const links = [
         <li><i style={{background: lang.color}}></i>{lang.name}<span>{lang.percent}%</span></li>
       ))}
     </ul>
-  </section>
+  </section>}
   <section>
-    <h2>Stack</h2>
-    <ul class="chips">{project.stack.map(item => <li>{item}</li>)}</ul>
+    <h2>{inDesign ? 'Design focus' : 'Stack'}</h2>
+    <ul class="chips">{chips?.map(item => <li>{item}</li>)}</ul>
   </section>
   <section>
     <h2>Links</h2>

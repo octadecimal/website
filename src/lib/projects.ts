@@ -1,6 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 
 type Project = CollectionEntry<'projects'>;
+export const DESIGN_STATUS = 'In design';
 
 export function centeredArtworkStyle(objectPosition?: string) {
   // Legacy positions retain the default crop of each surface.
@@ -11,14 +12,16 @@ export function inIndexOrder(entries: readonly Project[]): Project[] {
   return [...entries].sort((a, b) => a.data.index.localeCompare(b.data.index));
 }
 
-export function projectStats(entries: readonly Project[]) {
+export function projectStats(entries: readonly { data: Pick<Project['data'], 'year' | 'primaryLanguage' | 'languages'> }[]) {
   if (entries.length === 0) throw new Error('The project collection is empty');
   const years = entries.map(({ data }) => Number(data.year));
   return {
     count: entries.length,
     firstYear: Math.min(...years),
     lastYear: Math.max(...years),
-    languages: new Set(entries.map(({ data }) => data.primaryLanguage)).size,
+    languages: new Set(
+      entries.filter(({ data }) => data.languages.length > 0).map(({ data }) => data.primaryLanguage),
+    ).size,
   };
 }
 

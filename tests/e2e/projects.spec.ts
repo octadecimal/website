@@ -34,6 +34,7 @@ const slugs = [
   'neuralsense',
   'tilebreeze',
   'breeze',
+  'scenerra',
 ];
 
 function source(slug: string): ProjectFrontmatter {
@@ -217,8 +218,8 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
 for (const [index, slug] of slugs.entries()) {
   test(`${slug} presents its dossier, gallery and exact cyclic destinations`, async ({ page }) => {
     const project = source(slug);
-    const prev = slugs[(index + 29) % 30]!;
-    const next = slugs[(index + 1) % 30]!;
+    const prev = slugs[(index - 1 + slugs.length) % slugs.length]!;
+    const next = slugs[(index + 1) % slugs.length]!;
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('console', (msg) => {
@@ -248,7 +249,7 @@ for (const [index, slug] of slugs.entries()) {
     await expect(page.locator('.path a')).toHaveAttribute('href', '/');
     await expect(page.locator('.path b')).toHaveText(project.name);
     await expect(page.locator('.pgr span')).toHaveText(
-      `${String(index + 1).padStart(2, '0')} / 30`,
+      `${String(index + 1).padStart(2, '0')} / ${slugs.length}`,
     );
     await expect(
       page.getByRole('link', { name: `Previous: ${source(prev).name}`, exact: true }),
@@ -258,7 +259,7 @@ for (const [index, slug] of slugs.entries()) {
     ).toHaveAttribute('href', `/projects/${next}/`);
     await expect(page.locator('.next a')).toHaveAttribute('href', `/projects/${next}/`);
     await expect(page.locator('.next .label')).toHaveText(
-      `Next project · ${source(next).index} / 30`,
+      `Next project · ${source(next).index} / ${slugs.length}`,
     );
     await expect(page.locator('.next p')).toHaveText(source(next).homeTagline);
     await expect(page.locator('.tag')).toHaveText(project.tagline);
@@ -275,7 +276,17 @@ for (const [index, slug] of slugs.entries()) {
     await expect(page.locator('.llist span')).toHaveText(
       project.languages.map((l) => l.percent + '%'),
     );
-    await expect(page.locator('.chips li')).toHaveText(project.stack);
+    const rail = page.locator('.rail');
+    if (slug === 'scenerra') {
+      await expect(rail.getByRole('heading', { name: 'Languages' })).toHaveCount(0);
+      await expect(rail.getByRole('heading', { name: 'Stack' })).toHaveCount(0);
+      await expect(rail.getByRole('heading', { name: 'Design focus' })).toBeVisible();
+      await expect(rail.locator('.chips li')).toHaveText([
+        'Scene composition', 'Art direction', 'Asset variants',
+      ]);
+    } else {
+      await expect(rail.locator('.chips li')).toHaveText(project.stack);
+    }
     if (project.license) await expect(page.locator('.rail')).toContainText(project.license);
     const live = slug === 'quietly' ? undefined : project.liveUrl;
     const links = [live, project.githubUrl, project.demoUrl, project.archiveUrl].filter(Boolean);
@@ -314,6 +325,9 @@ for (const [index, slug] of slugs.entries()) {
       await expect(img).toHaveAttribute('src', /^\/_astro\/.+\.webp$/);
       await expect(img).toHaveAttribute('srcset', /\.webp/);
       await img.evaluate((img: HTMLImageElement) => img.decode());
+      if (item.objectPosition === '50% 50%') {
+        await expect(img).toHaveCSS('object-position', '50% 50%');
+      }
       await expect(
         page.getByRole('button', { name: `Zoom ${item.label}`, exact: true }),
       ).toBeVisible();
@@ -390,10 +404,10 @@ for (const [index, slug] of slugs.entries()) {
   });
 }
 
-test('cyclic links cross the Breeze and Emotiona boundary in both directions', async ({ page }) => {
+test('cyclic links cross the Scenerra and Emotiona boundary in both directions', async ({ page }) => {
   await page.goto('/projects/emotiona/');
-  await page.getByRole('link', { name: 'Previous: Breeze' }).click();
-  await expect(page).toHaveURL(/\/projects\/breeze\/$/);
+  await page.getByRole('link', { name: 'Previous: Scenerra' }).click();
+  await expect(page).toHaveURL(/\/projects\/scenerra\/$/);
   await page.locator('.next a').click();
   await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
 });

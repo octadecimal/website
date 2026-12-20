@@ -10,7 +10,7 @@
   - List ready slices: `npm run upshot -- plans ready`
 - The root `package.json` `scripts.upshot` entry is the sole Upshot pin and must use a full 40-character commit SHA; never copy the SHA into other files.
 - Repository map:
-  - `src/pages/` — 32 canonical Astro routes (`/`, `/about/` and 30 `/projects/[slug]/` dossiers), plus `404.html`.
+  - `src/pages/` — 33 canonical Astro routes (`/`, `/about/` and 31 `/projects/[slug]/` dossiers), plus `404.html`.
   - `src/components/` — page-scoped (`home/`, `project/`) and shared search, frame, diagram and badge components. `src/layouts/BaseLayout.astro` owns the header, footer and theme initialization.
   - `src/content/projects/` and `src/lib/project-schema.ts` — project dossiers and frontmatter validation schema.
   - `src/assets/projects/` — local bundled project images.
@@ -51,7 +51,7 @@ An approved mockup is the visual specification for the change it covers.
   - Home page: `npx playwright test tests/e2e/home.spec.ts`
   - Project dossiers: `npx playwright test tests/e2e/projects.spec.ts`
   - About page & `/archive/` redirect config: `npx playwright test tests/e2e/secondary-pages.spec.ts`
-  - 32-route audit, joined navigation, no-script navigation and 404 recovery: `npx playwright test tests/e2e/site-audit.spec.ts`
+  - 33-route audit, joined navigation, no-script navigation and 404 recovery: `npx playwright test tests/e2e/site-audit.spec.ts`
   - Cloudflare Pages `_headers` & `/_astro/` assets: `npx playwright test tests/e2e/deploy-assets.spec.ts`
 - Every slice includes the automated unit and/or Playwright E2E checks listed in its `Verify` section and keeps `npm run upshot -- plans check` passing.
 

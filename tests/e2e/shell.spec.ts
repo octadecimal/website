@@ -154,9 +154,9 @@ test.describe('shared shell invariants', () => {
     const input = dialog.getByRole('textbox');
     const links = dialog.getByRole('link');
     await expect(input).toBeFocused();
-    await expect(links).toHaveCount(30);
+    await expect(links).toHaveCount(31);
     await expect(links.first()).toHaveAttribute('href', '/projects/emotiona/');
-    await expect(links.last()).toHaveAttribute('href', '/projects/breeze/');
+    await expect(links.last()).toHaveAttribute('href', '/projects/scenerra/');
     await input.press('ArrowDown');
     await expect(dialog.locator('.sel')).toContainText('Upshot');
     await expect(dialog.locator('.sel .no')).toHaveCSS('color', 'rgb(127, 136, 129)');
@@ -237,7 +237,7 @@ test.describe('shared shell invariants', () => {
       expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(page.locator('.nav [aria-current]')).toHaveText('Work');
-      await expect(page.locator('.foot')).toContainText('Thirty projects, 2009–2026.');
+      await expect(page.locator('.foot')).toContainText('31 projects, 2009–2026.');
       await expect(page.locator('.foot a')).toHaveCount(5);
     });
   }

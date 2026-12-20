@@ -1,11 +1,11 @@
 # octadecimal/website
 
-Static personal project showcase for **Dylan Heyes** (`@octadecimal`) at **octadecimal.com**, built with **Astro 5**, strict TypeScript, and scoped CSS. The site presents 30 projects, including eight in Selected work. Work history and résumé downloads live at [dylanheyes.com](https://www.dylanheyes.com).
+Static personal project showcase for **Dylan Heyes** (`@octadecimal`) at **octadecimal.com**, built with **Astro 5**, strict TypeScript, and scoped CSS. The site presents 31 projects, including eight in Selected work. Work history and résumé downloads live at [dylanheyes.com](https://www.dylanheyes.com).
 
 ## Architecture
 
-- **32 canonical routes** — Astro generates static directory-format pages with trailing slashes and a sitemap for `https://octadecimal.com`.
-  - `/` — Profile, project timeline, eight Selected work cards and all 30 projects in the filterable Full index (`#index`).
+- **33 canonical routes** — Astro generates static directory-format pages with trailing slashes and a sitemap for `https://octadecimal.com`.
+  - `/` — Profile, project timeline, eight Selected work cards and all 31 projects in the filterable Full index (`#index`).
   - `/projects/<slug>/` — A dossier for each project with a screenshot gallery, architecture diagram, technical facts, clone command and cyclic previous/next links.
   - `/about/` — Biography, focus areas, technology stack and résumé handoff.
   - `/404.html` — Custom error page with Work and About recovery links. Unknown URLs serve this page with HTTP 404.
@@ -13,7 +13,7 @@ Static personal project showcase for **Dylan Heyes** (`@octadecimal`) at **octad
 - **Shared shell** — `src/layouts/BaseLayout.astro` renders the sticky header, footer and `src/components/ProjectSearch.astro`. Ink and Paper use self-hosted variable Inter (`@fontsource-variable/inter`) and tokens in `src/styles/tokens.css`. The layout applies the stored theme from `localStorage["octadecimal-theme"]` before rendering the body.
 - **Progressive enhancement** — `src/scripts/shell.ts` handles theme switching (`t`) and project search (`/`), with header buttons for both. Search supports arrow keys, Enter and Escape. `home-index.ts` filters the Full index by domain. `project-dossier.ts` handles gallery tabs, screenshot zoom and the copy action. Navigation and the full project list are static links.
 - **Project content** — `src/content/projects/*.md` is validated by `src/content.config.ts` and `src/lib/project-schema.ts`. `src/lib/projects.ts` orders projects by their two-digit `index`, used for Selected work (01–08), search and dossier neighbors. The Full index groups projects by descending year, then ascending project number. Site identity and profile data live in `src/data/site.ts`.
-- **Crawlability** — `public/robots.txt` links to `sitemap-index.xml`. Its `sitemap-0.xml` lists the 32 canonical routes. The custom error page and retired archive paths are excluded.
+- **Crawlability** — `public/robots.txt` links to `sitemap-index.xml`. Its `sitemap-0.xml` lists the 33 canonical routes. The custom error page and retired archive paths are excluded.
 
 ## Local Development & Verification
 
@@ -130,11 +130,11 @@ How the gate behaves:
 1. Trigger an on-demand verified production deploy without creating an empty commit: open **GitHub → Actions → CI → Run workflow** (`workflow_dispatch`) targeting branch `main`.
 2. Confirm both `Verify site` and `Deploy production` succeed (including `Verify production deployment environment` confirming `pages-environment == 'production'`).
 3. Inspect `https://<project>.pages.dev/` (for example `https://octadecimal-website.pages.dev/`) before touching DNS:
-   - [ ] `/` loads with eight Selected work cards and the 30-project Full index. Change the domain filter, follow a dossier and its Next link, visit About, use `/` to search, then return via Work. Check that Ink or Paper persists between pages.
+   - [ ] `/` loads with eight Selected work cards and the 31-project Full index. Change the domain filter, follow a dossier and its Next link, visit About, use `/` to search, then return via Work. Check that Ink or Paper persists between pages.
    - [ ] `/about/` links to `https://www.dylanheyes.com`.
-   - [ ] All 30 `/projects/<slug>/` routes return HTTP `200`. Spot-check screenshot tabs, zoom, the architecture diagram, Copy clone command and cyclic previous/next navigation.
+   - [ ] All 31 `/projects/<slug>/` routes return HTTP `200`. Spot-check screenshot tabs, zoom, the architecture diagram, Copy clone command and cyclic previous/next navigation.
    - [ ] `/archive/` (and `/archive`) return HTTP `301` redirecting to `/`.
-   - [ ] `/robots.txt`, `/sitemap-index.xml`, and `/sitemap-0.xml` return HTTP `200` with the 32 expected `https://octadecimal.com/` canonical trailing-slash URLs (excluding `/404` and retired `/archive/`).
+   - [ ] `/robots.txt`, `/sitemap-index.xml`, and `/sitemap-0.xml` return HTTP `200` with the 33 expected `https://octadecimal.com/` canonical trailing-slash URLs (excluding `/404` and retired `/archive/`).
    - [ ] An unknown path (for example `/does-not-exist/`) serves the custom `404.html` page with HTTP `404`.
    - [ ] Verify edge headers with `curl -I`:
 
@@ -216,8 +216,8 @@ How the gate behaves:
    - [ ] `http://octadecimal.com/` returns HTTP `301` to `https://octadecimal.com/`.
    - [ ] Both `http://www.octadecimal.com/about/?ref=test` and `https://www.octadecimal.com/about/?ref=test` return HTTP `301` to `https://octadecimal.com/about/?ref=test`.
    - [ ] A built `https://octadecimal.com/_astro/*` asset returns `Cache-Control: public, max-age=31536000, immutable`, and `https://<project>.pages.dev/` still returns `X-Robots-Tag: noindex`.
-   - [ ] `https://octadecimal.com/projects/emotiona/`, `/projects/mle/`, `/about/`, and all 30 `/projects/<slug>/` dossiers return HTTP `200` with canonical trailing-slash URLs, and `/archive/` returns HTTP `301` to `/`.
-   - [ ] `https://octadecimal.com/robots.txt`, `https://octadecimal.com/sitemap-index.xml`, and `https://octadecimal.com/sitemap-0.xml` all return HTTP `200`, `robots.txt` references `https://octadecimal.com/sitemap-index.xml`, and `sitemap-0.xml` lists all 32 canonical routes.
+   - [ ] `https://octadecimal.com/projects/emotiona/`, `/projects/mle/`, `/about/`, and all 31 `/projects/<slug>/` dossiers return HTTP `200` with canonical trailing-slash URLs, and `/archive/` returns HTTP `301` to `/`.
+   - [ ] `https://octadecimal.com/robots.txt`, `https://octadecimal.com/sitemap-index.xml`, and `https://octadecimal.com/sitemap-0.xml` all return HTTP `200`, `robots.txt` references `https://octadecimal.com/sitemap-index.xml`, and `sitemap-0.xml` lists all 33 canonical routes.
    - [ ] `https://octadecimal.com/og-default.png` and a project WebP `og:image` return HTTP `200`.
    - [ ] `https://octadecimal.com/nonexistent-check/` returns HTTP `404` with the custom `404.html` page.
 
