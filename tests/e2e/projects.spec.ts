@@ -113,6 +113,116 @@ test('Upshot gallery synchronizes captions, tab focus and the layer diagram', as
   }
 });
 
+test('gallery rotates screenshots every six seconds only while in view', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto('/projects/upshot/');
+  const stage = page.locator('.pstage');
+  const selected = page.getByRole('tab', { selected: true });
+  await expect(stage).not.toBeInViewport();
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('atlas-project.png');
+
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toBeInViewport();
+  await page.clock.runFor(5900);
+  await expect(selected).toHaveAccessibleName('atlas-project.png');
+  await page.clock.runFor(250);
+  await expect(selected).toHaveAccessibleName('atlas-board.png');
+  await expect(page.locator('#media-caption')).toHaveText(source('upshot').media[1]!.caption);
+  await page.clock.runFor(6000);
+  await expect(selected).toHaveAccessibleName('atlas-insights.png');
+  await page.clock.runFor(6000);
+  await expect(selected).toHaveAccessibleName('atlas-project.png');
+  await expect(page.locator('body')).toBeFocused();
+});
+
+test('gallery resumes after hover and stops on focus or manual selection', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/projects/upshot/');
+  const stage = page.locator('.pstage');
+  const selected = page.getByRole('tab', { selected: true });
+  await stage.hover();
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('atlas-project.png');
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6100);
+  await expect(selected).toHaveAccessibleName('atlas-board.png');
+
+  const zoom = page.getByRole('button', { name: 'Zoom atlas-board.png' });
+  await zoom.focus();
+  await page.clock.runFor(6500);
+  await expect(zoom).toBeFocused();
+  await expect(selected).toHaveAccessibleName('atlas-board.png');
+  await page.getByRole('button', { name: 'Play slideshow' }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6100);
+  await expect(selected).toHaveAccessibleName('atlas-insights.png');
+  await page.getByRole('button', { name: 'Pause slideshow' }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('atlas-insights.png');
+  await page.getByRole('tab', { name: 'architecture.svg' }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('architecture.svg');
+});
+
+test('reduced motion keeps the gallery manual', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.goto('/projects/upshot/');
+  await page.locator('.pstage').scrollIntoViewIfNeeded();
+  await page.clock.runFor(6500);
+  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('atlas-project.png');
+  await expect(page.getByRole('button', { name: /slideshow/ })).toBeHidden();
+  const board = page.getByRole('tab', { name: 'atlas-board.png' });
+  await board.click();
+  await expect(board).toHaveAttribute('aria-selected', 'true');
+});
+
+test('a mobile screenshot swipe selects the next image without opening zoom', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/projects/upshot/');
+    const first = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    await first.scrollIntoViewIfNeeded();
+    await first.tap();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    const { x, y, width, height } = (await first.boundingBox())!;
+    const centerY = Math.round(y + height / 2);
+    const startX = Math.round(x + width * 0.75);
+    const client = await context.newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: startX, y: centerY }],
+    });
+    for (const distance of [30, 70, 120]) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove', touchPoints: [{ x: startX - distance, y: centerY }],
+      });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const dialog = page.getByRole('dialog');
+    await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('atlas-board.png');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#media-panel-0')).toBeHidden();
+    await page.getByRole('button', { name: 'Zoom atlas-board.png' }).tap();
+    await expect(dialog).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 test('copies the actual repository command, announces success and resets', async ({
   page,
   context,
