@@ -288,7 +288,7 @@ test.describe('shared shell invariants', () => {
     }
   });
 
-  for (const width of [1440, 820, 390, 388, 361, 320]) {
+  for (const width of [1440, 820, 390, 388, 375, 361, 320]) {
     test(`keeps full-width main, aligned gutters and sticky controls at ${width}px`, async ({
       page,
     }) => {
@@ -300,12 +300,20 @@ test.describe('shared shell invariants', () => {
       await expect(page.locator('main')).toHaveCSS('width', width + 'px');
       for (const selector of ['.brand', 'main .wrap > :first-child']) {
         const box = await page.locator(selector).first().boundingBox();
-        const gutter = selector === '.brand' ? 20 : 16;
+        const gutter = selector === '.brand' && width > 700 ? 20 : 16;
         expect(box?.x).toBe(Math.max(0, (width - 1240) / 2) + (width > 820 ? 40 : gutter));
       }
       expect((await page.locator('.foot-top').boundingBox())?.x).toBe(
         width > 820 ? Math.max(0, (width - 1240) / 2) + 40 : 16,
       );
+      const brand = page.getByRole('link', { name: 'Dylan Heyes home', exact: true });
+      await expect(brand).toBeVisible();
+      await expect(brand.getByText('DH', { exact: true })).toBeVisible();
+      if (width <= 700) {
+        await expect(brand.getByText('Dylan Heyes', { exact: true })).toBeHidden();
+      } else {
+        await expect(brand.getByText('Dylan Heyes', { exact: true })).toBeVisible();
+      }
       const metrics = await page
         .locator('.hdr a,.hdr button')
         .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
