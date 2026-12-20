@@ -58,7 +58,7 @@ test('centers Folkstead artwork in each dossier gallery panel', async ({ page })
     await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 50%');
   }
 
-  await page.goto('/projects/upshot/');
+  await page.goto('/projects/bloom/');
   await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 0%');
 });
 
@@ -117,14 +117,35 @@ test('denied copy offers a selected manual command without announcing success', 
 test('Upshot gallery synchronizes captions, tab focus and the layer diagram', async ({ page }) => {
   await page.goto('/projects/upshot/');
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveText(['atlas-project', 'atlas-board', 'atlas-insights', 'architecture']);
+  const names = [
+    'workflow.png',
+    'timeline.png',
+    'companion.png',
+    'questions.png',
+    'plans.png',
+    'chat.png',
+    'architecture.svg',
+  ];
+  const architecture = names.length - 1;
+  const project = source('upshot');
+  await expect(tabs).toHaveText(names.map((name) => name.replace(/\.(png|svg)$/, '')));
+  for (const [index, name] of names.entries()) {
+    const tab = tabs.nth(index);
+    await expect(tab).toHaveAccessibleName(name);
+    if (index < architecture) {
+      await expect(tab.locator('img')).toHaveCSS('object-position', '50% 50%');
+    }
+  }
   await tabs.first().focus();
   for (const [key, index] of [
     ['ArrowRight', 1],
     ['ArrowRight', 2],
-    ['End', 3],
+    ['ArrowRight', 3],
+    ['ArrowRight', 4],
+    ['ArrowRight', 5],
+    ['End', architecture],
     ['Home', 0],
-    ['ArrowLeft', 3],
+    ['ArrowLeft', architecture],
     ['ArrowRight', 0],
   ] as const) {
     await page.keyboard.press(key);
@@ -135,14 +156,14 @@ test('Upshot gallery synchronizes captions, tab focus and the layer diagram', as
       'id',
       (await tabs.nth(index).getAttribute('aria-controls'))!,
     );
-    await expect(page.locator('#media-count')).toHaveText(`${index + 1} / 4`);
+    await expect(page.locator('#media-count')).toHaveText(`${index + 1} / ${names.length}`);
     await expect(page.locator('#media-caption')).toHaveText(
-      source('upshot').media[index]?.caption ?? 'Three-layer architecture schematic.',
+      project.media[index]?.caption ?? 'Three-layer architecture schematic.',
     );
-    if (index === 3) {
+    if (index === architecture) {
       await expect(page.getByRole('tabpanel').locator('svg')).toBeVisible();
       await expect(page.getByRole('tabpanel').getByRole('button')).toHaveCount(0);
-      for (const layer of source('upshot').layers) {
+      for (const layer of project.layers) {
         await expect(page.getByRole('tabpanel')).toContainText(layer.name);
         await expect(page.getByRole('tabpanel')).toContainText(layer.detail);
       }
@@ -187,8 +208,8 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
   page,
 }) => {
   await page.goto('/projects/upshot/');
-  await page.getByRole('tab', { name: 'atlas-insights.png' }).click();
-  const trigger = page.getByRole('button', { name: 'Zoom atlas-insights.png' });
+  await page.getByRole('tab', { name: 'questions.png' }).click();
+  const trigger = page.getByRole('button', { name: 'Zoom questions.png' });
   const dialog = page.locator('#lightbox');
   const close = dialog.getByRole('button', { name: 'Close' });
   const theme = await page.locator('html').getAttribute('data-theme');
@@ -196,8 +217,10 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
     if (exit === 'escape') await trigger.press('Enter');
     else await trigger.click();
     await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAccessibleName('octadecimal/upshot / atlas-insights.png');
-    await expect(dialog).toHaveAccessibleDescription(source('upshot').media[2]!.caption);
+    await expect(dialog).toHaveAccessibleName('octadecimal/upshot / questions.png');
+    await expect(dialog).toHaveAccessibleDescription(
+      source('upshot').media.find(({ label }) => label === 'questions.png')!.caption,
+    );
     await expect(close).toBeFocused();
     await dialog.locator('img').evaluate((img: HTMLImageElement) => img.decode());
     for (const key of ['Control+k', '/', 't']) await page.keyboard.press(key);
@@ -426,7 +449,7 @@ for (const theme of ['ink', 'paper']) {
     await page.goto('/projects/upshot/');
     if (theme === 'paper') await page.locator('#theme').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    const tab = page.getByRole('tab', { name: 'atlas-board.png' });
+    const tab = page.getByRole('tab', { name: 'timeline.png' });
     for (const state of ['inactive', 'hover', 'focus', 'selected']) {
       if (state === 'hover') await tab.hover();
       if (state === 'focus') {
@@ -474,7 +497,7 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/projects/upshot/');
-    const trigger = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    const trigger = page.getByRole('button', { name: 'Zoom workflow.png' });
     const dialog = page.locator('#lightbox');
     const image = dialog.getByRole('img');
     const close = dialog.getByRole('button', { name: 'Close' });

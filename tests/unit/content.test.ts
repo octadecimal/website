@@ -127,6 +127,15 @@ describe('project content & site data invariants', () => {
           'reels.png',
           'payout-distribution.png',
         ]);
+      } else if (project.slug === 'upshot') {
+        expect(project.data.media.map(({ label }) => label)).toEqual([
+          'workflow.png',
+          'timeline.png',
+          'companion.png',
+          'questions.png',
+          'plans.png',
+          'chat.png',
+        ]);
       } else {
         expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
       }

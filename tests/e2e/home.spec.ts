@@ -28,11 +28,15 @@ const years = {
 };
 const path = (id: string) => `/projects/${id}/`;
 
-test('centers Folkstead artwork in the selected card and index thumbnail', async ({ page }) => {
+test('centers opted-in artwork in selected cards and index thumbnails', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  for (const [slug, position] of [['folkstead', '50% 50%'], ['upshot', '0% 0%']] as const) {
+  for (const [slug, position] of [
+    ['folkstead', '50% 50%'],
+    ['upshot', '50% 50%'],
+    ['bloom', '0% 0%'],
+  ] as const) {
     const href = `[href="${path(slug)}"]`;
     await expect(page.locator('.card').filter({ has: page.locator(`a${href}`) }).locator('.frame img'))
       .toHaveCSS('object-position', position);
