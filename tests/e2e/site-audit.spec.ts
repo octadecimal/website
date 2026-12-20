@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { parse } from 'yaml';
+import type { ProjectFrontmatter } from '../../src/lib/project-schema';
 
 const SITE_ORIGIN = 'https://octadecimal.com';
 
@@ -49,6 +51,15 @@ const DIST_DIR = path.resolve(process.cwd(), 'dist');
 function routeToDistHtmlPath(route: string): string {
   const clean = route.replace(/^\/+/, '').replace(/\/+$/, '');
   return clean ? path.join(DIST_DIR, clean, 'index.html') : path.join(DIST_DIR, 'index.html');
+}
+
+function dossierTabCount(route: string): number {
+  if (!route.startsWith('/projects/')) return 0;
+
+  const slug = route.split('/')[2];
+  const markdown = fs.readFileSync(path.join('src', 'content', 'projects', `${slug}.md`), 'utf8');
+  const { media }: Pick<ProjectFrontmatter, 'media'> = parse(markdown.split(/^---\s*$/m)[1]!);
+  return media.length + 1; // Architecture follows the authored screenshots.
 }
 
 function attachTrackers(page: Page, expectedMissingPath?: string) {
@@ -449,7 +460,7 @@ test.describe('site-wide 33-route integration audit', () => {
             [header.getByRole('navigation', { name: 'Sections' }).getByRole('link'), 2],
             [header.getByRole('button', { name: 'Switch theme' }), 1],
             [header.getByRole('button', { name: 'Search projects' }), 1],
-            [main.getByRole('tab'), dossier ? 4 : 0],
+            [main.getByRole('tab'), dossierTabCount(route)],
             [main.locator('.zoom:visible'), dossier ? 1 : 0],
             [main.getByRole('group', { name: 'Filter by domain' }).getByRole('button'), route === '/' ? 5 : 0],
             [main.getByRole('navigation', { name: 'Adjacent projects' }).getByRole('link'), dossier ? 2 : 0],
