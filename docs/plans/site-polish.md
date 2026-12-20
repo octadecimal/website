@@ -121,56 +121,21 @@ No slice requires a new artifact to begin testing. Coordinate integration as fol
 
 ### Slice 1: Screenshot viewer and zoom
 
-- **Status:** in progress
+- **Status:** merged in #48
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
+The screenshot viewer pauses while visitors inspect it and keeps the image they
+press through slide transitions. Zoom opens fitted, offers its own screenshot
+navigation and returns focus to the last screenshot on dismissal.
 
-Mockup: [Project viewer and zoom](mockups/site-polish/1.html#project)
-
-**Outcome** Opening a screenshot always shows the one the visitor pressed.
-
-**Changes for members** Visitors can browse fitted screenshots without
-closing zoom and inspect a detail at actual size.
-
-In `ProjectMediaViewer.astro` and `project-dossier.ts`, implement Decision 4.
-
-- Keep the six-second interval. Freeze the timer and 2px progress line while
-  hovered, focused, offscreen, hidden or touch-scrolling. Respect reduced
-  motion. Arrows, tab activation, swipe, Pause or zoom stop playback across
-  visibility and focus changes. Never advance inside zoom.
-- Add stage arrows on hover and focus, always visible on touch. Handle ←/→
-  inside the focused viewer without double-stepping tablist keys. Keep
-  screenshot order, human labels such as “Payout distribution”, caption,
-  active tab and screenshot-only count in sync. Keep the final, functional
-  “Architecture diagram” icon tab outside slideshow and zoom.
-- Format existing `media.label` values for tabs, accessible names and titles
-  in one viewer helper. Strip the extension, split separators, use sentence
-  case and retain acronyms such as CLI, HUD and UI. Leave the schema,
-  filename labels and `content.test.ts` asset assertions intact.
-- Load small thumbnail source sets eagerly. Today's 25% visibility observer
-  promotes stage images only. Hide the phone scrollbar, snap the strip and
-  fade the right edge only while more follows.
-- Hold the pressed index through a transition. Cancel on drag or cancelled
-  press. Support keyboard opening. Fit initially and after each change.
-  A click, single tap or double-tap on image pixels toggles 100% around that
-  point once per gesture. Coalesce taps and ignore synthetic click duplicates.
-  Pinch, pan and swipe cancel pending taps. Keep Actual size and Fit to
-  screen keyboard-accessible. Letterboxing inside the media area is inert.
-  To dismiss via the outer backdrop, press and release there without dragging.
-- In modal zoom show “Emotiona · Optimizer” style titles, caption, n / total,
-  arrows and top-right ✕. Preload neighbours. Navigate with ←/→ and, only
-  while fitted, horizontal swipe. Keep focus inside. Escape, ✕ and backdrop
-  return to the last screenshot and its trigger with playback stopped.
-
-**Verify** In `projects.spec.ts` cover timer pauses and explicit restart,
-the mid-transition press, reduced motion, eager thumbnails with nonzero
-`naturalWidth` before scrolling, diagram access, fitted bounds, counters,
-keyboard navigation, 390px swipe, pan versus swipe, focus return and shortcut
-isolation. Assert readable labels including acronyms. On touch check one
-toggle per single or double-tap, pinch without a toggle, inert letterboxing
-and backdrop dismissal versus a drag out. Capture the stage, strip,
-diagram, fitted zoom, next image and actual size in both themes and widths.
+Rules:
+- Hover, focus, visibility and touch scrolling freeze the six-second interval
+  and its progress line. Manual navigation, Pause and zoom require explicit Play.
+- Use formatted labels for display and keep source filenames in the collection.
+  Only screenshots count toward slideshow and zoom. Architecture has its own tab.
+- Load thumbnail source sets eagerly and promote stage images at 25% visibility.
+- Zoom fits each screenshot first. Only fitted zoom swipes between screenshots.
+  Actual size supports panning and keeps dismissal and size controls available.
 
 ### Slice 2: Career, About and contact
 
