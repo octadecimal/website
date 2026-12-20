@@ -22,10 +22,10 @@ test.describe('shared shell invariants', () => {
 
     const iconHrefs = [
       await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'),
-      await page.locator('link[rel="icon"][href$=".ico"]').getAttribute('href'),
+      await page.locator('link[rel="icon"][sizes="48x48"]').getAttribute('href'),
       await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'),
     ];
-    expect(iconHrefs).toEqual(['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png']);
+    expect(iconHrefs).toEqual(['/favicon.svg?v=dh', '/favicon.ico?v=dh', '/apple-touch-icon.png?v=dh']);
     for (const href of iconHrefs) {
       const iconRes = await page.request.get(href!);
       expect(iconRes.status(), `Icon asset ${href} should resolve 200`).toBe(200);
