@@ -1,102 +1,64 @@
 ---
-import { GITHUB_PROFILE_URL, LINKEDIN_URL, PROFILE, RESUME_URL } from '../../data/site';
+import type { CollectionEntry } from 'astro:content';
+import { PROFILE } from '../../data/site';
+import { type projectStats, statusKind } from '../../lib/projects';
+
+interface Props {
+  years: { year: number; entries: CollectionEntry<'projects'>[] }[];
+  stats: ReturnType<typeof projectStats>;
+}
+
+const { years, stats } = Astro.props;
+const { firstYear, lastYear, count, languages } = stats;
 ---
 
-<section class="d-hero">
-  <div>
-    <p class="d-cmd"><b>$</b> whoami</p>
-    <h1 id="hero-name">{PROFILE.name}</h1>
-    <p class="d-lead">{PROFILE.homeBio}</p>
-  </div>
-  <div class="d-actions">
-    <a class="resume" href={RESUME_URL} target="_blank" rel="noopener noreferrer">Résumé ↗</a>
-    <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker label"><i></i>Principal Software Architect · Las Vegas</p>
+        <h1>{PROFILE.headline} <span>{PROFILE.headlineAside}</span></h1>
+        <p class="intro">{PROFILE.homeBio}</p>
+        <div class="cta">
+          {PROFILE.links.map(({ href, label }, i) => (
+            <a class={i === 0 ? 'btn solid' : 'tlink'} href={href} target="_blank" rel="noopener noreferrer">
+              {i === 0 ? label : <u>{label}</u>} <span class="arr" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <figure class="tl" aria-label={`Projects by year, ${firstYear} to ${lastYear}`} style={`--years:${years.length}`}>
+        <div class="tl-head">
+          <span class="label">{count} projects by year</span>
+          <span class="label">{firstYear} — {lastYear}</span>
+        </div>
+        <div class="tl-cols">
+          {years.map(({ year, entries }) => (
+            <div class="tl-col">
+              {entries.map(({ id, data }) => (
+                <a class:list={['dot', statusKind(data.status)]} href={`/projects/${id}/`}
+                  aria-label={`${data.name}, ${year}, ${data.status}`}>
+                  <span aria-hidden="true">{data.name} · {year}</span>
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div class="tl-years" aria-hidden="true">
+          {years.map(({ year }, i) => <span class:list={{ k: i % 4 === 0 }}>{year}</span>)}
+        </div>
+        <div class="tl-leg">
+          <span><i class="dot live"></i>active</span>
+          <span><i class="dot wip"></i>in progress</span>
+          <span><i class="dot"></i>archived</span>
+        </div>
+      </figure>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>{PROFILE.professionalYears}</b><span>years building software professionally</span></div>
+      <div class="stat"><b>{firstYear}</b><span>oldest code in this index</span></div>
+      <div class="stat"><b>{languages}</b><span>primary languages across {count} projects</span></div>
+      <div class="stat"><b>{PROFILE.daybedIterations}</b><span>iterations of one daybed</span></div>
+    </div>
   </div>
 </section>
-
-<style>
-  .d-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 16px 36px;
-    align-items: end;
-    padding: 28px 0 30px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .d-hero h1 {
-    margin-top: 6px;
-    font-size: clamp(30px, 4.6vw, 46px);
-    line-height: 1.06;
-    letter-spacing: -0.04em;
-    font-weight: 700;
-    color: var(--strong);
-  }
-
-  .d-lead {
-    margin-top: 12px;
-    font: 400 17px/1.55 var(--font-sans);
-    max-width: 40em;
-    color: var(--text);
-    text-wrap: pretty;
-  }
-
-  .d-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 20px;
-  }
-
-  .d-actions a {
-    color: var(--primary);
-    text-decoration: none;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 14.5px;
-  }
-
-  .d-actions a:hover {
-    text-decoration: underline;
-    text-underline-offset: 5px;
-    color: var(--strong);
-  }
-
-  .d-actions a.resume {
-    background: var(--soft);
-    border: 1px solid var(--primary);
-    color: var(--strong);
-    padding: 0 16px;
-    border-radius: 6px;
-    font-weight: 600;
-  }
-
-  .d-actions a.resume:hover {
-    background: var(--soft-strong);
-    text-decoration: none;
-  }
-
-  @media (max-width: 820px) {
-    .d-hero {
-      grid-template-columns: minmax(0, 1fr);
-      padding: 18px 0 22px;
-      gap: 14px;
-    }
-
-    .d-lead {
-      font-size: 16px;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .d-actions a {
-      transition:
-        background-color 0.12s,
-        border-color 0.12s,
-        color 0.12s;
-    }
-  }
-</style>
