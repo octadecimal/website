@@ -37,8 +37,7 @@ const sizes = `(max-width: 820px) calc(100vw - 82px), ${tabletSize}${lead ? '635
   </ProjectFrame>
   <div class="cbody">
     <div class="cmeta">
-      <span class="n">{data.index} <span aria-hidden="true">·</span></span>
-      <span>{data.category}</span>
+      <span><span class="n">{data.index}</span> <span aria-hidden="true">·</span> <span class="category">{data.category}</span></span>
       <span class:list={['st', statusKind(data.status)]}><i></i>{data.status}</span>
     </div>
     <h3><a href={`/projects/${id}/`}>{data.name}</a></h3>
@@ -77,11 +76,13 @@ const sizes = `(max-width: 820px) calc(100vw - 82px), ${tabletSize}${lead ? '635
   }
 
   @media (width > 820px) {
+    .card:not(.lead, .sm) :global(.stage) {
+      aspect-ratio: 16/9;
+    }
     .lead-full-artwork :global(.stage) {
       display: flex;
       flex-direction: column;
       justify-content: center;
-
     }
     .card.lead.lead-full-artwork :global(.frame) {
       height: auto;

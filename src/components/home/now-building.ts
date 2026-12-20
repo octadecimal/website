@@ -9,7 +9,7 @@ export const NOW_BUILDING = {
     { slug: 'upshot' },
     { slug: 'folkstead', description: 'A home for independent communities.' },
     { slug: 'medspread', description: 'Medication scheduling across web and Android.' },
-    { slug: 'virtue-crew', description: 'An invite-only meetup planner.' },
+    { slug: 'virtue-crew' },
   ],
 } satisfies { reviewed: string; picks: readonly { slug: string; description?: string }[] };
 

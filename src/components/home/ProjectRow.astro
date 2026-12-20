@@ -10,8 +10,12 @@ interface Props {
 
 const { project: { id, data }, selected } = Astro.props;
 const shot = data.media[0];
-// The approved index uses initials for these low-detail thumbnails.
-const showThumbnail = shot && !['chisel', 'rust-slotsim', 'mesh'].includes(id);
+// These previews are hard to distinguish at index thumbnail size.
+const initials = [
+  'alchemical', 'chisel', 'cs-genetic-reelstrips', 'curvebend', 'mesh', 'nodebend',
+  'o8', 'rust-slotsim', 'slotr', 'storm', 'unity-terrain-gen', 'voyage',
+];
+const showThumbnail = shot && !initials.includes(id);
 const status = data.status === 'archive prototype' ? 'archived · prototype' : data.status;
 ---
 

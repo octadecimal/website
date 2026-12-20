@@ -5,6 +5,7 @@ import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { frameLabel, projectStats, publicSite, statusKind } from '../../src/lib/projects';
 import { selectNowBuilding } from '../../src/components/home/now-building';
+import { matchesQuery, searchText } from '../../src/lib/search';
 import { PROFILE } from '../../src/data/site';
 import { projectFrontmatterSchema } from '../../src/lib/project-schema';
 
@@ -47,6 +48,26 @@ describe('project content & site data invariants', () => {
     const frontmatter = extractFrontmatter(raw, filePath);
     const data = projectFrontmatterSchema.parse(frontmatter);
     return { slug, filePath, data };
+  });
+
+  it('keeps technical search terms when shortening Home taglines', () => {
+    const queries = {
+      'mle': ['LLM', 'shadow', 'diffing'],
+      'slotr': ['DSL', 'compiler'],
+      'alchemical': ['AS3'],
+      'breeze': ['AS3'],
+      'neuralsense': ['AS3'],
+      'nodebend': ['AS3', 'DOM'],
+      'curvebend': ['parametric'],
+      'longlost-unity': ['TileRuleSet'],
+      'octane-core': ['Pixi'],
+    };
+    for (const [slug, terms] of Object.entries(queries)) {
+      const project = parsedProjects.find(project => project.slug === slug)!;
+      for (const term of terms) {
+        expect.soft(matchesQuery(searchText(slug, project.data), term), `${slug}: ${term}`).toBe(true);
+      }
+    }
   });
 
   it('validates all 31 project markdown files against projectFrontmatterSchema', () => {

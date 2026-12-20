@@ -204,7 +204,8 @@ The Full index uses Selected tags, concise descriptions and wrapping filters.
 Rules:
 
 - Keep the editorial review month alongside five distinct active or pre-release
-  project slugs. Validate their eligibility and use local collection artwork.
+  project slugs. Validate their eligibility and use each project's first
+  collection image, except Medspread's owner-approved dashboard image.
 - Derive tenure and project count from site and collection data. Keep four
   equal desktop columns and a phone grid with first-column cells flush left.
 - Keep index links static, sorted newest year first and by project number

@@ -102,11 +102,12 @@ test('Now building and the chronological index work without JavaScript', async (
       'A workflow plugin for coding agents.',
       'A home for independent communities.',
       'Medication scheduling across web and Android.',
-      'An invite-only meetup planner.',
+      'An invite-only meetup planner with group chat and RSVP proposals.',
     ]);
     await expect(picks.locator('.st')).toHaveText(['active', 'v3', 'pre-release', 'active', 'active']);
     expect(await picks.evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.pathname)))
       .toEqual(['emotiona', 'upshot', 'folkstead', 'medspread', 'virtue-crew'].map(path));
+    await expect(picks.nth(3).locator('img')).toHaveAttribute('src', /medspread-dashboard/);
     await expect(panel.getByRole('link', { name: 'All 31 projects' })).toHaveAttribute('href', '#index');
     await expect(page.locator('.row')).toHaveCount(31);
     await expect(page.locator('.filters')).toBeHidden();
@@ -123,6 +124,13 @@ test('Now building and the chronological index work without JavaScript', async (
     );
     const rows = page.locator('#index .row');
     await expect(rows.locator('.no')).toHaveCount(0);
+    const tileProjects = await rows.filter({ has: page.locator('.initial') }).evaluateAll(
+      (links: HTMLAnchorElement[]) => links.map((link) => link.pathname).sort(),
+    );
+    expect(tileProjects).toEqual([
+      'alchemical', 'chisel', 'cs-genetic-reelstrips', 'curvebend', 'mesh', 'nodebend',
+      'o8', 'rust-slotsim', 'slotr', 'storm', 'unity-terrain-gen', 'voyage',
+    ].map(path));
     await expect(rows.locator('.sel')).toHaveText(Array(8).fill('Selected'));
     expect(await rows.filter({ has: page.locator('.sel') }).evaluateAll(
       (links: HTMLAnchorElement[]) => links.map((link) => link.pathname),
@@ -171,11 +179,11 @@ test('selected work uses local screenshots, independent site links and keyboard 
   expect(
     await cards.locator('h3 a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
   ).toEqual(years[2026].slice(0, 8).map(path));
-  await expect(cards.locator('.n')).toHaveText(['01 ·', '02 ·', '03 ·', '04 ·', '05 ·', '06 ·', '07 ·', '08 ·']);
+  await expect(cards.locator('.n')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);
   await expect(cards.locator('.tag')).toHaveCount(8);
   await expect(cards.locator('.go')).toHaveText(Array(8).fill('View project →'));
   await expect(page.locator('#work .sec-head p')).toHaveText("A few I'd show you first.");
-  await expect(cards.locator('.cmeta span:nth-child(2)')).toHaveText([
+  await expect(cards.locator('.cmeta .category')).toHaveText([
     'Games & Math',
     'Developer Tools',
     'Platforms',
@@ -210,7 +218,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
       }),
     ),
   );
-  expect(images).toEqual(Array(41).fill(true));
+  expect(images).toEqual(Array(32).fill(true));
   const sites = [
     'https://www.emotiona.app',
     'https://www.upshot-plugin.com',
@@ -325,6 +333,13 @@ for (const width of [1440, 390]) {
     } else {
       expect(cells.slice(2).every(cell => cell.left === '1px' && cell.top === '0px')).toBe(true);
       expect(new Set(cells.map(cell => cell.y)).size).toBe(1);
+    }
+    if (width === 1440) {
+      const stages = await page.locator('.work .card:not(.lead,.sm) .stage').evaluateAll(
+        (items) => items.map((stage) => stage.getBoundingClientRect().height),
+      );
+      expect(stages).toHaveLength(4);
+      expect(Math.max(...stages) - Math.min(...stages)).toBeLessThan(1);
     }
     const widths = await page
       .locator('.card')

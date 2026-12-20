@@ -18,7 +18,9 @@ const picks = selectNowBuilding(projects, NOW_BUILDING.picks.map(({ slug }) => s
     <small>Updated {NOW_BUILDING.reviewed}</small>
   </div>
   {picks.map(({ id, data }, i) => {
-    const shot = data.media[0];
+    const shot = id === 'medspread'
+      ? data.media.find(({ label }) => label === 'dashboard.png')
+      : data.media[0];
     if (!shot) throw new Error(`Missing Now building screenshot: ${id}`);
     return (
       <a class="nrow" href={`/projects/${id}/`}>
