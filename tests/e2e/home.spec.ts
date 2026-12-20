@@ -179,12 +179,12 @@ test('selected work uses local screenshots, independent site links and keyboard 
   );
   expect(images).toEqual(Array(38).fill(true));
   const sites = [
-    'emotiona.app',
-    'upshot-plugin.com',
-    'folkstead.app',
+    'https://www.emotiona.app',
+    'https://www.upshot-plugin.com',
+    'https://www.folkstead.app',
     null,
-    'medspread.io',
-    'virtue-crew.com',
+    'https://medspread.io',
+    'https://www.virtue-crew.com',
     null,
     null,
   ];
@@ -197,7 +197,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
       const link = card.locator('a.ext');
       await page.keyboard.press('Tab');
       await expect(link).toBeFocused();
-      await expect(link).toHaveAttribute('href', 'https://www.' + site);
+      await expect(link).toHaveAttribute('href', site);
       await expect(link).toHaveAttribute('target', '_blank');
       await link.click({ trial: true });
     } else {
