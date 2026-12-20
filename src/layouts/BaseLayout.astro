@@ -166,10 +166,10 @@ const projects = inIndexOrder(await getCollection('projects'));
         <div class="foot-bot">
           <div class="foot-contact">
             <span>© 2026 Dylan Heyes · Las Vegas, NV <span aria-hidden="true">·</span></span>
-            <EmailContact />
+            <EmailContact footer />
           </div>
           <a href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer">
-            Source on GitHub <span class="arr" aria-hidden="true">↗</span>
+            Source on GitHub<span class="arr" aria-hidden="true">↗</span>
           </a>
           <UpshotBadge />
         </div>
@@ -384,9 +384,6 @@ const projects = inIndexOrder(await getCollection('projects'));
   .foot-bot > a {
     color: var(--muted);
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
   }
 
   .foot-bot > a::before {

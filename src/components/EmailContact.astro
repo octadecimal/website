@@ -1,9 +1,14 @@
 ---
 import { EMAIL_ADDRESS, EMAIL_URL } from '../data/site';
 
+interface Props {
+  footer?: boolean;
+}
+
+const { footer = false } = Astro.props;
 ---
 
-<span class="email-contact" data-email-contact>
+<span class:list={['email-contact', { footer }]} data-email-contact>
   <a href={EMAIL_URL}>{EMAIL_ADDRESS}</a>
   <button type="button" hidden>Copy</button>
   <span class="feedback" role="status"></span>
@@ -60,10 +65,18 @@ import { EMAIL_ADDRESS, EMAIL_URL } from '../data/site';
   }
 
   a {
-    text-decoration: underline;
-    text-decoration-color: var(--line-2);
-    text-underline-offset: 4px;
     user-select: text;
+  }
+
+  .footer a {
+    color: var(--dim);
+    font-size: 13px;
+  }
+
+  a:hover,
+  a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   /* Enlarge the interactive area while keeping the study's 28px button. */
@@ -88,6 +101,7 @@ import { EMAIL_ADDRESS, EMAIL_URL } from '../data/site';
   }
 
   a:hover,
+  .footer a:hover,
   button:hover {
     color: var(--strong);
   }

@@ -92,6 +92,9 @@
   text-underline-offset: 5px;
   text-decoration-color: var(--line-2);
 }
+.cta .ghost:hover {
+  border-color: transparent;
+}
 .cta .arr {
   font-size: 11px;
   opacity: 0.7;
@@ -614,6 +617,11 @@
   }
   .row .lg {
     display: none;
+  }
+}
+@media (821px <= width <= 1080px) {
+  .hero-grid > div:first-child {
+    width: calc((100% - 64px) * 0.575);
   }
 }
 @media (max-width: 820px) {
