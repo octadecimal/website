@@ -64,6 +64,7 @@ function initMediaViewer() {
   let playing = playback !== null;
   let inView = false;
   let hovered = false;
+  const activeTouches = new Set<number>();
   let remaining = interval;
   let deadline = 0;
   let timer: number | undefined;
@@ -127,7 +128,7 @@ function initMediaViewer() {
     playback.toggleAttribute('data-paused', !playing);
     caption.setAttribute('aria-live', playing && !motion.matches ? 'off' : 'polite');
 
-    if (!playing || motion.matches || hovered || !inView || document.hidden) {
+    if (!playing || motion.matches || hovered || activeTouches.size > 0 || !inView || document.hidden) {
       if (timer !== undefined) {
         window.clearTimeout(timer);
         timer = undefined;
@@ -167,7 +168,7 @@ function initMediaViewer() {
     if (event.target !== playback || playback?.matches(':focus-visible')) stopPlayback();
   });
   viewer.addEventListener('pointerdown', (event) => {
-    if (event.target !== playback) stopPlayback();
+    if (event.pointerType !== 'touch' && event.target !== playback) stopPlayback();
   });
   playback?.addEventListener('click', () => {
     if (playing) {
@@ -175,11 +176,22 @@ function initMediaViewer() {
     } else {
       if (index >= screenshotCount) select(0);
       playing = true;
+      hovered = false;
       syncPlayback();
     }
   });
 
   if (playback) {
+    viewer.addEventListener('touchstart', (event) => {
+      for (const touch of event.changedTouches) activeTouches.add(touch.identifier);
+      syncPlayback();
+    }, { passive: true });
+    for (const eventName of ['touchend', 'touchcancel'] as const) {
+      viewer.addEventListener(eventName, (event) => {
+        for (const touch of event.changedTouches) activeTouches.delete(touch.identifier);
+        syncPlayback();
+      }, { passive: true });
+    }
     for (const [eventName, hovering] of [['pointerenter', true], ['pointerleave', false]] as const) {
       viewer.addEventListener(eventName, (event) => {
         if (event.pointerType !== 'mouse') return;
@@ -271,8 +283,12 @@ function initMediaViewer() {
       }
       if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.5 || screenshotCount < 2) return;
       if (event.cancelable) event.preventDefault();
+      const moveFocus = document.activeElement === trigger;
       const direction = dx < 0 ? 1 : -1;
-      select((index + direction + screenshotCount) % screenshotCount, direction);
+      const next = (index + direction + screenshotCount) % screenshotCount;
+      stopPlayback();
+      select(next, direction);
+      if (moveFocus) zoomButtons[next]!.focus({ preventScroll: true });
     });
     trigger.addEventListener('click', openZoom);
   }

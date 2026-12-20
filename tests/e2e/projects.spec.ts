@@ -176,8 +176,11 @@ test('gallery resumes after hover and stops on focus or manual selection', async
   await expect(zoom).toBeFocused();
   await expect(selected).toHaveAccessibleName('atlas-board.png');
   await page.getByRole('button', { name: 'Play slideshow' }).click();
-  await page.mouse.move(0, 0);
   await page.clock.runFor(6100);
+  await expect(selected).toHaveAccessibleName('atlas-insights.png');
+  await page.mouse.move(0, 0);
+  await stage.hover();
+  await page.clock.runFor(6500);
   await expect(selected).toHaveAccessibleName('atlas-insights.png');
   await page.getByRole('button', { name: 'Pause slideshow' }).click();
   await page.mouse.move(0, 0);
@@ -187,6 +190,68 @@ test('gallery resumes after hover and stops on focus or manual selection', async
   await page.mouse.move(0, 0);
   await page.clock.runFor(6500);
   await expect(selected).toHaveAccessibleName('architecture.svg');
+});
+
+test('the pause control has a visible Play icon in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/projects/upshot/');
+  await page.getByRole('button', { name: 'Pause slideshow' }).click();
+  const play = page.getByRole('button', { name: 'Play slideshow' });
+  const color = await play.evaluate((button) => {
+    const icon = getComputedStyle(button, '::before');
+    return { icon: icon.backgroundColor, control: getComputedStyle(button).color };
+  });
+  expect(color.icon).toBe(color.control);
+});
+
+test('revealing the playback control preserves the mobile caption layout', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const scripts = '**/_astro/*.js';
+  await page.route(scripts, (route) => route.abort());
+  await page.goto('/projects/bloom/');
+  await page.evaluate(() => document.fonts.ready);
+  const thumbnails = page.getByRole('tablist', { name: 'Project visuals' });
+  const caption = page.locator('#media-caption');
+  const initialWidth = (await caption.boundingBox())!.width;
+  const initialTop = (await thumbnails.boundingBox())!.y;
+  await expect(page.getByRole('button', { name: /slideshow/ })).toBeHidden();
+  await page.unroute(scripts);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Pause slideshow' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect((await caption.boundingBox())!.width).toBeCloseTo(initialWidth);
+  expect(Math.abs((await thumbnails.boundingBox())!.y - initialTop)).toBeLessThan(0.5);
+});
+
+test.describe('mobile gallery playback', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a vertical touch scroll pauses playback only during the gesture', async ({ page, context }) => {
+    await page.clock.install();
+    await page.goto('/projects/upshot/');
+    const zoom = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    await zoom.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = (await zoom.boundingBox())!;
+    const centerX = Math.round(x + width / 2);
+    const centerY = Math.round(y + height / 2);
+    const scrollTop = await page.evaluate(() => window.scrollY);
+    const client = await context.newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: centerX, y: centerY }],
+    });
+    await page.clock.runFor(6100);
+    const selected = page.getByRole('tab', { selected: true });
+    await expect(selected).toHaveAccessibleName('atlas-project.png');
+    for (const distance of [25, 50, 80]) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove', touchPoints: [{ x: centerX, y: centerY - distance }],
+      });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollTop);
+    await page.clock.runFor(6100);
+    await expect(selected).toHaveAccessibleName('atlas-board.png');
+  });
 });
 
 test('reduced motion keeps the gallery manual', async ({ page }) => {
@@ -220,6 +285,7 @@ test('a mobile screenshot swipe selects the next image without opening zoom', as
     await first.tap();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(first).toBeFocused();
     const { x, y, width, height } = (await first.boundingBox())!;
     const centerY = Math.round(y + height / 2);
     const startX = Math.round(x + width * 0.75);
@@ -237,7 +303,9 @@ test('a mobile screenshot swipe selects the next image without opening zoom', as
     await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('atlas-board.png');
     await expect(dialog).toBeHidden();
     await expect(page.locator('#media-panel-0')).toBeHidden();
-    await page.getByRole('button', { name: 'Zoom atlas-board.png' }).tap();
+    const next = page.getByRole('button', { name: 'Zoom atlas-board.png' });
+    await expect(next).toBeFocused();
+    await next.tap();
     await expect(dialog).toBeVisible();
   } finally {
     await context.close();
