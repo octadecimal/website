@@ -1,226 +1,132 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { publicSite } from '../../lib/projects';
 
 export interface Props {
   project: CollectionEntry<'projects'>['data'];
 }
 
 const { project } = Astro.props;
+const live = publicSite(project.liveUrl);
+const links = [
+  live,
+  { href: project.githubUrl, label: `github.com/${project.repo}` },
+  project.demoUrl && { href: project.demoUrl, label: 'Video demo' },
+  project.archiveUrl && { href: project.archiveUrl, label: 'Wayback Machine' },
+];
 ---
 
-<div class="spec-card">
-  <dl class="spec-dl">
-    <div>
-      <dt>repo</dt>
-      <dd>{project.repo}</dd>
+<aside class="rail" aria-label="Technical specifications">
+  <section>
+    <h2>Languages</h2>
+    <div class="lbar" aria-hidden="true">
+      {project.languages.map(lang => <i style={{width: `${lang.percent}%`, background: lang.color}}></i>)}
     </div>
-    <div>
-      <dt>status</dt>
-      <dd>{project.status}</dd>
-    </div>
-    <div>
-      <dt>domain</dt>
-      <dd>{project.category}</dd>
-    </div>
-    <div>
-      <dt>year</dt>
-      <dd>{project.year}</dd>
-    </div>
-    {
-      project.license && (
-        <div>
-          <dt>license</dt>
-          <dd>{project.license}</dd>
-        </div>
-      )
-    }
-    {
-      project.demoUrl && (
-        <div>
-          <dt>demo</dt>
-          <dd>
-            <a
-              class="spec-link"
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              video demo ↗
-            </a>
-          </dd>
-        </div>
-      )
-    }
-    {
-      project.archiveUrl && (
-        <div>
-          <dt>archive</dt>
-          <dd>
-            <a
-              class="spec-link"
-              href={project.archiveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              wayback ↗
-            </a>
-          </dd>
-        </div>
-      )
-    }
-  </dl>
-
-  <div>
-    <h2 class="sec-h"><b>$</b> languages</h2>
-    <div class="lang-bar" aria-hidden="true">
-      {
-        project.languages.map((lang) => (
-          <div style={`width:${lang.percent}%;background:${lang.color}`} />
-        ))
-      }
-    </div>
-    <ul class="lang-list">
-      {
-        project.languages.map((lang) => (
-          <li>
-            <span>
-              <span class="lang-dot" style={`background:${lang.color}`} aria-hidden="true" />
-              {lang.name}
-            </span>
-            <span class="lang-pct">{lang.percent}%</span>
-          </li>
-        ))
-      }
+    <ul class="llist">
+      {project.languages.map(lang => (
+        <li><i style={{background: lang.color}}></i>{lang.name}<span>{lang.percent}%</span></li>
+      ))}
     </ul>
-  </div>
-
-  <div>
-    <h2 class="sec-h"><b>$</b> stack</h2>
-    <ul class="stack-tags">
-      {
-        project.stack.map((item) => (
-          <li>{item}</li>
-        ))
-      }
-    </ul>
-  </div>
-</div>
+  </section>
+  <section>
+    <h2>Stack</h2>
+    <ul class="chips">{project.stack.map(item => <li>{item}</li>)}</ul>
+  </section>
+  <section>
+    <h2>Links</h2>
+    <div class="rlinks">
+      {links.map(link => link && (
+        <a href={link.href} target="_blank" rel="noopener noreferrer">
+          {link.label} <span class="arr">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+  {project.license && <section><h2>License</h2><p>{project.license}</p></section>}
+</aside>
 
 <style>
-  .spec-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 18px 20px;
+  .rail h2 {
+    font: 600 11px/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 18px;
+  }
+  .rail {
+    position: sticky;
+    top: 84px;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 40px;
   }
-
-  .spec-dl {
-    display: grid;
-    gap: 10px;
-    font-size: 13.5px;
-  }
-
-  .spec-dl div {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .spec-dl div:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .spec-dl dt {
-    color: var(--dim);
-    flex: none;
-  }
-
-  .spec-dl dd {
-    color: var(--strong);
-    text-align: right;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .spec-link {
-    color: var(--primary);
-    text-decoration: none;
-  }
-
-  .spec-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    color: var(--strong);
-  }
-
-  .sec-h {
-    font-size: 13.5px;
-    font-weight: 400;
-    color: var(--muted);
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sec-h b {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .lang-bar {
+  .lbar {
     display: flex;
     height: 8px;
-    border-radius: 4px;
+    border-radius: 99px;
     overflow: hidden;
-    background: var(--surface-alt);
-    gap: 1px;
+    gap: 2px;
   }
-
-  .lang-list {
-    margin-top: 10px;
-    display: grid;
-    gap: 6px;
-    font-size: 13px;
+  .lbar i {
+    display: block;
+    height: 100%;
   }
-
-  .lang-list li {
+  .llist {
+    margin-top: 14px;
+  }
+  .llist li {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 14.5px;
+    color: var(--text);
   }
-
-  .lang-dot {
-    display: inline-block;
+  .llist i {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    margin-right: 8px;
   }
-
-  .lang-pct {
+  .llist span {
+    margin-left: auto;
+    font: 400 12.5px/1 var(--mono);
     color: var(--muted);
   }
-
-  .stack-tags {
+  .rlinks a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    color: var(--text);
+  }
+  .rlinks a:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .rlinks a:hover {
+    color: var(--strong);
+  }
+  .rlinks a:hover .arr {
+    color: var(--brand);
+  }
+  .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
-
-  .stack-tags li {
-    font-size: 12px;
+  .chips li {
+    font: 500 12.5px/1 var(--sans);
     color: var(--muted);
-    background: var(--bg);
+    padding: 6px 9px;
     border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--raised);
+  }
+  @media (max-width: 820px) {
+    .rail {
+      position: static;
+    }
   }
 </style>
