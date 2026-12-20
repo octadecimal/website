@@ -1,454 +1,466 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import type { ProjectFrontmatter } from '../../src/lib/project-schema';
 
-interface ProjectExpectation {
-  slug: string;
-  index: string;
-  name: string;
-  repo: string;
-  mediaTabs: readonly string[];
-  liveLabel?: string;
-  hasLicense: boolean;
-  prevSlug: string;
-  nextSlug: string;
-}
-
-const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
-  {
-    slug: 'folkstead',
-    index: '03',
-    name: 'Folkstead',
-    repo: 'folkstead/folkstead',
-    mediaTabs: ['meetup.png', 'communities.png', 'dashboard.png'],
-    liveLabel: 'folkstead.app',
-    hasLicense: false,
-    prevSlug: 'upshot',
-    nextSlug: 'bloom',
-  },
-  {
-    slug: 'upshot',
-    index: '02',
-    name: 'Upshot',
-    repo: 'octadecimal/upshot',
-    mediaTabs: ['atlas-project.png', 'atlas-board.png', 'atlas-insights.png'],
-    liveLabel: 'upshot-plugin.com',
-    hasLicense: false,
-    prevSlug: 'emotiona',
-    nextSlug: 'folkstead',
-  },
-  {
-    slug: 'emotiona',
-    index: '01',
-    name: 'Emotiona',
-    repo: 'octadecimal/emotiona',
-    mediaTabs: ['overview.png', 'playback.png', 'tour.png'],
-    liveLabel: 'emotiona.app',
-    hasLicense: true,
-    prevSlug: 'breeze',
-    nextSlug: 'upshot',
-  },
-  {
-    slug: 'ww-daybed',
-    index: '08',
-    name: 'Bay Window Daybed',
-    repo: 'octadecimal/ww-daybed',
-    mediaTabs: ['v4-finished.png', 'v4-framing.png', 'v4-cutlist.png'],
-    hasLicense: false,
-    prevSlug: 'mle',
-    nextSlug: 'homespace',
-  },
-  {
-    slug: 'bloom',
-    index: '04',
-    name: 'Bloom',
-    repo: 'octadecimal/bloom',
-    mediaTabs: ['studio-art.png', 'studio-math.png', 'runtime-play.png'],
-    hasLicense: false,
-    prevSlug: 'folkstead',
-    nextSlug: 'medspread',
-  },
-  {
-    slug: 'medspread',
-    index: '05',
-    name: 'Medspread',
-    repo: 'octadecimal/medspread',
-    mediaTabs: ['schedule.png', 'patients.png', 'medications.png'],
-    liveLabel: 'medspread.io',
-    hasLicense: false,
-    prevSlug: 'bloom',
-    nextSlug: 'virtue-crew',
-  },
-  {
-    slug: 'homespace',
-    index: '09',
-    name: 'Homespace',
-    repo: 'octadecimal/homespace',
-    mediaTabs: ['client-hud.png', 'architecture.png', 'server-contracts.png'],
-    hasLicense: false,
-    prevSlug: 'ww-daybed',
-    nextSlug: 'mesh',
-  },
-  {
-    slug: 'mle',
-    index: '07',
-    name: 'MLE Platform',
-    repo: 'octadecimal/mle',
-    mediaTabs: ['eval-gates.png', 'feature-promote.png', 'workspace-routing.png'],
-    hasLicense: false,
-    prevSlug: 'virtue-crew',
-    nextSlug: 'ww-daybed',
-  },
+const slugs = [
+  'emotiona',
+  'upshot',
+  'folkstead',
+  'bloom',
+  'medspread',
+  'virtue-crew',
+  'mle',
+  'ww-daybed',
+  'homespace',
+  'mesh',
+  'quietly',
+  'spacer',
+  'storm',
+  'bloom-unity',
+  'o8',
+  'slotr',
+  'longlost-unity',
+  'chisel',
+  'rust-slotsim',
+  'cs-genetic-reelstrips',
+  'octane-core',
+  'hx-neato-core',
+  'alchemical',
+  'unity-terrain-gen',
+  'voyage',
+  'nodebend',
+  'curvebend',
+  'neuralsense',
+  'tilebreeze',
+  'breeze',
 ];
 
-const SCHEMATIC_PROJECTS: readonly ProjectExpectation[] = [];
-
-const ALL_PROJECTS: readonly ProjectExpectation[] = [...SCREENSHOT_PROJECTS].sort((a, b) =>
-  a.index.localeCompare(b.index),
-);
-
-function trackErrorsAndExternalImages(page: Page) {
-  const consoleErrors: string[] = [];
-  const pageErrors: string[] = [];
-  const externalImageRequests: string[] = [];
-
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
-  });
-  page.on('pageerror', (err) => pageErrors.push(err.message));
-  page.on('request', (req) => {
-    const url = req.url();
-    if (
-      url.includes('raw.githubusercontent.com') ||
-      (req.resourceType() === 'image' && !url.startsWith('http://127.0.0.1:') && !url.startsWith('data:'))
-    ) {
-      externalImageRequests.push(url);
-    }
-  });
-
-  return { consoleErrors, pageErrors, externalImageRequests };
+function source(slug: string): ProjectFrontmatter {
+  const markdown = readFileSync(`src/content/projects/${slug}.md`, 'utf8');
+  return parse(markdown.split(/^---\s*$/m)[1]!);
 }
 
-test.describe('project dossier pages', () => {
-  for (const project of SCREENSHOT_PROJECTS) {
-    test(`screenshot-backed route /projects/${project.slug}/ renders optimized media tabs and accessible lightbox`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 1280, height: 800 });
-      const tracker = trackErrorsAndExternalImages(page);
+const command = 'git clone https://github.com/octadecimal/upshot.git';
 
-      const response = await page.goto(`/projects/${project.slug}/`);
-      expect(response?.status()).toBe(200);
-
-      // Head SEO/OG metadata
-      await expect(page).toHaveTitle(new RegExp(`^${project.name} —`));
-      const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-      expect(canonical).toBe(`https://octadecimal.com/projects/${project.slug}/`);
-
-      const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
-      expect(ogImage).toMatch(/^https:\/\/octadecimal\.com\/_astro\/.+\.webp$/);
-
-      const description = await page.locator('meta[name="description"]').getAttribute('content');
-      expect(description?.trim().length).toBeGreaterThan(40);
-
-      // Verify local og:image asset is actually served by built dist/
-      const ogPath = new URL(ogImage!).pathname;
-      const ogAssetResponse = await page.request.get(ogPath);
-      expect(ogAssetResponse.status()).toBe(200);
-
-      // Live URL button matches metadata
-      const liveBtn = page.locator('.p-actions a.live');
-      if (project.liveLabel) {
-        await expect(liveBtn).toBeVisible();
-        await expect(liveBtn).toContainText(project.liveLabel);
-      } else {
-        await expect(liveBtn).toHaveCount(0);
-      }
-
-      // Tabs: screenshots + architecture.svg
-      const tabs = page.locator('[role="tablist"] [role="tab"]');
-      await expect(tabs).toHaveCount(project.mediaTabs.length + 1);
-      await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-
-      const zoomBtn = page.locator('#zoom-btn');
-      await expect(zoomBtn).toBeVisible();
-      await expect(page.locator('#media-tag')).toHaveText('screenshot');
-
-      // Every screenshot tab renders an optimized local WebP image with naturalWidth > 0 and zoom button
-      for (let i = 0; i < project.mediaTabs.length; i++) {
-        const label = project.mediaTabs[i]!;
-        const tab = page.locator(`#media-tab-${i}`);
-        if (i > 0) {
-          await tab.click();
-        }
-        await expect(tab).toHaveAttribute('aria-selected', 'true');
-        await expect(tab).toContainText(label);
-        await expect(zoomBtn).toBeVisible();
-        await expect(page.locator('#media-tag')).toHaveText('screenshot');
-
-        const panel = page.locator(`#media-panel-${i}`);
-        await expect(panel).toBeVisible();
-        const img = panel.locator('img');
-        await expect(img).toBeVisible();
-        const imgStats = await img.evaluate((el: HTMLImageElement) => ({
-          src: el.getAttribute('src') ?? '',
-          srcset: el.getAttribute('srcset') ?? '',
-          complete: el.complete,
-          naturalWidth: el.naturalWidth,
-        }));
-        expect(imgStats.src).toMatch(/^\/_astro\/.+\.webp$/);
-        expect(imgStats.srcset).toContain('.webp');
-        expect(imgStats.complete).toBe(true);
-        expect(imgStats.naturalWidth).toBeGreaterThan(0);
-      }
-
-      // Lightbox open from stage button + close via Esc restores focus to stage button
-      const lastPanelIdx = project.mediaTabs.length - 1;
-      const stageTrigger = page.locator(`#media-panel-${lastPanelIdx} [data-open-lightbox]`);
-      const lightbox = page.locator('#lightbox');
-      const lbClose = page.locator('#lb-close');
-
-      await expect(lightbox).toBeHidden();
-      await stageTrigger.click();
-      await expect(lightbox).toBeVisible();
-      await expect(lightbox).toHaveAttribute('role', 'dialog');
-      await expect(lightbox).toHaveAttribute('aria-modal', 'true');
-      await expect(page.locator('#lb-title')).toHaveText(
-        `${project.repo} / ${project.mediaTabs[lastPanelIdx]}`,
-      );
-      await expect(lbClose).toBeFocused();
-
-      const lbImg = page.locator('#lb-img');
-      await expect(lbImg).toBeVisible();
-      await expect
-        .poll(async () => lbImg.evaluate((el: HTMLImageElement) => el.naturalWidth))
-        .toBeGreaterThan(0);
-
-      await page.keyboard.press('Escape');
-      await expect(lightbox).toBeHidden();
-      await expect(stageTrigger).toBeFocused();
-
-      // Lightbox open from header zoom button + close via close button restores focus to zoom button
-      await zoomBtn.click();
-      await expect(lightbox).toBeVisible();
-      await expect(lbClose).toBeFocused();
-      await lbClose.click();
-      await expect(lightbox).toBeHidden();
-      await expect(zoomBtn).toBeFocused();
-
-      // Lightbox open + backdrop click closes and restores focus
-      await zoomBtn.click();
-      await expect(lightbox).toBeVisible();
-      await lightbox.click({ position: { x: 4, y: 4 } });
-      await expect(lightbox).toBeHidden();
-      await expect(zoomBtn).toBeFocused();
-
-      // Keyboard navigation across media tabs (ArrowRight / End / Home)
-      const firstTab = page.locator('#media-tab-0');
-      await firstTab.click();
-      await firstTab.focus();
-      await page.keyboard.press('ArrowRight');
-      await expect(page.locator('#media-tab-1')).toBeFocused();
-      await expect(page.locator('#media-tab-1')).toHaveAttribute('aria-selected', 'true');
-      await page.keyboard.press('End');
-      await expect(page.locator('#media-tab-arch')).toBeFocused();
-      await expect(zoomBtn).toBeHidden();
-      await page.keyboard.press('Home');
-      await expect(firstTab).toBeFocused();
-      await expect(zoomBtn).toBeVisible();
-
-      // Switching to architecture.svg hides zoom trigger and renders inline vector schematic with no zoom button
-      const archTab = page.locator('#media-tab-arch');
-      await archTab.click();
-      await expect(archTab).toHaveAttribute('aria-selected', 'true');
-      await expect(zoomBtn).toBeHidden();
-      await expect(page.locator('#media-tag')).toHaveText('vector');
-      const archPanel = page.locator('#media-panel-arch');
-      await expect(archPanel).toBeVisible();
-      await expect(archPanel.locator('svg.media-svg')).toBeVisible();
-      await expect(archPanel.locator('[data-open-lightbox]')).toHaveCount(0);
-
-      expect(tracker.externalImageRequests).toEqual([]);
-      expect(tracker.consoleErrors).toEqual([]);
-      expect(tracker.pageErrors).toEqual([]);
+test('denied copy offers a selected manual command without announcing success', async ({
+  page,
+}) => {
+  await page.goto('/projects/upshot/');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('Denied')) },
     });
-  }
-
-  for (const project of SCHEMATIC_PROJECTS) {
-    test(`schematic-only route /projects/${project.slug}/ defaults to architecture.svg with no zoom trigger or empty screenshot`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 1280, height: 800 });
-      const tracker = trackErrorsAndExternalImages(page);
-
-      const response = await page.goto(`/projects/${project.slug}/`);
-      expect(response?.status()).toBe(200);
-
-      // Head SEO/OG metadata falls back to /og-default.png
-      await expect(page).toHaveTitle(new RegExp(`^${project.name} —`));
-      const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-      expect(canonical).toBe(`https://octadecimal.com/projects/${project.slug}/`);
-
-      const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
-      expect(ogImage).toBe('https://octadecimal.com/og-default.png');
-
-      // Single architecture.svg tab selected by default, inline SVG rendered directly
-      const tabs = page.locator('[role="tablist"] [role="tab"]');
-      await expect(tabs).toHaveCount(1);
-      await expect(tabs.first()).toHaveText('architecture.svg');
-      await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-
-      const archSvg = page.locator('#media-panel-arch svg.media-svg');
-      await expect(archSvg).toBeVisible();
-      await expect(page.locator('#media-tag')).toHaveText('vector');
-
-      // Zero zoom triggers, zero lightbox, zero raster workbench images
-      await expect(page.locator('#zoom-btn')).toHaveCount(0);
-      await expect(page.locator('[data-open-lightbox]')).toHaveCount(0);
-      await expect(page.locator('#lightbox')).toHaveCount(0);
-      await expect(page.locator('[data-media-viewer] img')).toHaveCount(0);
-
-      expect(tracker.externalImageRequests).toEqual([]);
-      expect(tracker.consoleErrors).toEqual([]);
-      expect(tracker.pageErrors).toEqual([]);
-    });
-  }
-
-  for (const project of ALL_PROJECTS) {
-    test(`route /projects/${project.slug}/ supports git clone feedback, spec rail, cyclic pager, sticky header, and mobile stacking`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 1280, height: 800 });
-      const tracker = trackErrorsAndExternalImages(page);
-
-      await page.goto(`/projects/${project.slug}/`);
-
-      // Crumb bar & title row
-      await expect(page.locator('.crumb-bar a')).toHaveAttribute('href', '/');
-      await expect(page.locator('.crumb-bar .d-cmd')).toContainText(
-        `cat projects/${project.slug}/README.md`,
-      );
-      await expect(page.locator('#hero-name')).toHaveText(project.name);
-      await expect(page.locator('.p-kicker')).toContainText(`${project.index} / 30`);
-
-      // 2-column body content + spec rail
-      await expect(page.locator('.layers li')).toHaveCount(3);
-      await expect(page.locator('.highlights li')).toHaveCount(3);
-      await expect(page.locator('.spec-dl')).toContainText(project.repo);
-      if (project.hasLicense) {
-        await expect(page.locator('.spec-dl dt', { hasText: 'license' })).toHaveCount(1);
-      } else {
-        await expect(page.locator('.spec-dl dt', { hasText: 'license' })).toHaveCount(0);
-      }
-
-      // $ git clone copy feedback works safely even when navigator.clipboard.writeText rejects
-      await page.evaluate(() => {
-        Object.defineProperty(navigator, 'clipboard', {
-          configurable: true,
-          value: {
-            writeText: () => Promise.reject(new Error('Clipboard denied')),
-          },
-        });
-      });
-
-      const cloneBtn = page.locator('#copy-clone');
-      await expect(cloneBtn).toHaveText('$ git clone');
-      await cloneBtn.click();
-      await expect(cloneBtn).toHaveText('✓ copied git clone');
-
-      // Cyclic prev/next pager links use trailing slashes
-      const prevLink = page.locator('.p-pager a').first();
-      const nextLink = page.locator('.p-pager a.next');
-      await expect(prevLink).toHaveAttribute('href', `/projects/${project.prevSlug}/`);
-      await expect(nextLink).toHaveAttribute('href', `/projects/${project.nextSlug}/`);
-
-      const header = page.locator('.hdr');
-      await expect(header.locator('[aria-current]')).toHaveText('Work');
-
-      const beforeScroll = await page.evaluate(() => {
-        const hero = document.getElementById('hero-name')!;
-        const main = document.querySelector('main')!;
-        return {
-          heroBottom: Math.round(hero.getBoundingClientRect().bottom + window.scrollY),
-          mainDocTop: Math.round(main.getBoundingClientRect().top + window.scrollY),
-          overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        };
-      });
-      expect(beforeScroll.overflowX).toBeLessThanOrEqual(0);
-
-      await page.evaluate((y) => window.scrollTo(0, y), beforeScroll.heroBottom + 80);
-      expect((await header.boundingBox())?.y).toBe(0);
-
-      const afterScroll = await page.evaluate(() => {
-        const main = document.querySelector('main')!;
-        return {
-          mainDocTop: Math.round(main.getBoundingClientRect().top + window.scrollY),
-          overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        };
-      });
-      expect(afterScroll.mainDocTop).toBe(beforeScroll.mainDocTop);
-      expect(afterScroll.overflowX).toBeLessThanOrEqual(0);
-
-      // Mobile stacking at 390x844: single column, static spec rail, >= 44px tap targets, sticky header, zero horizontal overflow
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.evaluate(() => window.scrollTo(0, 0));
-
-      const mobileLayout = await page.evaluate(() => {
-        const mainCol = document.querySelector('.a-main')!.getBoundingClientRect();
-        const rail = document.querySelector('.a-rail')!;
-        const railRect = rail.getBoundingClientRect();
-        const railPos = window.getComputedStyle(rail).position;
-        const heroBottom = Math.round(
-          document.getElementById('hero-name')!.getBoundingClientRect().bottom + window.scrollY,
-        );
-        const minTapHeight = Math.min(
-          ...Array.from(
-            document.querySelectorAll('.crumb-bar a, .p-actions .btn, .media-tab, .p-pager a'),
-          ).map((el) => Math.round(el.getBoundingClientRect().height)),
-        );
-        return {
-          overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          railBelowMain: railRect.top >= mainCol.bottom - 1,
-          railPos,
-          heroBottom,
-          minTapHeight,
-        };
-      });
-      expect(mobileLayout.overflowX).toBeLessThanOrEqual(0);
-      expect(mobileLayout.railBelowMain).toBe(true);
-      expect(mobileLayout.railPos).toBe('static');
-      expect(mobileLayout.minTapHeight).toBeGreaterThanOrEqual(44);
-
-      await page.evaluate((y) => window.scrollTo(0, y), mobileLayout.heroBottom + 80);
-      expect((await header.boundingBox())?.y).toBe(0);
-      const mobileStuckOverflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(mobileStuckOverflow).toBeLessThanOrEqual(0);
-
-      expect(tracker.externalImageRequests).toEqual([]);
-      expect(tracker.consoleErrors).toEqual([]);
-      expect(tracker.pageErrors).toEqual([]);
-    });
-  }
-
-  test('suppresses raw IP links and ignores shortcuts in the lightbox', async ({ page }) => {
-    await page.goto('/projects/quietly/');
-    await expect(page.locator('.p-actions .live')).toHaveCount(0);
-    await page.locator('#zoom-btn').click();
-    await page.keyboard.press('Control+k');
-    await expect(page.locator('#pal')).not.toBeVisible();
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('/');
-    await expect(page.locator('#pal')).toBeVisible();
+    document.execCommand = () => false;
   });
-
-  test('cyclic prev/next pager navigates across boundaries', async ({ page }) => {
-    await page.goto('/projects/emotiona/');
-    await page.locator('.p-pager a').first().click();
-    await expect(page).toHaveURL(/\/projects\/breeze\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Breeze');
-
-    await page.locator('.p-pager a.next').click();
-    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Emotiona');
+  const button = page.locator('#copy-clone');
+  await button.click();
+  await expect(button).not.toContainText('copied');
+  const manual = page.getByRole('textbox', { name: 'Clone command' });
+  await expect(manual).toHaveValue(command);
+  await expect(manual).toBeFocused();
+  const clearance = await manual.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    return {
+      reach,
+      gap:
+        el.getBoundingClientRect().top -
+        document.querySelector('#copy-clone-status')!.getBoundingClientRect().bottom,
+    };
   });
+  expect(clearance.reach).toBeGreaterThan(0);
+  expect(clearance.gap).toBeGreaterThan(clearance.reach);
+  expect(
+    await manual.evaluate((input: HTMLInputElement) => input.selectionEnd! - input.selectionStart!),
+  ).toBe(command.length);
+  await expect(page.locator('#copy-clone-status')).toContainText('Copy manually');
 });
+
+test('Upshot gallery synchronizes captions, tab focus and the layer diagram', async ({ page }) => {
+  await page.goto('/projects/upshot/');
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveText(['atlas-project', 'atlas-board', 'atlas-insights', 'architecture']);
+  await tabs.first().focus();
+  for (const [key, index] of [
+    ['ArrowRight', 1],
+    ['ArrowRight', 2],
+    ['End', 3],
+    ['Home', 0],
+    ['ArrowLeft', 3],
+    ['ArrowRight', 0],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(tabs.nth(index)).toBeFocused();
+    await expect(page.getByRole('tab', { selected: true })).toHaveCount(1);
+    await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute(
+      'id',
+      (await tabs.nth(index).getAttribute('aria-controls'))!,
+    );
+    await expect(page.locator('#media-count')).toHaveText(`${index + 1} / 4`);
+    await expect(page.locator('#media-caption')).toHaveText(
+      source('upshot').media[index]?.caption ?? 'Three-layer architecture schematic.',
+    );
+    if (index === 3) {
+      await expect(page.getByRole('tabpanel').locator('svg')).toBeVisible();
+      await expect(page.getByRole('tabpanel').getByRole('button')).toHaveCount(0);
+      for (const layer of source('upshot').layers) {
+        await expect(page.getByRole('tabpanel')).toContainText(layer.name);
+        await expect(page.getByRole('tabpanel')).toContainText(layer.detail);
+      }
+    }
+  }
+});
+
+test('copies the actual repository command, announces success and resets', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/projects/upshot/');
+  const button = page.getByRole('button', { name: 'Copy clone command' });
+  await button.click();
+  await expect(page.locator('#copy-clone')).toHaveText('✓ copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+  await expect(page.locator('#copy-clone-status')).toHaveText('Clone command copied');
+  await expect(button).toBeVisible();
+  await expect(page.locator('#copy-clone-status')).toBeEmpty();
+});
+
+test('fallback copy succeeds when the clipboard API is unavailable', async ({ page }) => {
+  await page.goto('/projects/folkstead/');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined });
+    document.addEventListener('copy', () => {
+      document.body.dataset['copied'] = window.getSelection()?.toString();
+    });
+  });
+  await page.locator('#copy-clone').click();
+  await expect(page.locator('#copy-clone')).toHaveText('✓ copied');
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    'git clone https://github.com/folkstead/folkstead.git',
+  );
+  await expect(page.locator('#clone-command')).toBeHidden();
+  await expect(page.locator('#copy-clone')).toBeFocused();
+});
+
+test('keyboard zoom isolates search and theme shortcuts and restores focus on every exit', async ({
+  page,
+}) => {
+  await page.goto('/projects/upshot/');
+  await page.getByRole('tab', { name: 'atlas-insights.png' }).click();
+  const trigger = page.getByRole('button', { name: 'Zoom atlas-insights.png' });
+  const dialog = page.locator('#lightbox');
+  const close = dialog.getByRole('button', { name: 'Close' });
+  const theme = await page.locator('html').getAttribute('data-theme');
+  for (const exit of ['escape', 'backdrop', 'close']) {
+    if (exit === 'escape') await trigger.press('Enter');
+    else await trigger.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleName('octadecimal/upshot / atlas-insights.png');
+    await expect(dialog).toHaveAccessibleDescription(source('upshot').media[2]!.caption);
+    await expect(close).toBeFocused();
+    await dialog.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+    for (const key of ['Control+k', '/', 't']) await page.keyboard.press(key);
+    await expect(page.locator('#pal')).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme!);
+    if (exit === 'escape') await page.keyboard.press('Escape');
+    else if (exit === 'backdrop') await page.mouse.click(3, 3);
+    else await close.click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+  await page.keyboard.press('/');
+  await expect(page.locator('#pal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+for (const [index, slug] of slugs.entries()) {
+  test(`${slug} presents its dossier, gallery and exact cyclic destinations`, async ({ page }) => {
+    const project = source(slug);
+    const prev = slugs[(index + 29) % 30]!;
+    const next = slugs[(index + 1) % 30]!;
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    page.on('request', (req) => {
+      if (req.resourceType() === 'image' && !req.url().startsWith('http://127.0.0.1:'))
+        errors.push(req.url());
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const path = `/projects/${slug}/`;
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveText(project.name);
+    expect(await page.title()).toContain(`${project.name} —`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://octadecimal.com' + path,
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      project.summary,
+    );
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(og).toMatch(/^https:\/\/octadecimal\.com\/_astro\/.+\.webp$/);
+    expect((await page.request.get(new URL(og!).pathname)).status()).toBe(200);
+
+    await expect(page.locator('.path a')).toHaveAttribute('href', '/');
+    await expect(page.locator('.path b')).toHaveText(project.name);
+    await expect(page.locator('.pgr span')).toHaveText(
+      `${String(index + 1).padStart(2, '0')} / 30`,
+    );
+    await expect(
+      page.getByRole('link', { name: `Previous: ${source(prev).name}`, exact: true }),
+    ).toHaveAttribute('href', `/projects/${prev}/`);
+    await expect(
+      page.getByRole('link', { name: `Next: ${source(next).name}`, exact: true }),
+    ).toHaveAttribute('href', `/projects/${next}/`);
+    await expect(page.locator('.next a')).toHaveAttribute('href', `/projects/${next}/`);
+    await expect(page.locator('.next .label')).toHaveText(
+      `Next project · ${source(next).index} / 30`,
+    );
+    await expect(page.locator('.next p')).toHaveText(source(next).homeTagline);
+    await expect(page.locator('.tag')).toHaveText(project.tagline);
+    await expect(page.locator('.facts dt')).toHaveText(['Status', 'Year', 'Domain', 'Repository']);
+    await expect(page.locator('.facts dd')).toHaveText([
+      project.status,
+      project.year,
+      project.category,
+      project.repo,
+    ]);
+    await expect(page.locator('.prose')).toHaveText(project.summary);
+    await expect(page.locator('.layers b')).toHaveText(project.layers.map((l) => l.name));
+    await expect(page.locator('.hi li')).toHaveText(project.highlights);
+    await expect(page.locator('.llist span')).toHaveText(
+      project.languages.map((l) => l.percent + '%'),
+    );
+    await expect(page.locator('.chips li')).toHaveText(project.stack);
+    if (project.license) await expect(page.locator('.rail')).toContainText(project.license);
+    const live = slug === 'quietly' ? undefined : project.liveUrl;
+    const links = [live, project.githubUrl, project.demoUrl, project.archiveUrl].filter(Boolean);
+    expect(
+      await page.locator('.rlinks a').evaluateAll((a) => a.map((l) => l.getAttribute('href'))),
+    ).toEqual(links);
+    await expect(page.locator('.pacts .solid')).toHaveAttribute('href', live ?? project.githubUrl);
+    await expect(page.locator('.pacts a', { hasText: 'GitHub' })).toHaveAttribute(
+      'href',
+      project.githubUrl,
+    );
+    await expect(page.locator('.pacts a', { hasText: 'Visit' })).toHaveCount(live ? 1 : 0);
+    await expect(page.locator('.pstage .chrome:visible span')).toHaveText(
+      live ? new URL(live).hostname.replace(/^www\./, '') : 'github.com/' + project.repo,
+    );
+    expect(
+      await page
+        .locator('a[href^="http"]')
+        .evaluateAll((links: HTMLAnchorElement[]) =>
+          links.some((link) => /^(\d+\.|\[)/.test(link.hostname)),
+        ),
+    ).toBe(false);
+    await expect(page.locator('.rail')).toHaveCSS('position', 'sticky');
+    await expect(page.locator('.hdr [aria-current]')).toHaveText('Work');
+    const top = await page.locator('main').evaluate((el) => el.getBoundingClientRect().top);
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(page.locator('.thumbs img')).toHaveCount(3);
+    await expect(page.locator('.thumbs button[aria-selected=false]')).toHaveCount(3);
+    for (const [i, item] of project.media.entries()) {
+      const tab = page.getByRole('tab', { name: item.label, exact: true });
+      if (i > 0) await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('#media-count')).toHaveText(`${i + 1} / 4`);
+      await expect(page.locator('#media-caption')).toHaveText(item.caption);
+      const img = page.getByRole('tabpanel').locator('img');
+      await expect(img).toHaveAttribute('src', /^\/_astro\/.+\.webp$/);
+      await expect(img).toHaveAttribute('srcset', /\.webp/);
+      await img.evaluate((img: HTMLImageElement) => img.decode());
+      await expect(
+        page.getByRole('button', { name: `Zoom ${item.label}`, exact: true }),
+      ).toBeVisible();
+    }
+    await page.getByRole('tab', { name: 'architecture.svg' }).click();
+    await expect(page.getByRole('tabpanel').locator('svg.media-svg')).toBeVisible();
+    await expect(page.locator('.zoom:visible')).toHaveCount(0);
+    expect(
+      await page.locator('main').evaluate((el) => el.getBoundingClientRect().top + scrollY),
+    ).toBeCloseTo(top);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('.rail')).toHaveCSS('position', 'static');
+    await page.evaluate(() => document.fonts.ready);
+    const pager = await page.locator('.pgr').evaluate((el) => {
+      const count = el.querySelector('span')!;
+      const [prev, next] = Array.from(el.querySelectorAll('a'), (link) =>
+        link.getBoundingClientRect(),
+      );
+      return {
+        lines:
+          count.getBoundingClientRect().height / parseFloat(getComputedStyle(count).lineHeight),
+        gap: next!.left - prev!.right,
+        end: next!.right,
+      };
+    });
+    expect(pager.lines).toBeLessThanOrEqual(2);
+    expect(pager.gap).toBeGreaterThanOrEqual(0);
+    expect(pager.end).toBeLessThanOrEqual(390);
+    expect(
+      await page.evaluate(
+        () =>
+          document.querySelector('.rail')!.getBoundingClientRect().top >=
+          document.querySelector('.pmain')!.getBoundingClientRect().bottom,
+      ),
+    ).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(
+      await page.locator('.schem').evaluate((el) => el.scrollHeight - el.clientHeight),
+    ).toBeLessThanOrEqual(1);
+    expect(await page.locator('.pstage').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(
+      await page.locator('.path a').evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return text.getClientRects().length;
+      }),
+    ).toBe(1);
+    expect(
+      await page
+        .locator('.path a, .pgr a, .pacts .btn, .thumbs button, .rlinks a')
+        .evaluateAll((els) =>
+          els.every(
+            (el) =>
+              Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width) >= 44,
+          ),
+        ),
+    ).toBe(true);
+    await page.locator('.next').scrollIntoViewIfNeeded();
+    expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(
+      await page.locator('main img').evaluateAll(async (imgs: HTMLImageElement[]) =>
+        Promise.all(
+          imgs.map(async (img) => {
+            img.loading = 'eager';
+            await img.decode();
+            return img.naturalWidth > 0;
+          }),
+        ),
+      ),
+    ).toEqual(Array(7).fill(true));
+    expect(errors).toEqual([]);
+  });
+}
+
+test('cyclic links cross the Breeze and Emotiona boundary in both directions', async ({ page }) => {
+  await page.goto('/projects/emotiona/');
+  await page.getByRole('link', { name: 'Previous: Breeze' }).click();
+  await expect(page).toHaveURL(/\/projects\/breeze\/$/);
+  await page.locator('.next a').click();
+  await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+});
+
+for (const theme of ['ink', 'paper']) {
+  test(`thumbnail labels remain readable in every state in ${theme}`, async ({ page }) => {
+    await page.goto('/projects/upshot/');
+    if (theme === 'paper') await page.locator('#theme').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const tab = page.getByRole('tab', { name: 'atlas-board.png' });
+    for (const state of ['inactive', 'hover', 'focus', 'selected']) {
+      if (state === 'hover') await tab.hover();
+      if (state === 'focus') {
+        await page.mouse.move(0, 0);
+        await page.getByRole('tab').first().focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(tab).toBeFocused();
+      }
+      if (state === 'selected') await tab.click();
+      const contrast = await tab.evaluate((el) => {
+        function luminance(rgb: string) {
+          const channels = rgb
+            .match(/\d+/g)!
+            .map((c) => Number(c) / 255)
+            .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+        }
+        const label = getComputedStyle(el.querySelector('.filename')!);
+        const button = getComputedStyle(el);
+        if (label.opacity !== '1' || button.opacity !== '1') return 0;
+        const a = luminance(label.color) + 0.05;
+        const b = luminance(button.backgroundColor) + 0.05;
+        return Math.max(a / b, b / a);
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}
+
+test('Medspread uses the apex host on Home and in both dossier links', async ({ page }) => {
+  const destination = 'https://medspread.io';
+  await page.goto('/projects/medspread/');
+  await expect(page.locator('.pacts .solid')).toHaveAttribute('href', destination);
+  await expect(page.locator('.rlinks a').first()).toHaveAttribute('href', destination);
+  await page.goto('/');
+  await expect(page.locator('main a[href*="medspread.io"]')).toHaveAttribute('href', destination);
+});
+
+for (const [width, height] of [
+  [1280, 720],
+  [390, 844],
+] as const) {
+  test(`zoom magnifies, pans with the keyboard and fits the full image at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/projects/upshot/');
+    const trigger = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    const dialog = page.locator('#lightbox');
+    const image = dialog.getByRole('img');
+    const close = dialog.getByRole('button', { name: 'Close' });
+    const stageWidth = (await trigger.boundingBox())!.width;
+    await trigger.press('Enter');
+    await image.evaluate((el: HTMLImageElement) => el.decode());
+    expect((await image.boundingBox())!.width).toBeGreaterThan(stageWidth);
+    const viewport = dialog.getByRole('region', { name: 'Screenshot' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Fit image' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(viewport).toBeFocused();
+    for (const [key, axis] of [
+      ['ArrowRight', 'scrollLeft'],
+      ['ArrowDown', 'scrollTop'],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expect.poll(() => viewport.evaluate((el, axis) => el[axis], axis)).toBeGreaterThan(0);
+    }
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Zoom in' })).toBeFocused();
+    expect(
+      await viewport.evaluate((el) => [
+        el.scrollWidth - el.clientWidth,
+        el.scrollHeight - el.clientHeight,
+      ]),
+    ).toEqual([0, 0]);
+    const fitted = await image.boundingBox();
+    const ratio = await image.evaluate(
+      (el: HTMLImageElement) => el.naturalWidth / el.naturalHeight,
+    );
+    expect(fitted!.width / fitted!.height).toBeCloseTo(ratio, 2);
+    await page.keyboard.press('Enter');
+    expect((await image.boundingBox())!.width).toBeGreaterThan(stageWidth);
+    expect(
+      await dialog.evaluate((el) => [
+        el.scrollWidth - el.clientWidth,
+        el.scrollHeight - el.clientHeight,
+      ]),
+    ).toEqual([0, 0]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
+}

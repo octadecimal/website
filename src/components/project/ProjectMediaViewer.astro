@@ -1,381 +1,324 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { frameLabel } from '../../lib/projects';
 import ProjectSchematic from '../ProjectSchematic.astro';
 
 export interface Props {
-  projectId: string;
-  name: string;
-  repo: string;
-  layers: CollectionEntry<'projects'>['data']['layers'];
-  media: CollectionEntry<'projects'>['data']['media'];
+  project: CollectionEntry<'projects'>;
 }
 
-const { projectId, name, repo, layers, media } = Astro.props;
-
-const hasMedia = media.length > 0;
-const architectureCaption = `Architecture flow · ${layers.map((layer) => layer.name).join(' → ')}`;
-
-const preparedMedia = await Promise.all(
-  media.map(async (item, index) => {
-    const lightboxImage = await getImage({
-      src: item.src,
-      format: 'webp',
-    });
-
-    return {
-      index,
-      label: item.label,
-      src: item.src,
-      caption: item.caption,
-      objectPosition: item.objectPosition ?? 'left top',
-      lightboxSrc: lightboxImage.src,
-      lightboxWidth: lightboxImage.attributes.width,
-      lightboxHeight: lightboxImage.attributes.height,
-      title: `${repo} / ${item.label}`,
-    };
-  }),
-);
-
-const initialCaption = hasMedia ? (preparedMedia[0]?.caption ?? architectureCaption) : architectureCaption;
-const initialTag = hasMedia ? 'screenshot' : 'vector';
+const { project } = Astro.props;
+const { name, media, layers, repo, accentHex } = project.data;
+const shots = await Promise.all(media.map(async (item, index) => ({
+  ...item,
+  id: String(index),
+  zoom: (await getImage({ src: item.src, format: 'webp' })).src,
+})));
+const visuals = [...shots, {
+  id: 'arch',
+  label: 'architecture.svg',
+  caption: 'Three-layer architecture schematic.',
+}];
 ---
 
-<section class="media-box" data-media-viewer aria-label={`${name} visuals`}>
-  <div class="media-bar">
-    <div class="media-tabs" role="tablist" aria-label="Project visuals">
-      {
-        preparedMedia.map((item) => (
-          <button
-            type="button"
-            class="media-tab"
-            id={`media-tab-${item.index}`}
-            role="tab"
-            aria-selected={item.index === 0 ? 'true' : 'false'}
-            aria-controls={`media-panel-${item.index}`}
-            tabindex={item.index === 0 ? 0 : -1}
-            data-media-tab={String(item.index)}
-            data-caption={item.caption}
-            data-kind="screenshot"
-          >
-            {item.label}
-          </button>
-        ))
-      }
+<section data-media-viewer aria-label={`${name} visuals`}>
+  <figure class="pstage" style={{'--a': accentHex}}>
+    {visuals.map((item, index) => (
+      <div
+        id={`media-panel-${item.id}`}
+        role="tabpanel"
+        aria-labelledby={`media-tab-${item.id}`}
+        hidden={index !== 0}
+        tabindex={'src' in item ? undefined : 0}
+        class="stage"
+      >
+        <div class="frame">
+          <div class="chrome" aria-hidden="true">
+            <i></i><i></i><i></i><span>{'src' in item ? frameLabel(project.data) : 'architecture'}</span>
+          </div>
+          {'src' in item ? (
+            <button
+              type="button"
+              class="zoom"
+              aria-label={`Zoom ${item.label}`}
+              aria-haspopup="dialog"
+              data-src={item.zoom}
+              data-title={`${repo} / ${item.label}`}
+            >
+              <Image
+                src={item.src}
+                alt={item.caption}
+                widths={[640, 960, 1280, 1600]}
+                sizes="(max-width: 820px) calc(100vw - 34px), min(1044px, calc(100vw - 196px))"
+                format="webp"
+                loading={index === 0 ? 'eager' : 'lazy'}
+              />
+            </button>
+          ) : (
+            <ProjectSchematic projectId={project.id} name={name} layers={layers} variant="architecture" />
+          )}
+        </div>
+      </div>
+    ))}
+    <figcaption aria-live="polite">
+      <span id="media-caption">{visuals[0]!.caption}</span>
+      <span id="media-count">1 / {visuals.length}</span>
+    </figcaption>
+  </figure>
+
+  <div class="thumbs" role="tablist" aria-label="Project visuals">
+    {visuals.map((item, index) => (
       <button
         type="button"
-        class="media-tab"
-        id="media-tab-arch"
         role="tab"
-        aria-selected={!hasMedia ? 'true' : 'false'}
-        aria-controls="media-panel-arch"
-        tabindex={!hasMedia ? 0 : -1}
-        data-media-tab="arch"
-        data-caption={architectureCaption}
-        data-kind="vector"
+        aria-label={item.label}
+        aria-selected={index === 0}
+        aria-controls={`media-panel-${item.id}`}
+        id={`media-tab-${item.id}`}
+        tabindex={index === 0 ? 0 : -1}
+        data-caption={item.caption}
       >
-        architecture.svg
+        <span class="ti" aria-hidden="true">
+          {'src' in item ? (
+            <Image src={item.src} alt="" widths={[132, 264]} sizes="132px" format="webp" />
+          ) : (
+            <span class="mini"><i></i><i></i><i></i></span>
+          )}
+        </span>
+        <span class="filename">{item.label.replace(/\.(png|svg)$/, '')}</span>
       </button>
-    </div>
-
-    {
-      hasMedia && (
-        <button
-          type="button"
-          class="media-zoom"
-          id="zoom-btn"
-          aria-label="Zoom screenshot"
-        >
-          <span class="zlbl">zoom </span>⤢
-        </button>
-      )
-    }
+    ))}
   </div>
 
-  <div class="media-stage">
-    {
-      preparedMedia.map((item) => (
-        <div
-          class="media-panel"
-          id={`media-panel-${item.index}`}
-          role="tabpanel"
-          aria-labelledby={`media-tab-${item.index}`}
-          data-media-panel={String(item.index)}
-          hidden={item.index !== 0}
-        >
-          <button
-            type="button"
-            class="media-btn"
-            data-open-lightbox
-            data-lightbox-src={item.lightboxSrc}
-            data-lightbox-title={item.title}
-            data-lightbox-caption={item.caption}
-            aria-label={`Zoom ${item.label}`}
-          >
-            <Image
-              src={item.src}
-              alt={item.caption}
-              widths={[640, 960, 1280, 1600]}
-              sizes="(max-width: 820px) calc(100vw - 42px), min(1118px, calc(100vw - 82px))"
-              format="webp"
-              loading="eager"
-              decoding="async"
-              class="media-img"
-              style={`object-position: ${item.objectPosition}`}
-            />
-          </button>
-        </div>
-      ))
-    }
-
-    <div
-      class="media-panel"
-      id="media-panel-arch"
-      role="tabpanel"
-      aria-labelledby="media-tab-arch"
-      data-media-panel="arch"
-      hidden={hasMedia}
-    >
-      <ProjectSchematic
-        projectId={projectId}
-        name={name}
-        layers={layers}
-        variant="architecture"
-      />
-    </div>
-  </div>
-
-  <div class="media-cap">
-    <span id="media-caption">{initialCaption}</span>
-    <span class="tag" id="media-tag">{initialTag}</span>
-  </div>
+  {shots.length > 0 && (
+    <dialog id="lightbox" aria-labelledby="lb-title" aria-describedby="lb-cap">
+      <div class="viewer">
+        <header>
+          <h2 id="lb-title"></h2>
+          <button type="button" class="btn" id="lb-close">Close</button>
+          <button type="button" class="btn" id="lb-size" aria-controls="lb-media">Fit image</button>
+        </header>
+        <div id="lb-media" role="region" aria-label="Screenshot" tabindex="0"></div>
+        <p id="lb-cap"></p>
+      </div>
+    </dialog>
+  )}
 </section>
 
-{
-  hasMedia && (
-    <div
-      class="lightbox"
-      id="lightbox"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="lb-title"
-      hidden
-    >
-      <div class="lb-box">
-        <div class="lb-head">
-          <span id="lb-title"></span>
-          <button type="button" class="lb-close" id="lb-close" aria-label="Close">
-            ×
-          </button>
-        </div>
-        <div class="lb-media" id="lb-media"></div>
-        <div class="lb-cap" id="lb-cap"></div>
-      </div>
-    </div>
-  )
-}
-
 <style>
-  .media-box {
+  .pstage {
+    margin-top: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
     background: var(--surface);
+  }
+  .pstage .stage {
+    aspect-ratio: 16/8.6;
+    padding: 48px 56px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pstage .frame img {
+    object-position: top center;
+  }
+  .pstage figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    padding: 0 20px;
+    min-height: 52px;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .pstage figcaption span:last-child {
+    font: 400 12px/1 var(--mono);
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .thumbs {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    overflow-x: auto;
+    padding: 2px;
+  }
+  .thumbs button {
+    flex: none;
+    width: 132px;
+    padding: 0;
     border: 1px solid var(--line);
     border-radius: 8px;
     overflow: hidden;
-  }
-
-  .media-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 12px;
-    background: var(--surface-alt);
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
-  }
-
-  .media-tabs {
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    min-width: 0;
-  }
-
-  .media-tab {
-    min-height: 44px;
-    padding: 0 10px;
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    color: var(--muted);
+    background: var(--surface);
     cursor: pointer;
-    white-space: nowrap;
-    font-size: 13px;
+    text-align: left;
   }
-
-  .media-tab:hover {
-    color: var(--strong);
+  .thumbs button:hover {
+    border-color: var(--line-2);
   }
-
-  .media-tab[aria-selected='true'] {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-    font-weight: 600;
+  .thumbs button[aria-selected='true'] {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand);
   }
-
-  .media-zoom {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 10px;
-    background: none;
-    border: 0;
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 12.5px;
-    white-space: nowrap;
-    flex: none;
+  .thumbs .ti {
+    height: 74px;
+    background: var(--surface-2);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
   }
-
-  .media-zoom:hover {
-    color: var(--strong);
-  }
-
-  .media-zoom[hidden],
-  .media-panel[hidden] {
-    display: none;
-  }
-
-  .media-stage {
-    position: relative;
-    background: var(--bg);
-  }
-
-  .media-btn {
-    display: block;
+  .thumbs .ti img {
     width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .thumbs .filename {
+    display: block;
+    padding: 8px 10px;
+    font: 400 11px/1 var(--mono);
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-top: 1px solid var(--line);
+  }
+  .mini {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 70%;
+  }
+  .mini i {
+    height: 11px;
+    border-radius: 2px;
+    border: 1px solid var(--line-2);
+    background: var(--raised);
+  }
+  .thumbs button:not(:hover):not(:focus-visible)[aria-selected='false'] .ti {
+    opacity: 0.72;
+  }
+  .thumbs button:focus-visible,
+  .zoom:focus-visible,
+  .stage:focus-visible {
+    outline-offset: -3px;
+  }
+  .zoom {
+    display: block;
+    flex: 1;
+    min-height: 0;
     padding: 0;
     border: 0;
     background: none;
     cursor: zoom-in;
-    text-align: left;
   }
-
-  .media-img {
-    display: block;
+  .zoom img {
+    height: 100%;
+  }
+  /* Keep the three layers visible when the screenshot aspect ratio is too shallow. */
+  #media-panel-arch {
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    max-height: 520px;
-    object-fit: cover;
-    object-position: left top;
-    background: var(--surface);
+    min-height: 470px;
   }
-
-  .media-cap {
-    display: flex;
-    justify-content: space-between;
+  :global(html:has(#lightbox[open])) {
+    overflow: hidden;
+  }
+  #lightbox {
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    padding: 0;
+    width: 95vw;
+    height: 95dvh;
+    max-width: none;
+    max-height: none;
+  }
+  #lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+  }
+  .viewer {
+    display: grid;
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .viewer header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 12px;
     padding: 10px 16px;
-    border-top: 1px solid var(--line);
-    font-size: 13px;
-    color: var(--muted);
-    background: var(--surface);
   }
-
-  .media-cap .tag {
-    font-size: 12px;
-    color: var(--dim);
-    white-space: nowrap;
-  }
-
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(0, 0, 0, 0.86);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .lightbox[hidden] {
-    display: none;
-  }
-
-  .lb-box {
-    max-width: min(1100px, 96vw);
-    max-height: 92vh;
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .lb-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 14px;
-    background: var(--surface-alt);
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
-    color: var(--primary);
-  }
-
-  .lb-close {
-    min-height: 44px;
-    min-width: 44px;
-    background: none;
-    border: 0;
+  .viewer h2 {
     color: var(--strong);
-    cursor: pointer;
-    font-size: 18px;
-    flex: none;
+    font-size: 16px;
+    overflow-wrap: anywhere;
   }
-
-  .lb-close:hover {
-    color: var(--primary);
+  .viewer p {
+    font-size: 14px;
+    padding: 12px 16px;
+    max-height: 22dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
   }
-
-  .lb-media {
+  #lb-media {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
+    outline-offset: -3px;
   }
-
-  .lb-media :global(img) {
-    display: block;
-    max-height: 76vh;
+  #lb-media :global(img) {
+    flex: none;
+    max-width: none;
+    min-width: 125%;
+    margin: auto;
+  }
+  #lb-media.fit :global(img) {
+    min-width: 0;
     max-width: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    background: #000;
+    max-height: 100%;
   }
-
-  .lb-cap {
-    padding: 10px 14px;
-    font-size: 13px;
-    color: var(--muted);
-    border-top: 1px solid var(--line);
+  @media (max-width: 560px) {
+    .viewer header {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .viewer h2 {
+      grid-column: 1 / -1;
+      font-size: 14px;
+    }
+    .viewer .btn {
+      justify-content: center;
+    }
   }
-
-  @media (max-width: 860px) {
-    .media-zoom .zlbl {
+  @media (max-width: 820px) {
+    .pstage {
+      margin: 24px -20px 0;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+    }
+    .pstage .stage {
+      padding: 20px 16px 0;
+      aspect-ratio: 16/10.4;
+    }
+    .pstage figcaption {
+      padding: 12px 20px;
+      min-height: 0;
+      font-size: 14px;
+    }
+    .pstage figcaption span:last-child {
       display: none;
     }
-
-    .media-cap {
-      flex-wrap: wrap;
-      gap: 6px 12px;
+    .thumbs button {
+      width: 108px;
+    }
+    .thumbs .ti {
+      height: 60px;
     }
   }
 </style>
