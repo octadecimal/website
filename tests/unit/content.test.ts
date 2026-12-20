@@ -120,7 +120,16 @@ describe('project content & site data invariants', () => {
 
   it('enforces exact screenshot counts and verifies every media asset exists on disk', () => {
     for (const project of parsedProjects) {
-      expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
+      if (project.slug === 'emotiona') {
+        expect(project.data.media.map(({ label }) => label)).toEqual([
+          'playtest.png',
+          'optimizer.png',
+          'reels.png',
+          'payout-distribution.png',
+        ]);
+      } else {
+        expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
+      }
     }
 
     const referencedFiles = new Set<string>();
@@ -138,7 +147,7 @@ describe('project content & site data invariants', () => {
       .readdirSync(ASSETS_DIR)
       .filter((f) => f.endsWith('.png'))
       .sort();
-    expect(onDiskPngs).toHaveLength(93);
+    expect(onDiskPngs).toHaveLength(parsedProjects.reduce((total, { data }) => total + data.media.length, 0));
     expect([...referencedFiles].sort()).toEqual(onDiskPngs);
   });
 

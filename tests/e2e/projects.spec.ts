@@ -312,14 +312,22 @@ for (const [index, slug] of slugs.entries()) {
     await expect(page.locator('.rail')).toHaveCSS('position', 'sticky');
     await expect(page.locator('.hdr [aria-current]')).toHaveText('Work');
     const top = await page.locator('main').evaluate((el) => el.getBoundingClientRect().top);
-    await expect(page.getByRole('tab')).toHaveCount(4);
-    await expect(page.locator('.thumbs img')).toHaveCount(3);
-    await expect(page.locator('.thumbs button[aria-selected=false]')).toHaveCount(3);
+    const tabCount = project.media.length + 1;
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(tabCount);
+    await expect(page.locator('.thumbs img')).toHaveCount(project.media.length);
+    await expect(page.getByRole('tab', { selected: false })).toHaveCount(project.media.length);
+    if (slug === 'emotiona') {
+      const order = ['playtest.png', 'optimizer.png', 'reels.png', 'payout-distribution.png', 'architecture.svg'];
+      for (const [index, name] of order.entries()) {
+        await expect(tabs.nth(index)).toHaveAccessibleName(name);
+      }
+    }
     for (const [i, item] of project.media.entries()) {
       const tab = page.getByRole('tab', { name: item.label, exact: true });
       if (i > 0) await tab.click();
       await expect(tab).toHaveAttribute('aria-selected', 'true');
-      await expect(page.locator('#media-count')).toHaveText(`${i + 1} / 4`);
+      await expect(page.locator('#media-count')).toHaveText(`${i + 1} / ${tabCount}`);
       await expect(page.locator('#media-caption')).toHaveText(item.caption);
       const img = page.getByRole('tabpanel').locator('img');
       await expect(img).toHaveAttribute('src', /^\/_astro\/.+\.webp$/);
@@ -333,6 +341,7 @@ for (const [index, slug] of slugs.entries()) {
       ).toBeVisible();
     }
     await page.getByRole('tab', { name: 'architecture.svg' }).click();
+    await expect(page.locator('#media-count')).toHaveText(`${tabCount} / ${tabCount}`);
     await expect(page.getByRole('tabpanel').locator('svg.media-svg')).toBeVisible();
     await expect(page.locator('.zoom:visible')).toHaveCount(0);
     expect(
@@ -399,7 +408,7 @@ for (const [index, slug] of slugs.entries()) {
           }),
         ),
       ),
-    ).toEqual(Array(7).fill(true));
+    ).toEqual(Array(project.media.length * 2 + 1).fill(true)); // Panels, thumbnails, and next card.
     expect(errors).toEqual([]);
   });
 }

@@ -74,7 +74,7 @@ Never hotlink `raw.githubusercontent.com` images at runtime. All project raster 
 
 3. Build behavior:
    - Astro validates every `media[].src` path via `image()` during `astro check` and `astro build`, outputting responsive WebP variants into `dist/_astro/`.
-   - `media[0]` automatically drives the Selected work card when featured, the Full index thumbnail, and the dossier's local `og:image`. The dossier gallery uses all three screenshots in array order and adds an architecture tab.
+   - `media[0]` automatically drives the Selected work card when featured, the Full index thumbnail, and the dossier's local `og:image`. The dossier gallery shows screenshots in array order followed by an architecture tab. Emotiona has four screenshots. Each other dossier has three.
 4. Run `npm run check`, `npm run test:unit` and `npm run build`, then the affected Playwright suites above. When changing screenshot order, captions or labels, check the corresponding gallery expectations in `tests/e2e/projects.spec.ts`.
 
 ## Manual Launch Checklist (Cloudflare Pages Direct Upload & `octadecimal.com` DNS)
