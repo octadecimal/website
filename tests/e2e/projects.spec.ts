@@ -29,7 +29,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     index: '02',
     name: 'Upshot',
     repo: 'octadecimal/upshot',
-    mediaTabs: ['atlas-project.png', 'atlas-board.png', 'capacity.png'],
+    mediaTabs: ['atlas-project.png', 'atlas-board.png', 'atlas-insights.png'],
     liveLabel: 'upshot-plugin.com',
     hasLicense: false,
     prevSlug: 'folkstead',
