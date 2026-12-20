@@ -7,7 +7,7 @@ const slugs = [
   'emotiona',
   'upshot',
   'folkstead',
-  'bloom',
+  'scenerra',
   'medspread',
   'virtue-crew',
   'mle',
@@ -34,6 +34,7 @@ const slugs = [
   'neuralsense',
   'tilebreeze',
   'breeze',
+  'bloom',
 ];
 
 function source(slug: string): ProjectFrontmatter {
@@ -57,7 +58,7 @@ test('centers Folkstead artwork in each dossier gallery panel', async ({ page })
     await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 50%');
   }
 
-  await page.goto('/projects/upshot/');
+  await page.goto('/projects/bloom/');
   await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 0%');
 });
 
@@ -68,10 +69,15 @@ test('centers Folkstead artwork in gallery thumbnails and the next-project previ
     const thumbnail = page.getByRole('tab', { name }).locator('img');
     await expect.soft(thumbnail).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   }
-  await expect(page.locator('.next .frame img')).toHaveCSS('object-fit', 'cover');
+  const preview = page.locator('.next .frame img');
+  await expect(preview).toHaveAttribute('src', /scenerra-scene/);
+  await expect(preview).toHaveCSS('object-fit', 'contain');
+
+  await page.goto('/projects/breeze/');
+  await expect(page.locator('.next a')).toHaveAttribute('href', '/projects/bloom/');
+  await expect(preview).toHaveCSS('object-fit', 'cover');
 
   await page.goto('/projects/upshot/');
-  const preview = page.locator('.next .frame img');
   await expect.soft(preview).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   await expect.soft(preview).toHaveCSS('object-fit', 'contain', { timeout: 1000 });
 
@@ -116,14 +122,35 @@ test('denied copy offers a selected manual command without announcing success', 
 test('Upshot gallery synchronizes captions, tab focus and the layer diagram', async ({ page }) => {
   await page.goto('/projects/upshot/');
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveText(['atlas-project', 'atlas-board', 'atlas-insights', 'architecture']);
+  const names = [
+    'workflow.png',
+    'timeline.png',
+    'companion.png',
+    'questions.png',
+    'plans.png',
+    'chat.png',
+    'architecture.svg',
+  ];
+  const architecture = names.length - 1;
+  const project = source('upshot');
+  await expect(tabs).toHaveText(names.map((name) => name.replace(/\.(png|svg)$/, '')));
+  for (const [index, name] of names.entries()) {
+    const tab = tabs.nth(index);
+    await expect(tab).toHaveAccessibleName(name);
+    if (index < architecture) {
+      await expect(tab.locator('img')).toHaveCSS('object-position', '50% 50%');
+    }
+  }
   await tabs.first().focus();
   for (const [key, index] of [
     ['ArrowRight', 1],
     ['ArrowRight', 2],
-    ['End', 3],
+    ['ArrowRight', 3],
+    ['ArrowRight', 4],
+    ['ArrowRight', 5],
+    ['End', architecture],
     ['Home', 0],
-    ['ArrowLeft', 3],
+    ['ArrowLeft', architecture],
     ['ArrowRight', 0],
   ] as const) {
     await page.keyboard.press(key);
@@ -134,14 +161,14 @@ test('Upshot gallery synchronizes captions, tab focus and the layer diagram', as
       'id',
       (await tabs.nth(index).getAttribute('aria-controls'))!,
     );
-    await expect(page.locator('#media-count')).toHaveText(`${index + 1} / 4`);
+    await expect(page.locator('#media-count')).toHaveText(`${index + 1} / ${names.length}`);
     await expect(page.locator('#media-caption')).toHaveText(
-      source('upshot').media[index]?.caption ?? 'Three-layer architecture schematic.',
+      project.media[index]?.caption ?? 'Three-layer architecture schematic.',
     );
-    if (index === 3) {
+    if (index === architecture) {
       await expect(page.getByRole('tabpanel').locator('svg')).toBeVisible();
       await expect(page.getByRole('tabpanel').getByRole('button')).toHaveCount(0);
-      for (const layer of source('upshot').layers) {
+      for (const layer of project.layers) {
         await expect(page.getByRole('tabpanel')).toContainText(layer.name);
         await expect(page.getByRole('tabpanel')).toContainText(layer.detail);
       }
@@ -155,21 +182,28 @@ test('gallery rotates screenshots every six seconds only while in view', async (
   await page.goto('/projects/upshot/');
   const stage = page.locator('.pstage');
   const selected = page.getByRole('tab', { selected: true });
+  const { media } = source('upshot');
   await expect(stage).not.toBeInViewport();
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('atlas-project.png');
+  await expect(selected).toHaveAccessibleName('workflow.png');
 
   await stage.scrollIntoViewIfNeeded();
   await expect(stage).toBeInViewport();
   await page.clock.runFor(5900);
-  await expect(selected).toHaveAccessibleName('atlas-project.png');
+  await expect(selected).toHaveAccessibleName('workflow.png');
   await page.clock.runFor(250);
-  await expect(selected).toHaveAccessibleName('atlas-board.png');
-  await expect(page.locator('#media-caption')).toHaveText(source('upshot').media[1]!.caption);
+  await expect(selected).toHaveAccessibleName('timeline.png');
+  await expect(page.locator('#media-caption')).toHaveText(media[1]!.caption);
+  for (const [index, name] of ['companion.png', 'questions.png', 'plans.png', 'chat.png'].entries()) {
+    await page.clock.runFor(6000);
+    await expect(selected).toHaveAccessibleName(name);
+    await expect(page.locator('#media-caption')).toHaveText(media[index + 2]!.caption);
+    await expect(page.locator('#media-count')).toHaveText(`${index + 3} / ${media.length + 1}`);
+  }
   await page.clock.runFor(6000);
-  await expect(selected).toHaveAccessibleName('atlas-insights.png');
-  await page.clock.runFor(6000);
-  await expect(selected).toHaveAccessibleName('atlas-project.png');
+  await expect(selected).toHaveAccessibleName('workflow.png');
+  await expect(page.locator('#media-caption')).toHaveText(media[0]!.caption);
+  await expect(page.locator('#media-count')).toHaveText(`1 / ${media.length + 1}`);
   await expect(page.locator('body')).toBeFocused();
 });
 
@@ -201,27 +235,27 @@ test('gallery resumes after hover and stops on focus or manual selection', async
   const selected = page.getByRole('tab', { selected: true });
   await stage.hover();
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('atlas-project.png');
+  await expect(selected).toHaveAccessibleName('workflow.png');
   await page.mouse.move(0, 0);
   await page.clock.runFor(6100);
-  await expect(selected).toHaveAccessibleName('atlas-board.png');
+  await expect(selected).toHaveAccessibleName('timeline.png');
 
-  const zoom = page.getByRole('button', { name: 'Zoom atlas-board.png' });
+  const zoom = page.getByRole('button', { name: 'Zoom timeline.png' });
   await zoom.focus();
   await page.clock.runFor(6500);
   await expect(zoom).toBeFocused();
-  await expect(selected).toHaveAccessibleName('atlas-board.png');
+  await expect(selected).toHaveAccessibleName('timeline.png');
   await page.getByRole('button', { name: 'Play slideshow' }).click();
   await page.clock.runFor(6100);
-  await expect(selected).toHaveAccessibleName('atlas-insights.png');
+  await expect(selected).toHaveAccessibleName('companion.png');
   await page.mouse.move(0, 0);
   await stage.hover();
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('atlas-insights.png');
+  await expect(selected).toHaveAccessibleName('companion.png');
   await page.getByRole('button', { name: 'Pause slideshow' }).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(6500);
-  await expect(selected).toHaveAccessibleName('atlas-insights.png');
+  await expect(selected).toHaveAccessibleName('companion.png');
   await page.getByRole('tab', { name: 'architecture.svg' }).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(6500);
@@ -265,7 +299,7 @@ test.describe('mobile gallery playback', () => {
   test('a vertical touch scroll pauses playback only during the gesture', async ({ page, context }) => {
     await page.clock.install();
     await page.goto('/projects/upshot/');
-    const zoom = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    const zoom = page.getByRole('button', { name: 'Zoom workflow.png' });
     await zoom.scrollIntoViewIfNeeded();
     const { x, y, width, height } = (await zoom.boundingBox())!;
     const centerX = Math.round(x + width / 2);
@@ -277,7 +311,7 @@ test.describe('mobile gallery playback', () => {
     });
     await page.clock.runFor(6100);
     const selected = page.getByRole('tab', { selected: true });
-    await expect(selected).toHaveAccessibleName('atlas-project.png');
+    await expect(selected).toHaveAccessibleName('workflow.png');
     for (const distance of [25, 50, 80]) {
       await client.send('Input.dispatchTouchEvent', {
         type: 'touchMove', touchPoints: [{ x: centerX, y: centerY - distance }],
@@ -286,7 +320,7 @@ test.describe('mobile gallery playback', () => {
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollTop);
     await page.clock.runFor(6100);
-    await expect(selected).toHaveAccessibleName('atlas-board.png');
+    await expect(selected).toHaveAccessibleName('timeline.png');
   });
 });
 
@@ -296,11 +330,11 @@ test('reduced motion keeps the gallery manual', async ({ page }) => {
   await page.goto('/projects/upshot/');
   await page.locator('.pstage').scrollIntoViewIfNeeded();
   await page.clock.runFor(6500);
-  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('atlas-project.png');
+  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('workflow.png');
   await expect(page.getByRole('button', { name: /slideshow/ })).toBeHidden();
-  const board = page.getByRole('tab', { name: 'atlas-board.png' });
-  await board.click();
-  await expect(board).toHaveAttribute('aria-selected', 'true');
+  const timeline = page.getByRole('tab', { name: 'timeline.png' });
+  await timeline.click();
+  await expect(timeline).toHaveAttribute('aria-selected', 'true');
 });
 
 test('a mobile screenshot swipe selects the next image without opening zoom', async ({
@@ -316,7 +350,7 @@ test('a mobile screenshot swipe selects the next image without opening zoom', as
   try {
     const page = await context.newPage();
     await page.goto('/projects/upshot/');
-    const first = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    const first = page.getByRole('button', { name: 'Zoom workflow.png' });
     await first.scrollIntoViewIfNeeded();
     await first.tap();
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -336,10 +370,10 @@ test('a mobile screenshot swipe selects the next image without opening zoom', as
     }
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const dialog = page.getByRole('dialog');
-    await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('atlas-board.png');
+    await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('timeline.png');
     await expect(dialog).toBeHidden();
     await expect(page.locator('#media-panel-0')).toBeHidden();
-    const next = page.getByRole('button', { name: 'Zoom atlas-board.png' });
+    const next = page.getByRole('button', { name: 'Zoom timeline.png' });
     await expect(next).toBeFocused();
     await next.tap();
     await expect(dialog).toBeVisible();
@@ -385,8 +419,8 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
   page,
 }) => {
   await page.goto('/projects/upshot/');
-  await page.getByRole('tab', { name: 'atlas-insights.png' }).click();
-  const trigger = page.getByRole('button', { name: 'Zoom atlas-insights.png' });
+  await page.getByRole('tab', { name: 'questions.png' }).click();
+  const trigger = page.getByRole('button', { name: 'Zoom questions.png' });
   const dialog = page.locator('#lightbox');
   const close = dialog.getByRole('button', { name: 'Close' });
   const theme = await page.locator('html').getAttribute('data-theme');
@@ -394,8 +428,10 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
     if (exit === 'escape') await trigger.press('Enter');
     else await trigger.click();
     await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAccessibleName('octadecimal/upshot / atlas-insights.png');
-    await expect(dialog).toHaveAccessibleDescription(source('upshot').media[2]!.caption);
+    await expect(dialog).toHaveAccessibleName('octadecimal/upshot / questions.png');
+    await expect(dialog).toHaveAccessibleDescription(
+      source('upshot').media.find(({ label }) => label === 'questions.png')!.caption,
+    );
     await expect(close).toBeFocused();
     await dialog.locator('img').evaluate((img: HTMLImageElement) => img.decode());
     for (const key of ['Control+k', '/', 't']) await page.keyboard.press(key);
@@ -416,8 +452,8 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
 for (const [index, slug] of slugs.entries()) {
   test(`${slug} presents its dossier, gallery and exact cyclic destinations`, async ({ page }) => {
     const project = source(slug);
-    const prev = slugs[(index + 29) % 30]!;
-    const next = slugs[(index + 1) % 30]!;
+    const prev = slugs[(index - 1 + slugs.length) % slugs.length]!;
+    const next = slugs[(index + 1) % slugs.length]!;
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('console', (msg) => {
@@ -447,7 +483,7 @@ for (const [index, slug] of slugs.entries()) {
     await expect(page.locator('.path a')).toHaveAttribute('href', '/');
     await expect(page.locator('.path b')).toHaveText(project.name);
     await expect(page.locator('.pgr span')).toHaveText(
-      `${String(index + 1).padStart(2, '0')} / 30`,
+      `${String(index + 1).padStart(2, '0')} / ${slugs.length}`,
     );
     await expect(
       page.getByRole('link', { name: `Previous: ${source(prev).name}`, exact: true }),
@@ -457,7 +493,7 @@ for (const [index, slug] of slugs.entries()) {
     ).toHaveAttribute('href', `/projects/${next}/`);
     await expect(page.locator('.next a')).toHaveAttribute('href', `/projects/${next}/`);
     await expect(page.locator('.next .label')).toHaveText(
-      `Next project · ${source(next).index} / 30`,
+      `Next project · ${source(next).index} / ${slugs.length}`,
     );
     await expect(page.locator('.next p')).toHaveText(source(next).homeTagline);
     await expect(page.locator('.tag')).toHaveText(project.tagline);
@@ -474,7 +510,17 @@ for (const [index, slug] of slugs.entries()) {
     await expect(page.locator('.llist span')).toHaveText(
       project.languages.map((l) => l.percent + '%'),
     );
-    await expect(page.locator('.chips li')).toHaveText(project.stack);
+    const rail = page.locator('.rail');
+    if (slug === 'scenerra') {
+      await expect(rail.getByRole('heading', { name: 'Languages' })).toHaveCount(0);
+      await expect(rail.getByRole('heading', { name: 'Stack' })).toHaveCount(0);
+      await expect(rail.getByRole('heading', { name: 'Design focus' })).toBeVisible();
+      await expect(rail.locator('.chips li')).toHaveText([
+        'Scene composition', 'Art direction', 'Asset variants',
+      ]);
+    } else {
+      await expect(rail.locator('.chips li')).toHaveText(project.stack);
+    }
     if (project.license) await expect(page.locator('.rail')).toContainText(project.license);
     const live = slug === 'quietly' ? undefined : project.liveUrl;
     const links = [live, project.githubUrl, project.demoUrl, project.archiveUrl].filter(Boolean);
@@ -500,24 +546,36 @@ for (const [index, slug] of slugs.entries()) {
     await expect(page.locator('.rail')).toHaveCSS('position', 'sticky');
     await expect(page.locator('.hdr [aria-current]')).toHaveText('Work');
     const top = await page.locator('main').evaluate((el) => el.getBoundingClientRect().top);
-    await expect(page.getByRole('tab')).toHaveCount(4);
-    await expect(page.locator('.thumbs img')).toHaveCount(3);
-    await expect(page.locator('.thumbs button[aria-selected=false]')).toHaveCount(3);
+    const tabCount = project.media.length + 1;
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(tabCount);
+    await expect(page.locator('.thumbs img')).toHaveCount(project.media.length);
+    await expect(page.getByRole('tab', { selected: false })).toHaveCount(project.media.length);
+    if (slug === 'emotiona') {
+      const order = ['playtest.png', 'optimizer.png', 'reels.png', 'payout-distribution.png', 'architecture.svg'];
+      for (const [index, name] of order.entries()) {
+        await expect(tabs.nth(index)).toHaveAccessibleName(name);
+      }
+    }
     for (const [i, item] of project.media.entries()) {
       const tab = page.getByRole('tab', { name: item.label, exact: true });
       if (i > 0) await tab.click();
       await expect(tab).toHaveAttribute('aria-selected', 'true');
-      await expect(page.locator('#media-count')).toHaveText(`${i + 1} / 4`);
+      await expect(page.locator('#media-count')).toHaveText(`${i + 1} / ${tabCount}`);
       await expect(page.locator('#media-caption')).toHaveText(item.caption);
       const img = page.getByRole('tabpanel').locator('img');
       await expect(img).toHaveAttribute('src', /^\/_astro\/.+\.webp$/);
       await expect(img).toHaveAttribute('srcset', /\.webp/);
       await img.evaluate((img: HTMLImageElement) => img.decode());
+      if (item.objectPosition === '50% 50%') {
+        await expect(img).toHaveCSS('object-position', '50% 50%');
+      }
       await expect(
         page.getByRole('button', { name: `Zoom ${item.label}`, exact: true }),
       ).toBeVisible();
     }
     await page.getByRole('tab', { name: 'architecture.svg' }).click();
+    await expect(page.locator('#media-count')).toHaveText(`${tabCount} / ${tabCount}`);
     await expect(page.getByRole('tabpanel').locator('svg.media-svg')).toBeVisible();
     await expect(page.locator('.zoom:visible')).toHaveCount(0);
     expect(
@@ -584,15 +642,15 @@ for (const [index, slug] of slugs.entries()) {
           }),
         ),
       ),
-    ).toEqual(Array(7).fill(true));
+    ).toEqual(Array(project.media.length * 2 + 1).fill(true)); // Panels, thumbnails, and next card.
     expect(errors).toEqual([]);
   });
 }
 
-test('cyclic links cross the Breeze and Emotiona boundary in both directions', async ({ page }) => {
+test('cyclic links cross the Bloom and Emotiona boundary in both directions', async ({ page }) => {
   await page.goto('/projects/emotiona/');
-  await page.getByRole('link', { name: 'Previous: Breeze' }).click();
-  await expect(page).toHaveURL(/\/projects\/breeze\/$/);
+  await page.getByRole('link', { name: 'Previous: Bloom' }).click();
+  await expect(page).toHaveURL(/\/projects\/bloom\/$/);
   await page.locator('.next a').click();
   await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
 });
@@ -602,7 +660,7 @@ for (const theme of ['ink', 'paper']) {
     await page.goto('/projects/upshot/');
     if (theme === 'paper') await page.locator('#theme').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    const tab = page.getByRole('tab', { name: 'atlas-board.png' });
+    const tab = page.getByRole('tab', { name: 'timeline.png' });
     for (const state of ['inactive', 'hover', 'focus', 'selected']) {
       if (state === 'hover') await tab.hover();
       if (state === 'focus') {
@@ -650,7 +708,7 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/projects/upshot/');
-    const trigger = page.getByRole('button', { name: 'Zoom atlas-project.png' });
+    const trigger = page.getByRole('button', { name: 'Zoom workflow.png' });
     const dialog = page.locator('#lightbox');
     const image = dialog.getByRole('img');
     const close = dialog.getByRole('button', { name: 'Close' });

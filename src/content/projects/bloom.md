@@ -1,5 +1,5 @@
 ---
-index: "04"
+index: "31"
 name: "Bloom"
 repo: "octadecimal/bloom"
 defaultBranch: "main"

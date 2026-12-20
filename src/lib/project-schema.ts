@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { publicSite } from './projects';
+import { DESIGN_STATUS, publicSite } from './projects';
 
 const publicUrl = z.string().url().refine(
   (value) => Boolean(publicSite(value)),
@@ -53,8 +53,9 @@ export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TI
       peekCaption: z.string().min(1),
       primaryLanguage: z.string().min(1),
       languageColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-      languages: z.array(languageShareSchema).min(1),
-      stack: z.array(z.string().min(1)).min(1),
+      languages: z.array(languageShareSchema),
+      stack: z.array(z.string().min(1)),
+      designFocus: z.array(z.string().min(1)).min(1).optional(),
       homeStack: z.array(z.string().min(1)).min(1),
       highlights: z.array(z.string().min(1)).min(1),
       layers: z.array(projectLayerSchema).length(3),
@@ -73,11 +74,17 @@ export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TI
       accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     })
     .refine(
-      (data) => data.languages.reduce((sum, lang) => sum + lang.percent, 0) === 100,
+      (data) =>
+        (data.status === DESIGN_STATUS && data.languages.length === 0) ||
+        data.languages.reduce((sum, lang) => sum + lang.percent, 0) === 100,
       {
         message: 'languages percentages must sum to 100',
         path: ['languages'],
       },
+    )
+    .refine(
+      (data) => data.status === DESIGN_STATUS ? data.designFocus !== undefined : data.stack.length > 0,
+      { message: 'Expected design focus for an in-design project or a stack for other projects' },
     );
 }
 

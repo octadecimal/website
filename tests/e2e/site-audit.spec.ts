@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { parse } from 'yaml';
+import type { ProjectFrontmatter } from '../../src/lib/project-schema';
 
 const SITE_ORIGIN = 'https://octadecimal.com';
 
@@ -37,6 +39,7 @@ const CANONICAL_ROUTES = [
   '/projects/neuralsense/',
   '/projects/tilebreeze/',
   '/projects/breeze/',
+  '/projects/scenerra/',
 ] as const;
 
 const THEMES = ['ink', 'paper'] as const;
@@ -48,6 +51,15 @@ const DIST_DIR = path.resolve(process.cwd(), 'dist');
 function routeToDistHtmlPath(route: string): string {
   const clean = route.replace(/^\/+/, '').replace(/\/+$/, '');
   return clean ? path.join(DIST_DIR, clean, 'index.html') : path.join(DIST_DIR, 'index.html');
+}
+
+function dossierTabCount(route: string): number {
+  if (!route.startsWith('/projects/')) return 0;
+
+  const slug = route.split('/')[2];
+  const markdown = fs.readFileSync(path.join('src', 'content', 'projects', `${slug}.md`), 'utf8');
+  const { media }: Pick<ProjectFrontmatter, 'media'> = parse(markdown.split(/^---\s*$/m)[1]!);
+  return media.length + 1; // Architecture follows the authored screenshots.
 }
 
 function attachTrackers(page: Page, expectedMissingPath?: string) {
@@ -75,8 +87,8 @@ function attachTrackers(page: Page, expectedMissingPath?: string) {
   return { consoleErrors, pageErrors, rawGithubRequests };
 }
 
-test.describe('site-wide 32-route integration audit', () => {
-  test('all 32 canonical routes return 200 with zero errors, loaded local images, and zero raw.githubusercontent.com requests', async ({
+test.describe('site-wide 33-route integration audit', () => {
+  test('all 33 canonical routes return 200 with zero errors, loaded local images, and zero raw.githubusercontent.com requests', async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -191,6 +203,7 @@ test.describe('site-wide 32-route integration audit', () => {
       await filter.click();
       await expect(filter).toHaveAttribute('aria-pressed', 'true');
       await expect(index.getByRole('link', { name: /Upshot/ })).toHaveCount(0);
+      await expect(index.getByRole('link', { name: /Scenerra/ })).toBeVisible();
       await index.getByRole('link', { name: /Emotiona/ }).click();
       await checkArrival('/projects/emotiona/');
 
@@ -229,7 +242,7 @@ test.describe('site-wide 32-route integration audit', () => {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
       const index = page.getByRole('region', { name: 'Full index' });
-      await expect(index.getByRole('link')).toHaveCount(30);
+      await expect(index.getByRole('link')).toHaveCount(31);
       await expect(index.getByRole('group', { name: 'Filter by domain' })).toBeHidden();
       await index.getByRole('link', { name: /Emotiona/ }).click();
       await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
@@ -251,10 +264,11 @@ test.describe('site-wide 32-route integration audit', () => {
       await page.goto(route);
       await page.keyboard.press('/');
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByRole('link')).toHaveCount(30);
-      await dialog.getByRole('textbox').fill('emotiona');
-      await dialog.getByRole('link').first().click();
-      await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+      await expect(dialog.getByRole('link')).toHaveCount(31);
+      await dialog.getByRole('textbox').fill('scenerra');
+      await expect(dialog.getByRole('link')).toHaveCount(1);
+      await dialog.getByRole('link').click();
+      await expect(page).toHaveURL(/\/projects\/scenerra\/$/);
     }
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
@@ -368,7 +382,7 @@ test.describe('site-wide 32-route integration audit', () => {
       expect(ogResponse.status(), `Served og:image ${ogAssetPathname}`).toBe(200);
     }
 
-    // All 32 canonical routes have unique titles and descriptions
+    // All canonical routes have unique titles and descriptions
     expect(titles.size).toBe(CANONICAL_ROUTES.length);
     expect(descriptions.size).toBe(CANONICAL_ROUTES.length);
 
@@ -389,7 +403,7 @@ test.describe('site-wide 32-route integration audit', () => {
     const sitemapIndexRes = await request.get('/sitemap-index.xml');
     expect(sitemapIndexRes.status()).toBe(200);
 
-    // dist/sitemap-0.xml and served /sitemap-0.xml list all 32 canonical routes and exclude /404 and /archive/
+    // dist/sitemap-0.xml and served /sitemap-0.xml list all canonical routes and exclude /404 and /archive/
     const sitemapZeroPath = path.join(DIST_DIR, 'sitemap-0.xml');
     expect(fs.existsSync(sitemapZeroPath)).toBe(true);
     const sitemapZeroXml = fs.readFileSync(sitemapZeroPath, 'utf8');
@@ -446,7 +460,7 @@ test.describe('site-wide 32-route integration audit', () => {
             [header.getByRole('navigation', { name: 'Sections' }).getByRole('link'), 2],
             [header.getByRole('button', { name: 'Switch theme' }), 1],
             [header.getByRole('button', { name: 'Search projects' }), 1],
-            [main.getByRole('tab'), dossier ? 4 : 0],
+            [main.getByRole('tab'), dossierTabCount(route)],
             [main.locator('.zoom:visible'), dossier ? 1 : 0],
             [main.getByRole('group', { name: 'Filter by domain' }).getByRole('button'), route === '/' ? 5 : 0],
             [main.getByRole('navigation', { name: 'Adjacent projects' }).getByRole('link'), dossier ? 2 : 0],

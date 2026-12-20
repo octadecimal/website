@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { frameLabel, publicSite, statusKind } from '../../src/lib/projects';
+import { frameLabel, projectStats, publicSite, statusKind } from '../../src/lib/projects';
 import { PROFILE } from '../../src/data/site';
 import { projectFrontmatterSchema } from '../../src/lib/project-schema';
 
@@ -48,8 +48,8 @@ describe('project content & site data invariants', () => {
     return { slug, filePath, data };
   });
 
-  it('validates all 30 project markdown files against projectFrontmatterSchema', () => {
-    expect(parsedProjects).toHaveLength(30);
+  it('validates all 31 project markdown files against projectFrontmatterSchema', () => {
+    expect(parsedProjects).toHaveLength(31);
 
     const indices = parsedProjects.map((p) => p.data.index).sort();
     expect(indices).toEqual([
@@ -83,6 +83,7 @@ describe('project content & site data invariants', () => {
       '28',
       '29',
       '30',
+      '31',
     ]);
   });
 
@@ -119,7 +120,25 @@ describe('project content & site data invariants', () => {
 
   it('enforces exact screenshot counts and verifies every media asset exists on disk', () => {
     for (const project of parsedProjects) {
-      expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
+      if (project.slug === 'emotiona') {
+        expect(project.data.media.map(({ label }) => label)).toEqual([
+          'playtest.png',
+          'optimizer.png',
+          'reels.png',
+          'payout-distribution.png',
+        ]);
+      } else if (project.slug === 'upshot') {
+        expect(project.data.media.map(({ label }) => label)).toEqual([
+          'workflow.png',
+          'timeline.png',
+          'companion.png',
+          'questions.png',
+          'plans.png',
+          'chat.png',
+        ]);
+      } else {
+        expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
+      }
     }
 
     const referencedFiles = new Set<string>();
@@ -137,15 +156,55 @@ describe('project content & site data invariants', () => {
       .readdirSync(ASSETS_DIR)
       .filter((f) => f.endsWith('.png'))
       .sort();
-    expect(onDiskPngs).toHaveLength(90);
+    expect(onDiskPngs).toHaveLength(parsedProjects.reduce((total, { data }) => total + data.media.length, 0));
     expect([...referencedFiles].sort()).toEqual(onDiskPngs);
   });
 
-  it('verifies every project language breakdown sums to 100%', () => {
+  it('allows a design dossier to omit implementation language shares and use design focus chips', () => {
+    const example = parsedProjects[0]!.data;
+    const design = {
+      ...example,
+      status: 'in design',
+      languages: [],
+      stack: [],
+      designFocus: ['Art direction'],
+    };
+    expect(projectFrontmatterSchema.safeParse(design).success).toBe(true);
+    expect(projectFrontmatterSchema.safeParse({ ...design, status: 'active' }).success).toBe(false);
+    expect(projectFrontmatterSchema.safeParse({ ...design, designFocus: [] }).success).toBe(false);
+    expect(projectFrontmatterSchema.safeParse({
+      ...design,
+      languages: [{ name: 'TypeScript', percent: 50, color: '#3178c6' }],
+    }).success).toBe(false);
+  });
+
+  it('verifies every populated project language breakdown sums to 100%', () => {
     for (const project of parsedProjects) {
+      if (project.data.status === 'in design' && project.data.languages.length === 0) continue;
       const total = project.data.languages.reduce((acc, lang) => acc + lang.percent, 0);
       expect(total, `${project.slug} languages should sum to 100`).toBe(100);
     }
+  });
+
+  it('publishes Scenerra as a design dossier with three centered studies', () => {
+    const scenerra = parsedProjects.find(({ slug }) => slug === 'scenerra')!.data;
+    expect(scenerra).toMatchObject({
+      index: '04',
+      year: '2026',
+      categorySlug: 'games-math',
+      status: 'in design',
+      primaryLanguage: 'Design',
+      languages: [],
+      githubUrl: 'https://github.com/octadecimal/scenerra',
+    });
+    expect(scenerra.liveUrl).toBeUndefined();
+    expect(scenerra.media.map(({ label, src, objectPosition }) =>
+      [label, path.basename(src), objectPosition],
+    )).toEqual([
+      ['scene.png', 'scenerra-scene.png', '50% 50%'],
+      ['direction.png', 'scenerra-direction.png', '50% 50%'],
+      ['assets.png', 'scenerra-assets.png', '50% 50%'],
+    ]);
   });
 
   it('orders the selected eight and Homespace, with validated timeline facts', () => {
@@ -154,7 +213,7 @@ describe('project content & site data invariants', () => {
       'emotiona',
       'upshot',
       'folkstead',
-      'bloom',
+      'scenerra',
       'medspread',
       'virtue-crew',
       'mle',
@@ -162,9 +221,8 @@ describe('project content & site data invariants', () => {
       'homespace',
     ]);
     expect(ordered[7]?.data.status).toBe('v4 model');
-    const years = ordered.map(({ data }) => Number(data.year));
-    expect([Math.min(...years), Math.max(...years)]).toEqual([2009, 2026]);
-    expect(new Set(ordered.map(({ data }) => data.primaryLanguage)).size).toBe(7);
+    expect(ordered.at(-1)?.slug).toBe('bloom');
+    expect(projectStats(ordered)).toEqual({ count: 31, firstYear: 2009, lastYear: 2026, languages: 7 });
   });
 
   it('verifies site profile and strict exclusions across site data', () => {
