@@ -46,12 +46,36 @@ const command = 'git clone https://github.com/octadecimal/upshot.git';
 test('centers Folkstead artwork in each dossier gallery panel', async ({ page }) => {
   await page.setViewportSize({ width: 821, height: 900 });
   await page.goto('/projects/folkstead/');
-  for (const name of ['meetup.png', 'chat.png', 'dashboard.png']) {
+  const images = ['dashboard.png', 'meetup.png', 'chat.png'];
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveCount(images.length + 1);
+  for (const [index, name] of [...images, 'architecture.svg'].entries()) {
+    await expect(tabs.nth(index)).toHaveAccessibleName(name);
+  }
+  for (const name of images) {
     await page.getByRole('tab', { name }).click();
     await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 50%');
   }
 
   await page.goto('/projects/upshot/');
+  await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 0%');
+});
+
+test('centers Folkstead artwork in gallery thumbnails and the next-project preview', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 900 });
+  await page.goto('/projects/folkstead/');
+  for (const name of ['dashboard.png', 'meetup.png', 'chat.png']) {
+    const thumbnail = page.getByRole('tab', { name }).locator('img');
+    await expect.soft(thumbnail).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
+  }
+  await expect(page.locator('.next .frame img')).toHaveCSS('object-fit', 'cover');
+
+  await page.goto('/projects/upshot/');
+  const preview = page.locator('.next .frame img');
+  await expect.soft(preview).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
+  await expect.soft(preview).toHaveCSS('object-fit', 'contain', { timeout: 1000 });
+
+  await page.goto('/projects/ww-daybed/');
   await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 0%');
 });
 

@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { frameLabel } from '../../lib/projects';
+import { centeredArtworkStyle, frameLabel } from '../../lib/projects';
 import ProjectSchematic from '../ProjectSchematic.astro';
 
 export interface Props {
@@ -53,7 +53,7 @@ const visuals = [...shots, {
                 sizes="(max-width: 820px) calc(100vw - 34px), min(1044px, calc(100vw - 196px))"
                 format="webp"
                 loading={index === 0 ? 'eager' : 'lazy'}
-                style={item.objectPosition === '50% 50%' ? 'object-position: 50% 50%' : undefined}
+                style={centeredArtworkStyle(item.objectPosition)}
               />
             </button>
           ) : (
@@ -82,7 +82,14 @@ const visuals = [...shots, {
       >
         <span class="ti" aria-hidden="true">
           {'src' in item ? (
-            <Image src={item.src} alt="" widths={[132, 264]} sizes="132px" format="webp" />
+            <Image
+              src={item.src}
+              alt=""
+              widths={[132, 264]}
+              sizes="132px"
+              format="webp"
+              style={centeredArtworkStyle(item.objectPosition)}
+            />
           ) : (
             <span class="mini"><i></i><i></i><i></i></span>
           )}

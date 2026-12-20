@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { statusKind } from '../../lib/projects';
+import { centeredArtworkStyle, statusKind } from '../../lib/projects';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -19,7 +19,7 @@ const shot = data.media[0];
         alt=""
         widths={[72, 144, 216]}
         sizes="(max-width: 820px) 72px, 64px"
-        style={shot.objectPosition === '50% 50%' ? 'object-position: 50% 50%' : undefined}
+        style={centeredArtworkStyle(shot.objectPosition)}
       />
     )}
   </span>
