@@ -5,12 +5,10 @@ import { expect, test } from '@playwright/test';
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
 test.describe('retired /archive/ redirect configuration', () => {
-  test('omits dist/archive/index.html and ships Cloudflare Pages 301 redirects to /#catalog', () => {
+  test('omits dist/archive/index.html and ships Cloudflare Pages 301 redirects to /', () => {
     expect(fs.existsSync(path.join(DIST_DIR, 'archive', 'index.html'))).toBe(false);
-
     const redirectsPath = path.join(DIST_DIR, '_redirects');
     expect(fs.existsSync(redirectsPath)).toBe(true);
-
     const lines = fs
       .readFileSync(redirectsPath, 'utf8')
       .split(/\r?\n/)
@@ -22,67 +20,98 @@ test.describe('retired /archive/ redirect configuration', () => {
 });
 
 test.describe('/about/ page', () => {
-  test('renders man header, bio, 4 focus areas, core stack, elsewhere links, and dylanheyes.com handoff', async ({
-    page,
-  }) => {
-    const consoleErrors: string[] = [];
-    const pageErrors: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text());
+  test('shows the approved profile, biography, focus areas, stack and résumé links', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
     });
-    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('pageerror', (error) => errors.push(error.message));
 
-    const response = await page.goto('/about/');
-    expect(response?.status()).toBe(200);
+    expect((await page.goto('/about/'))?.status()).toBe(200);
+    const main = page.getByRole('main');
 
-    await expect(page.locator('#hero-name')).toHaveText('Dylan Heyes');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('Dylan Heyes');
     await expect(page.locator('nav a[aria-current="page"]')).toHaveText('About');
-    await expect(page.locator('.man-bar')).toContainText('OCTADECIMAL(1)');
-    await expect(page.locator('.man-bar')).toContainText('LAS VEGAS, NV');
+    await expect(main.locator('.role')).toHaveText('Principal Software Architect & hands-on engineer');
+    await expect(main.locator('dt')).toHaveText([
+      'Based in', 'Programming since', 'Professional', 'Casino iGaming', 'GitHub', 'LinkedIn',
+    ]);
+    await expect(main.locator('dd').filter({ hasNot: page.getByRole('link') })).toHaveText([
+      'Las Vegas, NV', '1998, self-taught', '18 years', '16 years',
+    ]);
+    await expect(main.locator('.big')).toHaveText(
+      'Building platforms, developer tools, deterministic game engines, and parametric furniture.',
+    );
+    await expect(main.locator('.bio p')).toHaveText([
+      "I'm self-taught. I started programming in 1998 and have built software professionally for 18 years, 16 of them in casino iGaming, including Principal Architect and Lead Game Developer roles at MahiGaming (Games Global).",
+      'There I designed organization-wide game platforms, custom engines, visual node-graph editors, and shared runtimes shipping 100+ regulated titles.',
+      'Outside of work I build independent community apps, multi-agent coding tools, deterministic Rust slot-math studios, parametric woodworking furniture, and pizza from scratch.',
+    ]);
+    await expect(main.locator('.focus li strong')).toHaveText([
+      'Platforms & Communities', 'AI Developer Tooling', 'Deterministic Game Math & Engines',
+      'Parametric CAD & Woodworking',
+    ]);
+    await expect(main.locator('.focus .no')).toHaveText(['01', '02', '03', '04']);
+    await expect(main.locator('.stack-item')).toHaveText([
+      'TypeScript', 'React', 'Rust', 'C#', 'Python', 'NestJS', 'Unity', 'Blender',
+    ]);
+    await expect(main.locator('.stackline i')).toHaveText(Array<string>(7).fill('/'));
+    await expect(main.getByRole('heading', { name: 'Full work history, patents & printable résumé' })).toBeVisible();
+    await expect(main.locator('.handoff p')).toHaveText(
+      'Work history, patent details, and PDF/DOCX downloads live at dylanheyes.com.',
+    );
+    await expect(page.locator('body')).not.toContainText(/120\s*m|million rounds/i);
+    const metadata = await page.locator('meta[content]').evaluateAll(
+      (tags) => tags.map((tag) => tag.getAttribute('content')).join(' '),
+    );
+    expect(metadata).not.toMatch(/120\s*m|million rounds/i);
 
-    await expect(page.locator('.focus-card')).toHaveCount(4);
-    await expect(page.locator('.stack-chips li')).toHaveCount(8);
-
-    const elsewhere = page.locator('.elsewhere-list a');
-    await expect(elsewhere).toHaveCount(3);
-    await expect(page.locator('.elsewhere-list')).toContainText('GitHub');
-    await expect(page.locator('.elsewhere-list')).toContainText('LinkedIn');
-    await expect(page.locator('.elsewhere-list')).toContainText('dylanheyes.com');
-
-    const handoffLink = page.locator('.resume-handoff a.handoff-cta');
-    await expect(handoffLink).toHaveAttribute('href', 'https://www.dylanheyes.com');
-
-    expect(consoleErrors).toEqual([]);
-    expect(pageErrors).toEqual([]);
-  });
-
-  test('supports sticky navigation and zero horizontal overflow on desktop and mobile', async ({
-    page,
-  }) => {
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 390, height: 844 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await page.goto('/about/');
-
-      const initial = await page.evaluate(() => {
-        const hero = document.getElementById('hero-name')!;
-        return {
-          heroBottom: Math.round(hero.getBoundingClientRect().bottom + window.scrollY),
-          overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        };
-      });
-      expect(initial.overflowX).toBeLessThanOrEqual(0);
-
-      await page.evaluate((y) => window.scrollTo(0, y), initial.heroBottom + 60);
-      expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
-      await expect(page.locator('.hdr .wrap')).toHaveCSS('height', viewport.width > 820 ? '60px' : '56px');
-
-      const stuckOverflowX = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(stuckOverflowX).toBeLessThanOrEqual(0);
+    for (const [name, url] of [
+      ['octadecimal', 'https://github.com/octadecimal'],
+      ['in/dylanheyes', 'https://www.linkedin.com/in/dylanheyes/'],
+      ['Résumé', 'https://www.dylanheyes.com'],
+      ['Open résumé', 'https://www.dylanheyes.com'],
+    ] as const) {
+      const link = main.getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', url);
+      await link.focus();
+      await expect(link).toHaveCSS('outline-style', 'solid');
+      await expect(link).toHaveCSS('outline-width', '2px');
     }
+
+    expect(errors).toEqual([]);
   });
+
+  for (const theme of ['ink', 'paper'] as const) {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      test(`keeps the ${theme} layout within ${viewport.width}px throughout the About page`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.addInitScript((value) => localStorage.setItem('octadecimal-theme', value), theme);
+        await page.goto('/about/');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+        const profile = page.locator('.aside');
+        const desktop = viewport.width === 1440;
+        await expect(profile).toHaveCSS('position', desktop ? 'sticky' : 'static');
+        const background = page.getByRole('heading', { name: 'Background' });
+        const stack = page.getByRole('heading', { name: 'Core stack' });
+        const handoff = page.getByRole('link', { name: 'Open résumé', exact: true });
+
+        for (const section of [background, stack, handoff]) {
+          await section.scrollIntoViewIfNeeded();
+          expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+          await expect(section).toBeInViewport();
+        }
+
+        await page.evaluate(() => window.scrollTo(0, 360));
+        if (desktop) {
+          expect((await profile.boundingBox())?.y).toBe(96);
+        } else {
+          expect((await profile.boundingBox())?.y).toBeLessThan(0);
+          expect((await page.locator('.stackline').boundingBox())?.height).toBeGreaterThan(30);
+        }
+      });
+    }
+  }
 });
