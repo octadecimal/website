@@ -27,6 +27,19 @@ const years = {
 };
 const path = (id: string) => `/projects/${id}/`;
 
+test('centers Folkstead artwork in the selected card and index thumbnail', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  for (const [slug, position] of [['folkstead', '50% 50%'], ['upshot', '0% 0%']] as const) {
+    const href = `[href="${path(slug)}"]`;
+    await expect(page.locator('.card').filter({ has: page.locator(`a${href}`) }).locator('.frame img'))
+      .toHaveCSS('object-position', position);
+    await expect(page.locator(`a.row${href} .th img`))
+      .toHaveCSS('object-position', position);
+  }
+});
+
 test('introduces Dylan and separates career length from project statistics', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');

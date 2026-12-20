@@ -21,7 +21,15 @@ const sizes = `(max-width: 820px) calc(100vw - 82px), ${tabletSize}${lead ? '635
 
 <article class:list={['card', { lead, sm: small }]}>
   <ProjectFrame project={data}>
-    {shot && <Image src={shot.src} alt={shot.caption} widths={[360, 540, 720, 1080, 1440]} {sizes} />}
+    {shot && (
+      <Image
+        src={shot.src}
+        alt={shot.caption}
+        widths={[360, 540, 720, 1080, 1440]}
+        {sizes}
+        style={shot.objectPosition === '50% 50%' ? 'object-position: 50% 50%' : undefined}
+      />
+    )}
   </ProjectFrame>
   <div class="cbody">
     <div class="cmeta">

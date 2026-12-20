@@ -43,6 +43,18 @@ function source(slug: string): ProjectFrontmatter {
 
 const command = 'git clone https://github.com/octadecimal/upshot.git';
 
+test('centers Folkstead artwork in each dossier gallery panel', async ({ page }) => {
+  await page.setViewportSize({ width: 821, height: 900 });
+  await page.goto('/projects/folkstead/');
+  for (const name of ['meetup.png', 'chat.png', 'dashboard.png']) {
+    await page.getByRole('tab', { name }).click();
+    await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 50%');
+  }
+
+  await page.goto('/projects/upshot/');
+  await expect(page.getByRole('tabpanel').locator('img')).toHaveCSS('object-position', '50% 0%');
+});
+
 test('denied copy offers a selected manual command without announcing success', async ({
   page,
 }) => {
