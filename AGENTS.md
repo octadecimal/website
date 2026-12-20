@@ -10,23 +10,24 @@
   - List ready slices: `npm run upshot -- plans ready`
 - The root `package.json` `scripts.upshot` entry is the sole Upshot pin and must use a full 40-character commit SHA; never copy the SHA into other files.
 - Repository map:
-  - `src/pages/` — static Astro routes (`/`, `/about/`, `/projects/[slug]/`, `/404`).
-  - `src/components/` — page-scoped (`home/`, `project/`) and shared Astro components.
+  - `src/pages/` — 32 canonical Astro routes (`/`, `/about/` and 30 `/projects/[slug]/` dossiers), plus `404.html`.
+  - `src/components/` — page-scoped (`home/`, `project/`) and shared search, frame, diagram and badge components. `src/layouts/BaseLayout.astro` owns the header, footer and theme initialization.
   - `src/content/projects/` and `src/lib/project-schema.ts` — project dossiers and frontmatter validation schema.
   - `src/assets/projects/` — local bundled project images.
-  - `src/scripts/` — minimal client-side scripts for interactive terminal/dossier behavior.
-  - `src/styles/` — design tokens (`tokens.css`) and shared row styles (`index-rows.css`).
-  - `src/data/site.ts` and `src/lib/commands.ts` — site-wide metadata and command definitions.
-  - `public/_headers` and `public/_redirects` — Cloudflare Pages edge caching/security/`noindex` headers and `/archive` → `/#catalog` 301 redirects.
+  - `src/scripts/` — `shell.ts` for search and theme shortcuts (`/` and `t`), `home-index.ts` for domain filtering, and `project-dossier.ts` for gallery, zoom and copy controls.
+  - `src/styles/` — design tokens (`tokens.css`) and Full index row styles (`index-rows.css`).
+  - `src/data/site.ts`, `src/lib/projects.ts` and `src/lib/search.ts` — site metadata, ordered project data and search matching.
+  - `public/_headers` and `public/_redirects` — Cloudflare Pages edge caching/security/`noindex` headers and HTTP 301 redirects from both `/archive` and `/archive/` to `/`.
 
 ## Implementation
 
 - Build as a static Astro 5 site targeting Cloudflare Pages (`dist/`). Keep pages static with zero or minimal client-side JavaScript; prefer semantic HTML and CSS over client scripts unless interaction genuinely requires JS, and never assume a Node or SSR runtime.
 - Write TypeScript in `src/` and `tests/` following [tsconfig.json](tsconfig.json) (`astro/tsconfigs/strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitOverride`). Validate external or content inputs at trust boundaries (`src/lib/project-schema.ts`, URL/query parameters) before using them as application types.
-- Use [tokens.css](src/styles/tokens.css) for colors, spacing, and typography, and keep fonts bundled locally (`@fontsource/inter`, `@fontsource/jetbrains-mono`) rather than loading external font CDNs.
-- Preserve accessibility and keyboard UX across terminal-dossier interactions: use semantic landmarks/controls, maintain keyboard navigation and visible focus states, respect color contrast, and honor `prefers-reduced-motion`.
+- Use [tokens.css](src/styles/tokens.css) for colors, spacing, and typography, and keep variable Inter bundled locally (`@fontsource-variable/inter`).
+- Preserve accessibility and keyboard UX across the shared shell, index and dossiers: use semantic landmarks/controls, maintain keyboard navigation and visible focus states, respect color contrast, and honor `prefers-reduced-motion`.
 - Keep project dossier copy, tech stacks, metrics, and links in `src/content/projects/*.md` and `src/data/site.ts` grounded in the actual repositories—never invent claims.
-- Never introduce runtime image hotlinks to `raw.githubusercontent.com`; bundle local assets under `src/assets/projects/` and optimize them at build time with Astro `<Image />`.
+- Use two-digit project numbers to order Selected work (01–08), search and cyclic dossier neighbors. Group the Full index by descending year and order entries within each year by ascending number.
+- Never introduce runtime image hotlinks to `raw.githubusercontent.com`; bundle local assets under `src/assets/projects/` and optimize them at build time with Astro `<Image />`. Each dossier renders three screenshots in content order plus an architecture tab.
 - Identify the constraints the change must satisfy. Choose the simplest design that makes the required behavior easy to predict. Within the scope of the change, keep or add complexity only when you can explain which constraint it serves.
 - Clean as you go. When you touch a file and spot a small improvement to readability, correctness, or maintainability, make it if it fits the scope of the task and you can verify it alongside the main change.
 
@@ -44,20 +45,20 @@ An approved mockup is the visual specification for the change it covers.
 - Dev server: `npm run dev`
 - Preview built `dist/`: `npm run preview`
 - Fast checks (before each draft push): `npm run check` and `npm run test:unit`
-- Full local checks (before marking a PR ready): `npm run check`, `npm run test:unit`, `npm run build`, `npm run test:e2e`, and `npm run upshot -- plans check`
+- Before marking a PR ready, run `npm run check`, `npm run test:unit`, `npm run build`, `npm run upshot -- plans check` and the affected Playwright suites against `dist/`. CI runs the full `npm run test:e2e` suite.
 - Targeted Playwright E2E suites by area:
   - Shell & sticky header: `npx playwright test tests/e2e/shell.spec.ts`
   - Home page: `npx playwright test tests/e2e/home.spec.ts`
   - Project dossiers: `npx playwright test tests/e2e/projects.spec.ts`
   - About page & `/archive/` redirect config: `npx playwright test tests/e2e/secondary-pages.spec.ts`
-  - Full 10-route integration audit: `npx playwright test tests/e2e/site-audit.spec.ts`
+  - 32-route audit, joined navigation, no-script navigation and 404 recovery: `npx playwright test tests/e2e/site-audit.spec.ts`
   - Cloudflare Pages `_headers` & `/_astro/` assets: `npx playwright test tests/e2e/deploy-assets.spec.ts`
 - Every slice includes the automated unit and/or Playwright E2E checks listed in its `Verify` section and keeps `npm run upshot -- plans check` passing.
 
 ## Local previews
 
-- For UI or layout changes, start `npm run dev` or `npm run preview` from the feature worktree on its own port, check responsive changes at phone widths as well as desktop, and keep the preview available through review if requested.
-- Expose the preview over Tailscale (for example with `tailscale serve --bg http://127.0.0.1:<port>`) so it is reachable over HTTPS from a phone or remote device.
+- For UI or layout changes, start `npm run dev` or `npm run preview` from the feature worktree on its own port, check desktop and phone widths in Ink and Paper, and keep the preview available through review if requested.
+- On Windows, share the demo or test preview with `C:\Users\dheye\preview-relay\share-preview.ps1 <port>`. Remove that port with `share-preview.ps1 -Off <port>` when the preview stops. Keep previews with operator data local.
 - For UI review, share both the local URL and the Tailscale HTTPS URL as clickable Markdown links alongside a short verification checklist with expected results.
 - Record the processes you start. Before stopping a process, verify that it belongs to your preview (using its recorded PID or confirming the listener on your preview port belongs to your worktree).
 
@@ -74,6 +75,6 @@ An approved mockup is the visual specification for the change it covers.
 
 ## Shared files and parallel slice boundaries
 
-- Foundation and site-wide files (`package.json`, `package-lock.json`, `astro.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `src/layouts/BaseLayout.astro`, `src/styles/tokens.css`, `src/styles/index-rows.css`, `src/lib/commands.ts`, `src/lib/project-schema.ts`, `src/scripts/shell.ts`, `src/content.config.ts`, `src/content/projects/*.md`, `src/data/site.ts`, `src/components/ProjectSchematic.astro`) are shared surfaces owned by the foundation (`personal-website/1`) or integration (`personal-website/5`) slices.
+- Foundation and site-wide files include build and test configuration, `BaseLayout.astro`, `tokens.css`, `ProjectSearch.astro`, `shell.ts`, the content collection and schema, and project data in `src/lib/` and `src/data/`. Coordinate shared changes through a foundation or integration slice. The redesign established the current shell in `website-redesign/1`.
 - Edge configuration, CI deployment workflows, and repository docs (`public/_headers`, `public/_redirects`, `.github/workflows/ci.yml`, `.github/workflows/plans-check.yml`, `README.md`, `AGENTS.md`) are shared site-wide surfaces—coordinate changes through dedicated slices rather than editing them from parallel feature slices. `public/_headers` and `.github/workflows/ci.yml` invariants are guarded by `tests/unit/headers.test.ts`, `tests/e2e/deploy-assets.spec.ts`, and `tests/unit/workflow.test.ts`.
-- Parallel page slices (`personal-website/2`, `personal-website/3`, `personal-website/4`) own disjoint routes, page-scoped components/scripts, and separate Playwright spec files (`home.spec.ts`, `projects.spec.ts`, `secondary-pages.spec.ts`) so they do not conflict.
+- Keep parallel page changes in disjoint routes, page-scoped components and scripts, and their separate Playwright specs. In the redesign, `website-redesign/2` covers home (`home.spec.ts`), `/3` covers dossiers (`projects.spec.ts`), `/4` covers About (`secondary-pages.spec.ts`), and `/5` covers the combined site audit and contributor guidance.
