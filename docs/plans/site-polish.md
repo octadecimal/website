@@ -121,7 +121,10 @@ No slice requires a new artifact to begin testing. Coordinate integration as fol
 
 ### Slice 1: Screenshot viewer and zoom
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
 
 Mockup: [Project viewer and zoom](mockups/site-polish/1.html#project)
 
@@ -171,7 +174,10 @@ diagram, fitted zoom, next image and actual size in both themes and widths.
 
 ### Slice 2: Career, About and contact
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
 
 Mockup: [Home and footer](mockups/site-polish/2.html#home) and [About](mockups/site-polish/2.html#about)
 
@@ -215,7 +221,10 @@ top and scrolled profile, stack, contact feedback and footer.
 
 ### Slice 3: Now building, statistics and Full index
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
 
 Mockup: [Home](mockups/site-polish/3.html#home)
 
@@ -273,7 +282,10 @@ card, secondary cards and filtered and unfiltered index.
 
 ### Slice 4: Project stories, navigation and filters
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
 
 Mockup: [Project and compact bar](mockups/site-polish/4.html#project)
 
@@ -340,7 +352,10 @@ examples.
 
 ### Slice 5: Search scope and empty results
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
 
 **Outcome** Search includes the full stack and secondary languages.
 
@@ -364,7 +379,10 @@ Escape, restored focus and theme isolation. Capture results and empty states.
 
 ### Slice 6: Frames, small screens and punctuation
 
-- **Status:** proposed
+- **Status:** in progress
+- **Merge:** on green
+
+Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
 
 Mockup: [Shell and cards](mockups/site-polish/6.html#home) and [Project](mockups/site-polish/6.html#project)
 
