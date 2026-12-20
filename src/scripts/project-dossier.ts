@@ -90,6 +90,7 @@ function initMediaViewer() {
   const interval = 6000;
   let index = 0;
   let playing = playback !== null && !motion.matches;
+  let pointerRestart = false;
   let inView = false;
   let hovered = false;
   const activeTouches = new Set<number>();
@@ -99,6 +100,7 @@ function initMediaViewer() {
   let progress: Animation | undefined;
   let transition: { fade: Animation; from: number; finish: () => void } | undefined;
   let stagePress: (Press & { index: number }) | undefined;
+  let releasedShot: number | undefined;
 
   function updateStripFade() {
     strip.toggleAttribute('data-more', strip.scrollWidth - strip.scrollLeft - strip.clientWidth > 1);
@@ -167,7 +169,9 @@ function initMediaViewer() {
     playback.toggleAttribute('data-paused', !playing);
     caption.setAttribute('aria-live', playing ? 'off' : 'polite');
 
-    if (!playing || hovered || viewer.matches(':focus-within') || activeTouches.size ||
+    const focused = viewer.matches(':focus-within');
+    const pointerPlayFocused = pointerRestart && document.activeElement === playback;
+    if (!playing || hovered || (focused && !pointerPlayFocused) || activeTouches.size ||
         stagePress || !inView || document.hidden) {
       if (timer !== undefined) {
         window.clearTimeout(timer);
@@ -224,13 +228,17 @@ function initMediaViewer() {
   strip.addEventListener('scroll', updateStripFade, { passive: true });
   new ResizeObserver(updateStripFade).observe(strip);
   viewer.addEventListener('focusin', syncPlayback);
-  viewer.addEventListener('focusout', () => queueMicrotask(syncPlayback));
-  playback?.addEventListener('click', () => {
+  viewer.addEventListener('focusout', (event) => {
+    if (event.target === playback) pointerRestart = false;
+    queueMicrotask(syncPlayback);
+  });
+  playback?.addEventListener('click', (event) => {
     if (playing) {
       stopPlayback();
     } else {
       if (index >= screenshotCount) select(0);
       resetProgress();
+      pointerRestart = event.detail > 0;
       playing = true;
       syncPlayback();
     }
@@ -319,11 +327,14 @@ function initMediaViewer() {
   const title = dialog.querySelector<HTMLElement>('#lb-title')!;
   const zoomCount = dialog.querySelector<HTMLElement>('#lb-count')!;
   const zoomCaption = dialog.querySelector<HTMLElement>('#lb-cap')!;
+  const zoomStatus = dialog.querySelector<HTMLElement>('#lb-status')!;
   const preloaded = new Set<string>();
   let zoomIndex = 0;
   let fit = true;
   let modalPress: (Press & { backdrop: boolean; image: boolean }) | undefined;
   let backdropClick = false;
+  let mouseAnchor: { x: number; y: number } | undefined;
+  let suppressOpeningTapClick = false;
   let pendingTap: { timer: number; x: number; y: number } | undefined;
 
   function arrowDirection(key: string) {
@@ -358,6 +369,7 @@ function initMediaViewer() {
     title.textContent = trigger.dataset['title']!;
     zoomCaption.textContent = tabs[next]!.dataset['caption']!;
     zoomCount.textContent = `${next + 1} / ${screenshotCount}`;
+    if (dialog!.open) zoomStatus.textContent = `${title.textContent}, ${zoomCount.textContent}`;
     image.alt = zoomCaption.textContent;
     setFit(true);
     image.src = trigger.dataset['src']!;
@@ -403,6 +415,7 @@ function initMediaViewer() {
   }
 
   stage.addEventListener('pointerdown', (event) => {
+    releasedShot = undefined;
     if (!event.isPrimary) {
       stagePress = undefined;
       syncPlayback();
@@ -431,12 +444,25 @@ function initMediaViewer() {
     stagePress = undefined;
     trackMovement(press, event);
     const direction = event.pointerType === 'touch' ? swipeDirection(press, event) : 0;
-    if (direction) stepStage(direction, press.index);
-    else if (!press.moved && containsPoint(zoomButtons[index]!, event.clientX, event.clientY)) {
-      openZoom(press.index);
-    } else {
-      syncPlayback();
+    if (direction) {
+      stepStage(direction, press.index);
+    } else if (!press.moved && containsPoint(zoomButtons[index]!, event.clientX, event.clientY)) {
+      if (event.pointerType === 'touch') {
+        // Touch recognition can omit the click after a swipe. Open on release and
+        // discard any compatibility click before it reaches a modal control.
+        suppressOpeningTapClick = true;
+        openZoom(press.index);
+      } else {
+        releasedShot = press.index;
+      }
     }
+    syncPlayback();
+  });
+  stage.addEventListener('click', (event) => {
+    const shot = releasedShot;
+    releasedShot = undefined;
+    // Consume the completed click before the dialog can receive pointer input.
+    if (event.detail > 0 && shot !== undefined) openZoom(shot);
   });
 
   size.addEventListener('click', () => {
@@ -467,6 +493,9 @@ function initMediaViewer() {
     cancelTap();
     modalPress = undefined;
     backdropClick = false;
+    mouseAnchor = undefined;
+    suppressOpeningTapClick = false;
+    zoomStatus.textContent = '';
     image.remove();
     image.removeAttribute('src');
     select(zoomIndex);
@@ -474,7 +503,9 @@ function initMediaViewer() {
   });
 
   dialog.addEventListener('pointerdown', (event) => {
+    suppressOpeningTapClick = false;
     backdropClick = false;
+    mouseAnchor = undefined;
     if (!event.isPrimary) {
       cancelTap();
       modalPress = undefined;
@@ -513,7 +544,11 @@ function initMediaViewer() {
       return;
     }
     if (press.moved || !press.image || !containsPoint(image, x, y)) return;
-    if (pointerType !== 'touch' || pendingTap) {
+    if (pointerType !== 'touch') {
+      mouseAnchor = { x, y };
+      return;
+    }
+    if (pendingTap) {
       cancelTap();
       setFit(!fit, { x, y });
       return;
@@ -528,8 +563,18 @@ function initMediaViewer() {
     };
   });
   dialog.addEventListener('click', (event) => {
+    if (!suppressOpeningTapClick || event.detail === 0) return;
+    suppressOpeningTapClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, { capture: true });
+  dialog.addEventListener('click', (event) => {
     if (backdropClick && event.target === dialog) dialog.close();
     backdropClick = false;
+    if (mouseAnchor && event.target === image && event.detail === 1) {
+      setFit(!fit, mouseAnchor);
+    }
+    mouseAnchor = undefined;
   });
 }
 

@@ -148,6 +148,7 @@ const visuals = [...shots, {
           </>}
         </div>
         <p id="lb-cap"></p>
+        <span id="lb-status" role="status"></span>
       </div>
     </dialog>
   )}
@@ -429,6 +430,13 @@ const visuals = [...shots, {
     max-height: 22dvh;
     overflow: auto;
   }
+  #lb-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
   .lightbox-stage {
     position: relative;
     display: flex;
@@ -441,6 +449,7 @@ const visuals = [...shots, {
     overflow: auto;
     overscroll-behavior: contain;
     outline-offset: -3px;
+    touch-action: manipulation;
   }
   #lb-media :global(#lb-image) {
     flex: none;
@@ -475,6 +484,7 @@ const visuals = [...shots, {
     .arrow-previous { left: 2px; }
     .arrow-next { right: 2px; }
     .thumbs { margin-inline: -4px; }
+    .thumbs::-webkit-scrollbar { display: none; }
     .thumbs button { flex-basis: 112px; }
     .lightbox-stage { padding: 10px 0; }
     .viewer header { gap: 8px; }

@@ -282,7 +282,7 @@ test('gallery freezes on hover and focus and requires Play after manual selectio
   await expect(selected).toHaveAccessibleName('Companion');
   await page.getByRole('button', { name: 'Play slideshow' }).click();
   await page.mouse.move(0, 0);
-  await page.getByRole('button', { name: 'Pause slideshow' }).blur();
+  await expect(page.getByRole('button', { name: 'Pause slideshow' })).toBeFocused();
   await page.clock.runFor(6100);
   await expect(selected).toHaveAccessibleName('Questions');
   await page.mouse.move(0, 0);
@@ -332,6 +332,15 @@ test('revealing the playback control preserves the mobile caption layout', async
 
 test.describe('mobile gallery playback', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('tapping Play restarts the slideshow without another focus change', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/projects/upshot/');
+    await page.getByRole('button', { name: 'Pause slideshow' }).tap();
+    await page.getByRole('button', { name: 'Play slideshow' }).tap();
+    await page.clock.runFor(6200);
+    await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('Timeline');
+  });
 
   test('a vertical touch scroll pauses playback only during the gesture', async ({ page, context }) => {
     await page.clock.install();
@@ -387,7 +396,8 @@ test('zoom opens fitted and advances independently to the next screenshot', asyn
   ])).toEqual([0, 0]);
   await page.keyboard.press('ArrowRight');
   await expect(dialog).toHaveAccessibleName('Emotiona · Optimizer');
-  await expect(dialog.getByText('2 / 4')).toBeVisible();
+  await expect(dialog.getByText('2 / 4', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('status')).toHaveText('Emotiona · Optimizer, 2 / 4');
   const last = dialog.getByRole('button', { name: 'Next screenshot' });
   await last.focus();
   await page.keyboard.press('Tab');
@@ -452,7 +462,24 @@ test('thumbnail labels preserve acronyms and eager images load below the fold', 
 test.describe('touch zoom', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test('tapping the stage over each modal control only opens the pressed image', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/projects/emotiona/');
+    const stage = page.locator('#media-stage');
+    const dialog = page.getByRole('dialog');
+    for (const [x, y] of [[334, 205], [58, 371], [332, 371]] as const) {
+      await stage.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 150));
+      await page.touchscreen.tap(x, y);
+      await expect(dialog).toHaveAccessibleName('Emotiona · Playtest');
+      await page.clock.runFor(6200);
+      await expect(dialog).toHaveAccessibleName('Emotiona · Playtest');
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('button', { name: 'Zoom Playtest' })).toBeFocused();
+    }
+  });
+
   test('tap, double tap, swipe, pan, pinch and backdrop gestures stay distinct', async ({ page, context }) => {
+    await page.clock.install();
     await page.goto('/projects/emotiona/');
     await page.getByRole('button', { name: 'Zoom Playtest' }).tap();
     const dialog = page.getByRole('dialog');
@@ -473,6 +500,7 @@ test.describe('touch zoom', () => {
       : { x: Math.round(frame.x + 1), y: center.y };
     await touch('touchStart', letterbox);
     await touch('touchEnd');
+    await page.clock.runFor(350);
     await expect(actual).toBeVisible();
 
     await touch('touchStart', center);
@@ -484,6 +512,7 @@ test.describe('touch zoom', () => {
     await touch('touchEnd');
     await touch('touchStart', center);
     await touch('touchEnd');
+    await page.clock.runFor(350);
     await expect(fit).toBeVisible();
 
     async function dragLeft() {
@@ -502,6 +531,7 @@ test.describe('touch zoom', () => {
     await touch('touchStart', { ...center, id: 1 }, { x: center.x + 25, y: center.y, id: 2 });
     await touch('touchMove', { x: center.x - 20, y: center.y, id: 1 }, { x: center.x + 45, y: center.y, id: 2 });
     await touch('touchEnd');
+    await page.clock.runFor(350);
     await expect(actual).toBeVisible();
     await dragLeft();
     await expect(dialog).toHaveAccessibleName('Emotiona · Optimizer');
@@ -513,10 +543,26 @@ test.describe('touch zoom', () => {
     await touch('touchMove', outside);
     await touch('touchEnd');
     await expect(dialog).toBeVisible();
+    await touch('touchStart', outside);
+    await touch('touchMove', { x: outside.x + 50, y: outside.y });
+    await touch('touchEnd');
+    await expect(dialog).toBeVisible();
     await page.touchscreen.tap(outside.x, outside.y);
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('button', { name: 'Zoom Optimizer' })).toBeFocused();
   });
+});
+
+test('double-clicking zoom pixels toggles size once', async ({ page }) => {
+  await page.goto('/projects/emotiona/');
+  await page.getByRole('button', { name: 'Zoom Playtest' }).press('Enter');
+  const dialog = page.getByRole('dialog');
+  const image = dialog.getByRole('img');
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  await image.dblclick();
+  await expect(dialog.getByRole('button', { name: 'Fit to screen' })).toBeVisible();
+  await image.dblclick();
+  await expect(dialog.getByRole('button', { name: 'Actual size' })).toBeVisible();
 });
 
 test('a mobile screenshot swipe selects the next image without opening zoom', async ({
