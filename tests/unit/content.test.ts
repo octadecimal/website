@@ -136,6 +136,14 @@ describe('project content & site data invariants', () => {
           'plans.png',
           'chat.png',
         ]);
+      } else if (project.slug === 'medspread') {
+        expect(project.data.media.map(({ label }) => label)).toEqual([
+          'my-day.png',
+          'dashboard.png',
+          'medication-rounds.png',
+          'timeline.png',
+          'requests.png',
+        ]);
       } else {
         expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
       }
