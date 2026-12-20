@@ -157,53 +157,23 @@ Rules:
 
 ### Slice 2 — Home, selected work and full index
 
-- **Status:** in progress
+- **Status:** merged in #33
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
+Replaced the preview panel and jump shortcuts with the profile, career
+statistics, a linked timeline, eight illustrated cards and a Full index
+of all 30 projects. Domain filters act only on the index.
 
-Mockup: [Home at redesign@5](mockups/website-redesign/2.html)
+Rules:
 
-**Outcome** The landing page shows the approved introduction, timeline, four
-statistics, eight selected projects and every dossier in chronological groups.
-
-**Changes for members** A timeline and illustrated cards replace the preview
-panel. Each project opens directly. The Full index can be filtered by domain.
-
-Home needs Slice 1's order, profile, tokens and shared frame rules.
-This slice owns `src/pages/index.astro`, `src/components/home/`,
-`src/scripts/home-index.ts`, `src/styles/index-rows.css` and `home.spec.ts`.
-
-- Replace the transitional home wrapper with a full-width `.hero` and glow,
-  with separate inner wrappers for hero content, selected work and index.
-  Render the kicker, two-tone headline, intro and résumé, GitHub and LinkedIn
-  actions from the approved content. Build the 18 year columns including gaps,
-  one accessible linked dot per project, hover/focus labels and status legend.
-  Keep adjacent targets distinct and include name, year and status in each
-  accessible label. Provide an equivalent large link in the index.
-  Derive the range, project and language counts from content. Keep professional
-  years separate from the timeline length (Decisions 3–4).
-- Use the six-column Selected work grid with a full-width Emotiona lead
-  including summary and stack, four half-width cards and three smaller cards.
-  Use tinted local screenshot frames, category, index, status, home tagline
-  and independent site link or year. Stack at phone widths. Remove Dossier
-  Peek, its hints, shortcuts and unused row styles (Decision 5).
-- Link Full index to `#index`. Render all rows statically by descending year,
-  then ascending project number within years. Use sticky year headings on
-  desktop, compact phone thumbnails, and horizontally scrollable phone
-  filters. Filter only index rows. Keep chip totals, hide empty year groups,
-  show pressed state and restore all on reset. With JavaScript disabled,
-  every project remains reachable.
-
-**Verify** In `home.spec.ts` check exact copy, statistic order, 30 dot targets,
-the ten-dot 2026 column, all card destinations and independent external links,
-year groups and all 30 unique rows. Exercise All (30), Platforms (5), Developer
-Tools (7), Games & Math (17) and Physical Craft (1) with pointer and keyboard.
-Compare initial, hovered/focused, filtered and reset states. Check the glow
-extends past the content gutters without clipping at 1440px. Check edge
-tooltips, the cleaned Emotiona image, accessible full-size index links for
-every small dot, tab order, reduced motion, phone scrolling and static HTML.
+- Keep a full-size static dossier link in the index for every timeline
+  marker. Include gap years in the timeline and keep its range separate
+  from professional tenure.
+- Use the first eight projects in index order for Selected work. Keep
+  independent site links outside the dossier link.
+- Keep `#index` ordered by descending year and ascending project number.
+  Hide empty groups when filtering and preserve the original totals.
 
 ### Slice 3 — Project dossiers and gallery
 
