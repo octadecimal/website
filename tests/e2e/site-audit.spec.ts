@@ -40,7 +40,7 @@ const CANONICAL_ROUTES = [
 ] as const;
 
 const THEMES = ['ink', 'paper'] as const;
-const RETIRED_COPY = /\$\s*(?:whoami|man dylan-heyes)|Dossier Peek|120\s*(?:M|million)\s*\+?(?:\s+[\w-]+){0,4}\s*rounds\b/i;
+const RETIRED_COPY = /\$\s*(?:whoami|man dylan-heyes)|Dossier Peek|120\s*(?:M|million)[ +]*(?:[\w-]+ ){0,4}rounds\b/i;
 const RETIRED_IDS = ['catalog', 'catalog-rows', 'dossier-peek', 'prompt-form', 'cmd', 'cmd-status'];
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -268,12 +268,19 @@ test.describe('site-wide 32-route integration audit', () => {
       const { ids, hrefs, copy } = await page.evaluate((markup) => {
         const document = new DOMParser().parseFromString(markup, 'text/html');
         document.querySelectorAll('script, style, template').forEach((element) => element.remove());
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const textNodes: string[] = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          textNodes.push(node.nodeValue ?? '');
+        }
         return {
           ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
           hrefs: [...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href')!.trim()),
           copy: [
             document.title,
+            // Check both words split by inline markup and siblings with no source whitespace.
             document.body.textContent,
+            textNodes.join(' '),
             ...[...document.querySelectorAll('meta[content]')].map((meta) => meta.getAttribute('content')),
           ].map((value) => value?.replace(/\s+/g, ' ').trim() ?? ''),
         };
