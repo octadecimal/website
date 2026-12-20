@@ -583,6 +583,21 @@ const P = [{"id": "emotiona", "i": "01", "n": "Emotiona", "cat": "Games & Math",
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
+// The dashboard refresh replaces the third Upshot image. Support either checkout.
+document.addEventListener('error', event => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || !img.src.endsWith('/upshot-capacity.png')) return;
+  const media = byId.upshot.media[2];
+  Object.assign(media, {f: 'upshot-atlas-insights.png', l: 'atlas-insights.png',
+    c: 'Insights compares first-try acceptance by kind of work and shows the routing rules that apply.'});
+  img.src = img.src.replace('upshot-capacity.png', media.f);
+  const thumb = img.closest('button[data-m="2"]');
+  if (thumb) $('span', thumb).textContent = 'atlas-insights';
+  if (img.closest('#pst')) {
+    img.alt = media.c;
+    $('#pcap').textContent = media.c;
+  }
+}, true);
 const kind = p => /^active/.test(p.st) ? 'live' : /archive/.test(p.st) ? 'arch' : 'wip';
 const host = u => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 const st = p => `<span class="st ${kind(p)}"><i></i>${esc(p.st)}</span>`;

@@ -50,9 +50,11 @@ planning handoff.
    Window Daybed. Homespace becomes **09**. Keep 10–30 unchanged and include
    all 30 in the year-grouped, filterable Full index (Dec 19, 2026).
 6. Label the dossier action “Copy clone command” (Dec 19, 2026).
-7. All slices merge on green (owner, Dec 19, 2026). The visual comparison
-   and approval rule for visible deviations in [AGENTS.md](../../AGENTS.md)
-   still applies.
+7. The owner approved all five slices for merge on green on Dec 19, 2026.
+   For these slices this overrides the usual hands-on testing and merge
+   approval pause. Keep the previews, checks and visual comparisons. Any
+   remaining visible deviation still requires the owner's explicit approval
+   before merge under [AGENTS.md](../../AGENTS.md).
 
 ## Approach and limits
 
@@ -62,15 +64,25 @@ Keeping both the prompt and search would duplicate project lookup. Derive
 the views and search results from one validated collection and enhance
 the static links with small, strict TypeScript modules. Keep local responsive
 Astro images, semantic landmarks, visible keyboard focus, contrast and reduced
-motion. No SSR, external asset loads, deployment, edge or CI changes, edits to
-other repositories or résumé changes are included.
+motion. Exclude SSR, external asset loads, edge or CI changes, edits to other
+repositories and résumé changes.
+
+**Existing automatic publishing** The repository had
+`CLOUDFLARE_DEPLOY_ENABLED=true` on Dec 19, 2026. The existing
+[workflow](../../.github/workflows/ci.yml) publishes same-repository PR previews
+after verification. Each push to `main` can publish production after `Verify site`
+and the live-head check, even for documentation-only changes with no visual
+effect. Every merge must be independently shippable, including the new shell
+around older page bodies and any mix of finished pages. This plan grants no
+new deployment authority. Leave the workflow and settings alone and do not
+trigger deployments manually.
 
 **Proposed implementation choices** Migrate old dark preferences to Ink.
 Refresh the identity assets and clean the Emotiona screenshot. Restyle the
 existing Upshot badge and architecture SVG. Keep click-to-zoom on screenshots.
 Retire peek navigation (`j`/`k`, arrows and numeric jumps) and the changing
-label in the scrolled
-header. Use DH as shown for the new identity assets. Keep the 404 recovery layout
+label in the scrolled header. Use DH as shown for the new identity assets.
+Keep the 404 recovery layout
 in the new shell and remove terminal wording. Preserve optional dossier license,
 video and archive information in the technical rail when present.
 
@@ -78,9 +90,19 @@ video and archive information in the technical rail when present.
 be reviewed independently. Open the files in the merged plan checkout. Inter
 and its OFL notice are embedded, and screenshots use relative paths into
 `src/assets/projects/`. Preserve this baseline before replacing the Emotiona asset.
-The sample data omits Medspread login details and substitutes an example address
-for Quietly. Most study dossiers illustrate one screenshot. Production uses all
+The offline copies omit Medspread public demo details and substitute an example
+address for Quietly. The original approved study matches both original
+Medspread summaries in `medspread.md`. Preserve those fields, including the
+public demo instructions, in their existing uses for the transitional peek,
+dossier Overview and description metadata. The new Medspread card uses only
+its home tagline. Keep login details out of search, new surfaces and test
+fixtures. Most study dossiers illustrate one screenshot. Production uses all
 three from each entry. Use real destinations in place of placeholder links.
+
+[PR #28](https://github.com/octadecimal/website/pull/28) updates Upshot's
+screenshots and dossier tests. Use current `main` for production media,
+ordering, captions and tab labels. Preserve that coverage when adapting
+`projects.spec.ts` in Slices 1 and 3. Record media differences from the study.
 
 The owner's revision 5 recheck covered the dark desktop home hero, statistics
 and selected work. Earlier dossier and About reviews were desktop only. Offline
@@ -92,6 +114,12 @@ surfaces at 1440px and 390px in both themes, including the states in **Verify**.
 Include pairs in the PR, identify any production-only states separately, fix
 differences or list each with its reason, and obtain owner approval for remaining
 visible deviations. Flag other conflicts with the study to the owner.
+
+Check text contrast against the rendered backgrounds in both themes, including
+hover, focus, selected and inactive states. Account for opacity and require at
+least 4.5:1 for normal text and 3:1 for large text. Apply the smallest local
+correction where needed. Include before and after ratios and the visible
+changes in the comparison for owner approval.
 
 **Verification for every slice** Start behavior changes with a focused failing
 test and record its passing result after implementation. Migrate obsolete
@@ -132,6 +160,11 @@ This slice owns the shared pieces for Decisions 1–5.
   profile links, source and restyled `UpshotBadge.astro`. Preserve canonical,
   OG and Twitter metadata. Replace `public/favicon.{svg,ico}`,
   `apple-touch-icon.png`, both `icon-*.png` sizes and `og-default.png` (1200×630).
+- Remove the shared 1200px `.page` constraint from `BaseLayout.astro`. Give
+  `main` the full available width. Put the study's `.wrap` inside header and
+  footer, and wrap each transitional page body and 404 locally. A page can
+  then place a full-width section around its own inner wrapper without a
+  shared layout change.
 - Own `src/styles/tokens.css`, shared controls, frames and status styling.
   Use validated `accentHex` for each project's stage tint and glow.
   Match the study's locally bundled variable Inter weights, features, 1240px
@@ -181,8 +214,10 @@ old prompt selectors, brand, sticky heights, navigation, image loading,
 persisted themes, 404 recovery, first project and wraparound. Keep the audit
 independent of changing page IDs. Load lazy images during the audit before
 asserting dimensions. Compare the top and scrolled header, footer and search
-with initial, filtered, keyboard-selected and empty results. Test no flash,
-blocked storage, safe dismissal, no page overflow and loaded local assets.
+with initial, filtered, keyboard-selected and empty results. Check selected
+and hovered result numbers and years, which measure about 4.20:1 on Ink in
+the study. Test no flash, blocked storage, safe dismissal, full-width main
+with aligned inner gutters, no page overflow and loaded local assets.
 
 ### Slice 2 — Home, selected work and full index
 
@@ -202,7 +237,9 @@ Home needs Slice 1's order, profile, tokens and shared frame rules.
 This slice owns `src/pages/index.astro`, `src/components/home/`,
 `src/scripts/home-index.ts`, `src/styles/index-rows.css` and `home.spec.ts`.
 
-- Render the kicker, two-tone headline, intro and résumé, GitHub and LinkedIn
+- Replace the transitional home wrapper with a full-width `.hero` and glow,
+  with separate inner wrappers for hero content, selected work and index.
+  Render the kicker, two-tone headline, intro and résumé, GitHub and LinkedIn
   actions from the approved content. Build the 18 year columns including gaps,
   one accessible linked dot per project, hover/focus labels and status legend.
   Keep adjacent targets distinct and include name, year and status in each
@@ -225,7 +262,8 @@ This slice owns `src/pages/index.astro`, `src/components/home/`,
 the ten-dot 2026 column, all card destinations and independent external links,
 year groups and all 30 unique rows. Exercise All (30), Platforms (5), Developer
 Tools (7), Games & Math (17) and Physical Craft (1) with pointer and keyboard.
-Compare initial, hovered/focused, filtered and reset states. Check edge
+Compare initial, hovered/focused, filtered and reset states. Check the glow
+extends past the content gutters without clipping at 1440px. Check edge
 tooltips, the cleaned Emotiona image, accessible full-size index links for
 every small dot, tab order, reduced motion, phone scrolling and static HTML.
 
@@ -266,6 +304,9 @@ frame and search behavior. This slice owns `src/pages/projects/[slug].astro`,
 **Verify** Exercise `projects.spec.ts` for exact counters and destinations
 across all 30, including 05–10 and Breeze ↔ Emotiona. Compare Upshot's default,
 alternate and architecture tabs, copied state, technical rail and next card.
+Check inactive thumbnail labels. The study's 0.72 button opacity yields about
+3.68:1 in Ink and 3.43:1 in Paper. Dim only the image if needed. Verify
+Medspread's Overview and description metadata against its source summary.
 Check Emotiona, Quietly and a long name on phones. Test real and denied copy,
 tab arrows/Home/End, caption and counts, keyboard zoom, focus return, Escape,
 backdrop and interaction with search. Check no empty images or IP links.
