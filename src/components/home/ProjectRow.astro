@@ -1,78 +1,24 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import ProjectSchematic from '../ProjectSchematic.astro';
+import { statusKind } from '../../lib/projects';
 
-export interface Props {
+interface Props {
   project: CollectionEntry<'projects'>;
-  rowIndex: number;
-  isActive: boolean;
 }
 
-const { project, rowIndex, isActive } = Astro.props;
-const { data } = project;
-const heroMedia = data.media[0];
-
-const majorLanguages = data.languages.filter((lang) => lang.percent >= 10).map((lang) => lang.name);
-const languagesSummary =
-  majorLanguages.length > 0 ? majorLanguages.join(', ') : data.primaryLanguage;
+const { id, data } = Astro.props.project;
+const shot = data.media[0];
 ---
 
-<li>
-  <a
-    href={`/projects/${project.id}/`}
-    class:list={[{ on: isActive }]}
-    data-project-index={rowIndex}
-    data-project-id={project.id}
-  >
-    <span class="idx">{data.index}</span>
-    <span class="body">
-      <span class="head">
-        <span class="n">{project.id}</span>
-        <span class="cat">{data.categorySlug}</span>
-      </span>
-      <span class="d">{data.homeTagline}</span>
-      <span class="m">
-        <span class="lang">
-          <span
-            class="lang-dot"
-            style={`background: ${data.languageColor};`}
-            aria-hidden="true"
-          />
-          {languagesSummary}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>{data.status}</span>
-        <span aria-hidden="true">·</span>
-        <span>{data.year}</span>
-      </span>
-    </span>
-    <span class="mthumb" aria-hidden="true">
-      {
-        heroMedia ? (
-          <Image
-            src={heroMedia.src}
-            alt=""
-            widths={[88, 176, 264]}
-            sizes="88px"
-            class="shot"
-            style={
-              heroMedia.objectPosition
-                ? `object-position: ${heroMedia.objectPosition}`
-                : undefined
-            }
-            loading="eager"
-          />
-        ) : (
-          <ProjectSchematic
-            projectId={project.id}
-            name={data.name}
-            layers={data.layers}
-            variant="card"
-            decorative
-          />
-        )
-      }
-    </span>
-  </a>
-</li>
+<a class="row" href={`/projects/${id}/`} data-category={data.category}>
+  <span class="th">
+    {shot && <Image src={shot.src} alt="" widths={[72, 144, 216]} sizes="(max-width: 820px) 72px, 64px" />}
+  </span>
+  <span class="no">{data.index}</span>
+  <span class="nm">{data.name}</span>
+  <span class="ds">{data.homeTagline}</span>
+  <span class="lg"><i style={`background:${data.languageColor}`}></i>{data.primaryLanguage}</span>
+  <span class:list={['st', statusKind(data.status)]}><i></i>{data.status}</span>
+  <span class="arr" aria-hidden="true">→</span>
+</a>

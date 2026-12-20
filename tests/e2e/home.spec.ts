@@ -1,260 +1,299 @@
 import { expect, test } from '@playwright/test';
 
-const EXPECTED_PROJECTS = [
-  { id: 'emotiona', index: '01', categorySlug: 'games-math', kind: 'image' },
-  { id: 'upshot', index: '02', categorySlug: 'devtools', kind: 'image' },
-  { id: 'folkstead', index: '03', categorySlug: 'platforms', kind: 'image' },
-  { id: 'bloom', index: '04', categorySlug: 'games-math', kind: 'image' },
-  { id: 'medspread', index: '05', categorySlug: 'platforms', kind: 'image' },
-  { id: 'virtue-crew', index: '06', categorySlug: 'platforms', kind: 'image' },
-  { id: 'mle', index: '07', categorySlug: 'devtools', kind: 'image' },
-  { id: 'ww-daybed', index: '08', categorySlug: 'craft', kind: 'image' },
-] as const;
+const years = {
+  2026: [
+    'emotiona',
+    'upshot',
+    'folkstead',
+    'bloom',
+    'medspread',
+    'virtue-crew',
+    'mle',
+    'ww-daybed',
+    'mesh',
+    'quietly',
+  ],
+  2025: ['spacer', 'storm'],
+  2024: ['bloom-unity'],
+  2023: ['o8'],
+  2022: ['slotr'],
+  2019: ['longlost-unity'],
+  2017: ['homespace', 'chisel', 'rust-slotsim', 'cs-genetic-reelstrips', 'octane-core'],
+  2016: ['hx-neato-core'],
+  2014: ['alchemical', 'unity-terrain-gen'],
+  2013: ['voyage'],
+  2010: ['nodebend', 'curvebend', 'neuralsense'],
+  2009: ['tilebreeze', 'breeze'],
+};
+const path = (id: string) => `/projects/${id}/`;
 
-test.describe('Home page — Dossier Index', () => {
-  test('renders hero links, all 30 project rows with trailing-slash links, and zero external image requests', async ({
-    page,
-  }) => {
-    const consoleErrors: string[] = [];
-    const pageErrors: string[] = [];
-    const rawGithubRequests: string[] = [];
+test('introduces Dylan and separates career length from project statistics', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('main h1')).toHaveText(
+    'I build game platforms, engines, and the tools around them. Also furniture, and pizza from scratch.',
+  );
+  await expect(page.locator('.kicker')).toHaveText('Principal Software Architect · Las Vegas');
+  await expect(page.locator('.intro')).toHaveText(
+    "I'm a self-taught engineer, programming since 1998, who designs regulated casino game platforms and the shared runtimes they ship on. Outside of work I build community apps, AI developer tools, and woodworking projects.",
+  );
+  await expect(page.locator('.cta a')).toHaveText(['Résumé ↗', 'GitHub ↗', 'LinkedIn ↗']);
+  expect(
+    await page.locator('.cta a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+  ).toEqual([
+    'https://www.dylanheyes.com',
+    'https://github.com/octadecimal',
+    'https://www.linkedin.com/in/dylanheyes/',
+  ]);
+  await expect(page.locator('.stat b')).toHaveText(['18', '2009', '7', '4']);
+  await expect(page.locator('.stat span')).toHaveText([
+    'years building software professionally',
+    'oldest code in this index',
+    'primary languages across 30 projects',
+    'iterations of one daybed',
+  ]);
+  const glow = await page.locator('.hero').evaluate((hero) => {
+    const style = getComputedStyle(hero, '::before');
+    return [hero.parentElement!.tagName, style.width, style.height, style.backgroundImage];
+  });
+  expect(glow).toEqual(['MAIN', '1440px', '520px', expect.stringContaining('radial-gradient')]);
+  await expect(page.locator('.hero .wrap')).toHaveCSS('width', '1240px');
+  await expect(page.locator('#d-peek, .d-keys')).toHaveCount(0);
+});
 
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text());
-    });
-    page.on('pageerror', (err) => pageErrors.push(err.message));
-    page.on('request', (req) => {
-      if (req.url().includes('raw.githubusercontent.com')) {
-        rawGithubRequests.push(req.url());
-      }
-    });
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-    const response = await page.goto('/');
-    expect(response?.status()).toBe(200);
-
-    await expect(page.locator('#hero-name')).toHaveText('Dylan Heyes');
-
-    const resumeLink = page.locator('.d-actions a.resume');
-    await expect(resumeLink).toHaveText('Résumé ↗');
-    await expect(resumeLink).toHaveAttribute('href', 'https://www.dylanheyes.com');
-
-    await expect(page.locator('.d-actions a', { hasText: 'GitHub ↗' })).toHaveAttribute(
-      'href',
-      'https://github.com/octadecimal',
-    );
-    await expect(page.locator('.d-actions a', { hasText: 'LinkedIn ↗' })).toHaveAttribute(
-      'href',
-      'https://www.linkedin.com/in/dylanheyes/',
-    );
-
-    await expect(page.locator('[data-peek-id="quietly"] .ext a')).toHaveCount(1);
-    await expect(page.locator('[data-peek-id="quietly"] .ext a')).toHaveAttribute(
-      'href', 'https://github.com/octadecimal/quietly',
-    );
-
-    const rows = page.locator('#rows li a');
-    await expect(rows).toHaveCount(30);
-
-    for (let i = 0; i < EXPECTED_PROJECTS.length; i++) {
-      const expected = EXPECTED_PROJECTS[i]!;
-      const row = rows.nth(i);
-      await expect(row).toHaveAttribute('href', `/projects/${expected.id}/`);
-      await expect(row.locator('.idx')).toHaveText(expected.index);
-      await expect(row.locator('.n')).toHaveText(expected.id);
-      await expect(row.locator('.cat')).toHaveText(expected.categorySlug);
-    }
-
-    const imageAudit = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('img')).map((img) => ({
-        src: img.currentSrc || img.getAttribute('src') || '',
-        complete: img.complete,
-        naturalWidth: img.naturalWidth,
+test('each timeline link has a large equivalent in the static chronological index', async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  try {
+    await page.goto('/');
+    await expect(page.locator('.tl-head span')).toHaveText(['30 projects by year', '2009 — 2026']);
+    await expect(page.locator('.tl-leg span')).toHaveText(['active', 'in progress', 'archived']);
+    await expect(page.locator('.tl-col')).toHaveCount(18);
+    await expect(page.locator('.tl-col:last-child a')).toHaveCount(10);
+    await expect(page.locator('.tl a')).toHaveCount(30);
+    await expect(page.locator('.row')).toHaveCount(30);
+    await expect(page.locator('.filters')).toBeHidden();
+    const groups = await page.locator('.yr').evaluateAll((groups) =>
+      groups.map((group) => ({
+        year: group.querySelector('h3')!.firstChild!.textContent,
+        links: [...group.querySelectorAll('a')].map((a) => a.pathname),
       })),
     );
-    expect(imageAudit.length).toBe(60);
-    await expect(page.locator('#rows .lang-dot')).toHaveCount(30);
-    for (const img of imageAudit) {
-      expect(img.src).not.toContain('raw.githubusercontent.com');
-      expect(img.complete).toBe(true);
-      expect(img.naturalWidth).toBeGreaterThan(0);
+    expect(groups).toEqual(
+      Object.entries(years)
+        .reverse()
+        .map(([year, ids]) => ({ year, links: ids.map(path) })),
+    );
+    const dots = await page.locator('.tl-col').evaluateAll((columns) =>
+      columns.flatMap((column, i) =>
+        [...column.querySelectorAll('a')].map((dot) => {
+          const row = document.querySelector<HTMLAnchorElement>(
+            `#index a[href="${dot.pathname}"]`,
+          )!;
+          return {
+            href: dot.pathname,
+            label: dot.ariaLabel,
+            expected: [
+              row.querySelector('.nm')!.textContent,
+              2009 + i,
+              row.querySelector('.st')!.textContent,
+            ].join(', '),
+            size: Math.min(row.offsetWidth, row.offsetHeight),
+          };
+        }),
+      ),
+    );
+    expect(dots.map((dot) => dot.href)).toEqual(Object.values(years).flat().map(path));
+    for (const dot of dots) {
+      expect(dot.label).toBe(dot.expected);
+      expect(dot.size).toBeGreaterThanOrEqual(44);
     }
-
-    expect(rawGithubRequests).toEqual([]);
-    expect(consoleErrors).toEqual([]);
-    expect(pageErrors).toEqual([]);
-  });
-
-  test('supports desktop peek preview via default, hover, focus, j/k, arrows, and 1-8 keys', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/');
-
-    const peek = page.locator('#d-peek');
-    const activePanel = () => peek.locator('.d-peek-panel:not([hidden])');
-    const activeRow = () => page.locator('#rows a.on');
-
-    await expect(peek).toBeVisible();
-    await expect(activeRow()).toHaveAttribute('data-project-id', 'emotiona');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'emotiona');
-    await expect(activePanel().locator('.d-card-head .c')).toContainText('cat projects/emotiona');
-    await expect(activePanel().locator('a.go')).toHaveAttribute('href', '/projects/emotiona/');
-    await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
-
-    // Hover switches to Upshot (including live link)
-    await page.locator('#rows a[data-project-id="upshot"]').hover();
-    await expect(activeRow()).toHaveAttribute('data-project-id', 'upshot');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'upshot');
-    await expect(activePanel().locator('.d-card-foot .ext a', { hasText: 'upshot-plugin.com ↗' })).toHaveAttribute(
-      'href',
-      'https://www.upshot-plugin.com',
-    );
-    await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
-
-    // Focus switches to Bay Window Daybed
-    await page.locator('#rows a[data-project-id="ww-daybed"]').focus();
-    await expect(activeRow()).toHaveAttribute('data-project-id', 'ww-daybed');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'ww-daybed');
-    await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
-
-    // Move focus away from the row link before keyboard shortcuts
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    });
-
-    // j moves 08 -> 09 (homespace), then 1 jumps to 01 (emotiona)
-    await page.keyboard.press('j');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'homespace');
-    await page.keyboard.press('1');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'emotiona');
-
-    // ArrowDown moves 01 -> 02
-    await page.keyboard.press('ArrowDown');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'upshot');
-
-    // k moves 02 -> 01
-    await page.keyboard.press('k');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'emotiona');
-
-    // ArrowUp wraps 01 -> 30 (breeze)
-    await page.keyboard.press('ArrowUp');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'breeze');
-
-    // Number key 3 selects Folkstead (screenshot-backed)
-    await page.keyboard.press('3');
-    await expect(activeRow()).toHaveAttribute('data-project-id', 'folkstead');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'folkstead');
-    await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
-
-    // Number keys 4, 5, 6, 7 select screenshot-backed projects (Bloom, Medspread, Virtue Crew, MLE Platform)
-    for (const [key, slug] of [
-      ['4', 'bloom'],
-      ['5', 'medspread'],
-      ['6', 'virtue-crew'],
-      ['7', 'mle'],
-    ] as const) {
-      await page.keyboard.press(key);
-      await expect(activeRow()).toHaveAttribute('data-project-id', slug);
-      await expect(activePanel()).toHaveAttribute('data-peek-id', slug);
-      await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
-    }
-
-    // Number key 8 selects Bay Window Daybed
-    await page.keyboard.press('8');
-    await expect(activeRow()).toHaveAttribute('data-project-id', 'ww-daybed');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'ww-daybed');
-    await expect(activePanel().locator('.d-card-media img.shot')).toBeVisible();
-
-    // Typing inside the search dialog does not hijack peek selection
-    await page.keyboard.press('1');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'emotiona');
-    await page.keyboard.press('/');
-    await page.getByRole('textbox').pressSequentially('j4k');
-    await page.keyboard.press('Escape');
-    await expect(activePanel()).toHaveAttribute('data-peek-id', 'emotiona');
-  });
-
-  test('renders compact 88x55 thumbnails on mobile and keeps sticky header without overflow', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-
-    await expect(page.locator('#d-peek')).toBeHidden();
-    await expect(page.locator('.d-keys')).toBeHidden();
-
-    const thumbs = page.locator('#rows .mthumb');
-    await expect(thumbs).toHaveCount(30);
-
-    for (let i = 0; i < EXPECTED_PROJECTS.length; i++) {
-      const expected = EXPECTED_PROJECTS[i]!;
-      const thumb = thumbs.nth(i);
-      await expect(thumb).toBeVisible();
-      const box = await thumb.boundingBox();
-      expect(box).not.toBeNull();
-      expect(Math.round(box!.width)).toBe(88);
-      expect(Math.round(box!.height)).toBe(55);
-
-      if (expected.kind === 'image') {
-        const img = thumb.locator('img.shot');
-        await expect(img).toBeVisible();
-        const loaded = await img.evaluate(
-          (el) => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0,
-        );
-        expect(loaded).toBe(true);
-      } else {
-        await expect(thumb.locator('svg.shot')).toBeVisible();
-        await expect(thumb.locator('img')).toHaveCount(0);
-      }
-    }
-
-    const initialOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(initialOverflow).toBeLessThanOrEqual(0);
-
-    const heroBottom = await page.evaluate(() => {
-      const hero = document.getElementById('hero-name')!;
-      return Math.round(hero.getBoundingClientRect().bottom + window.scrollY);
-    });
-    await page.evaluate((y) => window.scrollTo(0, y), heroBottom + 60);
-
-    await expect(page.locator('.hdr .wrap')).toHaveCSS('height', '56px');
-    expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
-    await expect(page.locator('.brand')).toBeVisible();
-
-    const stuckOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(stuckOverflow).toBeLessThanOrEqual(0);
-  });
-
-  test('keeps sticky header on desktop scroll with click-to-top and zero overflow', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/');
-
-    const heroBottom = await page.evaluate(() => {
-      const hero = document.getElementById('hero-name')!;
-      return Math.round(hero.getBoundingClientRect().bottom + window.scrollY);
-    });
-    await page.evaluate((y) => window.scrollTo(0, y), heroBottom + 60);
-
-    await expect(page.locator('.hdr .wrap')).toHaveCSS('height', '60px');
-    expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
-    await expect(page.locator('.brand')).toBeVisible();
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-
-    await page.locator('.brand').click();
-    await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeLessThan(20);
-  });
-
+    await page.locator('.row').last().click();
+    await expect(page).toHaveURL(/\/projects\/breeze\/$/);
+  } finally {
+    await page.close();
+  }
 });
+
+test('selected work uses local screenshots, independent site links and keyboard order', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  await page.goto('/');
+  const cards = page.locator('.card');
+  await expect(cards.locator('h3')).toHaveText([
+    'Emotiona',
+    'Upshot',
+    'Folkstead',
+    'Bloom',
+    'Medspread',
+    'Virtue Crew',
+    'MLE Platform',
+    'Bay Window Daybed',
+  ]);
+  expect(
+    await cards.locator('h3 a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+  ).toEqual(years[2026].slice(0, 8).map(path));
+  await expect(cards.locator('.n')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);
+  await expect(cards.locator('.tag')).toHaveCount(8);
+  await expect(cards.locator('.cmeta span:nth-child(2)')).toHaveText([
+    'Games & Math',
+    'Developer Tools',
+    'Platforms',
+    'Games & Math',
+    'Platforms',
+    'Platforms',
+    'Developer Tools',
+    'Physical Craft',
+  ]);
+  await expect(cards.locator('.st')).toHaveText([
+    'active',
+    'active · v3',
+    'pre-release',
+    'experimental',
+    'active',
+    'active',
+    'active',
+    'v4 model',
+  ]);
+  await expect(cards.locator('.sum')).toHaveText(
+    'Interactive workbench pairing a TypeScript studio frontend with a compiled Rust core to simulate paytables, volatility profiles, and payout distributions.',
+  );
+  await expect(cards.locator('li')).toHaveText(['TypeScript', 'Rust', 'pnpm', 'Simulation']);
+  await expect(cards.first().locator('img')).toHaveAttribute('src', /emotiona-overview/);
+  const images = await page.locator('main img').evaluateAll(async (images) =>
+    Promise.all(
+      images.map(async (img) => {
+        const image = img as HTMLImageElement;
+        image.loading = 'eager';
+        await image.decode();
+        return image.currentSrc.startsWith(location.origin + '/_astro/') && image.naturalWidth > 0;
+      }),
+    ),
+  );
+  expect(images).toEqual(Array(38).fill(true));
+  const sites = [
+    'emotiona.app',
+    'upshot-plugin.com',
+    'folkstead.app',
+    null,
+    'medspread.io',
+    'virtue-crew.com',
+    null,
+    null,
+  ];
+  await page.locator('#work .tlink').focus();
+  for (const [i, site] of sites.entries()) {
+    const card = cards.nth(i);
+    await page.keyboard.press('Tab');
+    await expect(card.locator('h3 a')).toBeFocused();
+    if (site) {
+      const link = card.locator('a.ext');
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+      await expect(link).toHaveAttribute('href', 'https://www.' + site);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await link.click({ trial: true });
+    } else {
+      await expect(card.locator('span.ext')).toHaveText('2026');
+      await expect(card.locator('a')).toHaveCount(1);
+    }
+  }
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.chip').first()).toBeFocused();
+  expect(errors).toEqual([]);
+  await cards.first().click({ position: { x: 60, y: 80 } });
+  await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+});
+
+const domains = [
+  ['All', 30],
+  ['Platforms', 5],
+  ['Developer Tools', 7],
+  ['Games & Math', 17],
+  ['Physical Craft', 1],
+] as const;
+
+for (const width of [1440, 390]) {
+  test(`edge labels, motion and responsive layout at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('.cta a').last().focus();
+    await page.keyboard.press('Tab');
+    const first = page.locator('.tl a').first();
+    await expect(first).toBeFocused();
+    await expect(first.locator('span')).toHaveText('TileBreeze · 2009');
+    for (const dot of [first, page.locator('.tl a').last()]) {
+      if (dot !== first) await dot.hover();
+      const label = dot.locator('span');
+      await expect(label).toBeVisible();
+      const box = (await label.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    await expect(page.locator('.card .frame').first()).toHaveCSS('transition-duration', '0s');
+    const overlapping = await page.locator('.tl a').evaluateAll((links) => {
+      const boxes = links.map((a) => a.getBoundingClientRect());
+      return boxes.some((a, i) =>
+        boxes
+          .slice(i + 1)
+          .some(
+            (b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+          ),
+      );
+    });
+    expect(overlapping).toBe(false);
+    const widths = await page
+      .locator('.card')
+      .evaluateAll((cards) => cards.map((c) => c.clientWidth));
+    expect(new Set(widths).size).toBe(width === 390 ? 1 : 3);
+    await page.locator('#work .tlink').click();
+    await expect(page).toHaveURL(/#index$/);
+    await expect(page.locator('.yr h3').first()).toHaveCSS(
+      'position',
+      width === 390 ? 'static' : 'sticky',
+    );
+    await expect(page.locator('.th').first()).toHaveCSS('width', width === 390 ? '72px' : '64px');
+    await expect(page.locator('.th').first()).toHaveCSS('height', width === 390 ? '48px' : '42px');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
+    await page.locator('.brand').click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+  test(`domain filters isolate rows and reset at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#index');
+    const filters = page.getByRole('group', { name: 'Filter by domain' });
+    const chips = filters.getByRole('button');
+    await expect(chips).toHaveCount(5);
+    await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
+    const totals = domains.map(([, n]) => String(n));
+    for (const mode of ['pointer', 'keyboard']) {
+      for (const [name, count] of [...domains.slice(1), domains[0]]) {
+        const chip = filters.getByRole('button', { name: new RegExp('^' + name + ' ') });
+        if (mode === 'pointer') await chip.click();
+        else await chip.press('Space');
+        await expect(filters.locator('[aria-pressed=true]')).toHaveCount(1);
+        await expect(chip).toHaveAttribute('aria-pressed', 'true');
+        await expect(chips.locator('small')).toHaveText(totals);
+        await expect(page.locator('.row:visible')).toHaveCount(count);
+        if (name !== 'All')
+          await expect(page.locator(`.row:visible[data-category="${name}"]`)).toHaveCount(count);
+        await expect(page.locator('.yr:visible:not(:has(.row:visible))')).toHaveCount(0);
+        await expect(page.locator('.tl a:visible')).toHaveCount(30);
+        await expect(page.locator('.card:visible')).toHaveCount(8);
+        if (width === 390 && name === 'Physical Craft')
+          expect(await filters.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+      }
+    }
+    await expect(page.locator('.yr:visible')).toHaveCount(12);
+  });
+}

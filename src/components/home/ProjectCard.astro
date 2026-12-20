@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { publicSite, statusKind } from '../../lib/projects';
+import ProjectFrame from '../ProjectFrame.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lead: boolean;
+  small: boolean;
+}
+
+const { project: { id, data }, lead, small } = Astro.props;
+const site = publicSite(data.liveUrl);
+const shot = data.media[0];
+---
+
+<article class:list={['card', { lead, sm: small }]}>
+  <ProjectFrame project={data}>
+    {shot && <Image src={shot.src} alt={shot.caption} widths={[360, 540, 720, 1080, 1440]}
+      sizes={`(max-width: 820px) calc(100vw - 82px), ${lead ? '635px' : '512px'}`} />}
+  </ProjectFrame>
+  <div class="cbody">
+    <div class="cmeta">
+      <span class="n">{data.index}</span>
+      <span>{data.category}</span>
+      <span class:list={['st', statusKind(data.status)]}><i></i>{data.status}</span>
+    </div>
+    <h3><a href={`/projects/${id}/`}>{data.name}</a></h3>
+    <p class="tag">{data.homeTagline}</p>
+    {lead && (
+      <p class="sum">{data.homeSummary}</p>
+      <ul class="chips">{data.homeStack.map(item => <li>{item}</li>)}</ul>
+    )}
+    <div class="cfoot">
+      <span class="go">{lead ? 'Read the dossier' : 'Dossier'} <span class="arr" aria-hidden="true">→</span></span>
+      {site ? (
+        <a class="ext" href={site.href} target="_blank" rel="noopener noreferrer">{site.label} ↗</a>
+      ) : <span class="ext">{data.year}</span>}
+    </div>
+  </div>
+</article>
