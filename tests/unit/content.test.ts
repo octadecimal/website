@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { frameLabel, projectStats, publicSite, statusKind } from '../../src/lib/projects';
+import { selectNowBuilding } from '../../src/components/home/now-building';
 import { PROFILE } from '../../src/data/site';
 import { projectFrontmatterSchema } from '../../src/lib/project-schema';
 
@@ -215,7 +216,7 @@ describe('project content & site data invariants', () => {
     ]);
   });
 
-  it('orders the selected eight and Homespace, with validated timeline facts', () => {
+  it('orders the selected eight and Homespace, with validated collection facts', () => {
     const ordered = [...parsedProjects].sort((a, b) => a.data.index.localeCompare(b.data.index));
     expect(ordered.slice(0, 9).map(({ slug }) => slug)).toEqual([
       'emotiona',
@@ -292,5 +293,30 @@ describe('project content & site data invariants', () => {
     const ogPath = path.join(ROOT, 'public/og-default.png');
     expect(fs.existsSync(ogPath)).toBe(true);
     expect(fs.statSync(ogPath).size).toBeGreaterThan(0);
+  });
+});
+
+
+describe('Now building selection', () => {
+  const picks = ['emotiona', 'upshot', 'folkstead', 'medspread', 'virtue-crew'];
+  const projects = [
+    { id: 'scenerra', data: { status: 'in design' } },
+    ...picks.map((id, i) => ({
+      id,
+      data: { status: ['active', 'active · v3', 'pre-release', 'active', 'active'][i]! },
+    })).reverse(),
+  ];
+
+  it('returns five eligible projects in editorial order', () => {
+    expect(selectNowBuilding(projects, picks).map(({ id }) => id)).toEqual(picks);
+  });
+
+  it.each([
+    ['missing', [...picks.slice(0, 4), 'missing'], /missing.*missing/i],
+    ['duplicate', [...picks.slice(0, 4), 'emotiona'], /duplicate.*emotiona/i],
+    ['ineligible', [...picks.slice(0, 4), 'scenerra'], /ineligible.*scenerra/i],
+    ['incomplete', picks.slice(0, 4), /five/i],
+  ] as const)('rejects a %s selection', (_name, slugs, error) => {
+    expect(() => selectNowBuilding(projects, slugs)).toThrow(error);
   });
 });

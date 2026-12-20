@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { centeredArtworkStyle, statusKind } from '../../lib/projects';
+import { NOW_BUILDING, selectNowBuilding } from './now-building';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+const picks = selectNowBuilding(projects, NOW_BUILDING.picks.map(({ slug }) => slug));
+---
+
+<aside class="now" aria-labelledby="now-building-title">
+  <div class="hd">
+    <h2 class="label" id="now-building-title">Now building</h2>
+    <small>Updated {NOW_BUILDING.reviewed}</small>
+  </div>
+  {picks.map(({ id, data }, i) => {
+    const shot = data.media[0];
+    if (!shot) throw new Error(`Missing Now building screenshot: ${id}`);
+    return (
+      <a class="nrow" href={`/projects/${id}/`}>
+        <Image src={shot.src} alt="" widths={[64, 128, 192]} sizes="64px"
+          style={centeredArtworkStyle(shot.objectPosition)} />
+        <div>
+          <b>{data.name}</b>
+          <span>{NOW_BUILDING.picks[i]?.description ?? data.homeTagline}</span>
+        </div>
+        <span class:list={['st', statusKind(data.status)]}>
+          <i aria-hidden="true"></i>{data.status.replace(/^active · /, '')}
+        </span>
+      </a>
+    );
+  })}
+  <a class="all" href="#index"><span>All {projects.length} projects</span><span aria-hidden="true">↓</span></a>
+</aside>

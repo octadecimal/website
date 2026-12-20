@@ -6,33 +6,34 @@ import ProjectRow from '../components/home/ProjectRow.astro';
 import { PROFILE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PROJECT_CATEGORIES } from '../lib/project-schema';
-import { inIndexOrder, projectStats } from '../lib/projects';
+import { inIndexOrder } from '../lib/projects';
 import '../styles/index-rows.css';
 
 const projects = inIndexOrder(await getCollection('projects'));
-const stats = projectStats(projects);
-const years = Array.from({ length: stats.lastYear - stats.firstYear + 1 }, (_, i) => {
-  const year = stats.firstYear + i;
-  return { year, entries: projects.filter(({ data }) => Number(data.year) === year) };
-});
-const groups = years.filter(({ entries }) => entries.length).reverse();
+const selected = projects.slice(0, 8);
+const selectedIds = new Set(selected.map(({ id }) => id));
+const years = [...new Set(projects.map(({ data }) => Number(data.year)))].sort((a, b) => b - a);
+const groups = years.map(year => ({
+  year,
+  entries: projects.filter(({ data }) => Number(data.year) === year),
+}));
 const filters = ['All', ...PROJECT_CATEGORIES];
 ---
 
 <BaseLayout title={`${PROFILE.name} (@${PROFILE.handle})`} description={PROFILE.homeBio} activeNav="projects">
-  <HomeHero {years} {stats} />
+  <HomeHero {projects} />
 
   <section class="sec" id="work" aria-labelledby="selected-title">
     <div class="wrap">
       <div class="sec-head">
         <div>
           <h2 id="selected-title">Selected work</h2>
-          <p>Eight projects worth opening first.</p>
+          <p>A few I'd show you first.</p>
         </div>
-        <a class="tlink" href="#index"><u>Full index</u> <span class="arr" aria-hidden="true">↓</span></a>
+        <a class="btn ghost" href="#index">Full index <span class="arr" aria-hidden="true">↓</span></a>
       </div>
       <div class="work">
-        {projects.slice(0, 8).map((project, i, selected) => (
+        {selected.map((project, i, selected) => (
           <ProjectCard {project} lead={i === 0} small={i > 4} last={i === selected.length - 1} />
         ))}
       </div>
@@ -51,7 +52,7 @@ const filters = ['All', ...PROJECT_CATEGORIES];
             <button class="chip" type="button" data-filter={category} aria-pressed={category === 'All'}>
               <span>
                 {category}
-                <small>{category === 'All' ? stats.count : projects.filter(p => p.data.category === category).length}</small>
+                <small>{category === 'All' ? projects.length : projects.filter(p => p.data.category === category).length}</small>
               </span>
             </button>
           ))}
@@ -62,7 +63,7 @@ const filters = ['All', ...PROJECT_CATEGORIES];
           <section class="yr">
             <h3>{year}<small>{entries.length} {entries.length === 1 ? 'project' : 'projects'}</small></h3>
             <div>
-              {entries.map(project => <ProjectRow {project} />)}
+              {entries.map(project => <ProjectRow {project} selected={selectedIds.has(project.id)} />)}
             </div>
           </section>
         ))}

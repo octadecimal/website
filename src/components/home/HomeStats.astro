@@ -1,0 +1,16 @@
+---
+import { PROFILE } from '../../data/site';
+
+interface Props {
+  count: number;
+}
+
+const { count } = Astro.props;
+---
+
+<div class="stats">
+  <div class="stat"><b>{PROFILE.professionalYears}</b><span>years building software professionally</span></div>
+  <div class="stat"><b>{PROFILE.casinoYears}</b><span>years in regulated casino gaming</span></div>
+  <div class="stat"><b>100+</b><span>games built on the platform I designed</span></div>
+  <div class="stat"><b>{count}</b><span>personal projects in this index</span></div>
+</div>

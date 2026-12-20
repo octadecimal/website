@@ -5,15 +5,19 @@ import { centeredArtworkStyle, statusKind } from '../../lib/projects';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  selected: boolean;
 }
 
-const { id, data } = Astro.props.project;
+const { project: { id, data }, selected } = Astro.props;
 const shot = data.media[0];
+// The approved index uses initials for these low-detail thumbnails.
+const showThumbnail = shot && !['chisel', 'rust-slotsim', 'mesh'].includes(id);
+const status = data.status === 'archive prototype' ? 'archived · prototype' : data.status;
 ---
 
 <a class="row" href={`/projects/${id}/`} data-category={data.category}>
-  <span class="th">
-    {shot && (
+  <span class:list={['th', { initial: !showThumbnail }]} aria-hidden="true">
+    {showThumbnail ? (
       <Image
         src={shot.src}
         alt=""
@@ -21,12 +25,10 @@ const shot = data.media[0];
         sizes="(max-width: 820px) 72px, 64px"
         style={centeredArtworkStyle(shot.objectPosition)}
       />
-    )}
+    ) : data.name.charAt(0).toUpperCase()}
   </span>
-  <span class="no">{data.index}</span>
-  <span class="nm">{data.name}</span>
+  <b class="nm">{data.name}{selected && <> <span class="sel">Selected</span></>}</b>
   <span class="ds">{data.homeTagline}</span>
   <span class="lg"><i style={`background:${data.languageColor}`}></i>{data.primaryLanguage}</span>
-  <span class:list={['st', statusKind(data.status)]}><i></i>{data.status}</span>
-  <span class="arr" aria-hidden="true">→</span>
+  <span class:list={['st', statusKind(status)]}><i aria-hidden="true"></i>{status}</span>
 </a>

@@ -300,7 +300,8 @@ test.describe('shared shell invariants', () => {
       await expect(page.locator('main')).toHaveCSS('width', width + 'px');
       for (const selector of ['.brand', 'main .wrap > :first-child']) {
         const box = await page.locator(selector).first().boundingBox();
-        expect(box?.x).toBe(Math.max(0, (width - 1240) / 2) + (width > 820 ? 40 : 20));
+        const gutter = selector === '.brand' ? 20 : 16;
+        expect(box?.x).toBe(Math.max(0, (width - 1240) / 2) + (width > 820 ? 40 : gutter));
       }
       expect((await page.locator('.foot-top').boundingBox())?.x).toBe(
         width > 820 ? Math.max(0, (width - 1240) / 2) + 40 : 16,
