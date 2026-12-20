@@ -5,22 +5,26 @@ export const THEME_STORAGE_KEY = 'octadecimal-theme';
 export const SITE_URL = 'https://octadecimal.com';
 export const GITHUB_PROFILE_URL = 'https://github.com/octadecimal';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/dylanheyes/';
+export const EMAIL_ADDRESS = 'dheyes@gmail.com';
+export const EMAIL_URL = `mailto:${EMAIL_ADDRESS}`;
 export const RESUME_URL = 'https://www.dylanheyes.com';
 export const SOURCE_REPO_URL = 'https://github.com/octadecimal/website';
 
 export const PROFILE = {
   name: 'Dylan Heyes',
   handle: 'octadecimal',
-  role: 'Principal Software Architect & hands-on engineer',
+  role: 'Principal Software Architect',
   headline: 'I build game platforms, engines, and the tools around them.',
-  headlineAside: 'Also furniture, and pizza from scratch.',
+  headlineAside: 'Off the clock: more code, woodworking, and pizza from scratch.',
   homeBio:
-    "I'm a self-taught engineer, programming since 1998, who designs regulated casino game platforms and the shared runtimes they ship on. Outside of work I build community apps, AI developer tools, and woodworking projects.",
-  aboutHeadline: 'Building platforms, developer tools, deterministic game engines, and parametric furniture.',
+    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games and the platforms behind them. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the game platform that replaced the legacy stack across four studios: a custom engine with a rich, interactive visual authoring environment, now behind 100+ games. I've never stopped building for fun, either: lately that's community apps, AI developer tools and woodworking projects designed in code.",
+  availability: 'Open to principal and architect roles, remote or in Las Vegas',
+  aboutHeadline: 'Game platforms by trade.',
+  aboutHeadlineAside: 'Apps, dev tools and woodworking for the love of it.',
   extendedBio: [
-    "I'm self-taught. I started programming in 1998 and have built software professionally for 18 years, 16 of them in casino iGaming, including Principal Architect and Lead Game Developer roles at MahiGaming (Games Global).",
-    'There I designed organization-wide game platforms, custom engines, visual node-graph editors, and shared runtimes shipping 100+ regulated titles.',
-    'Outside of work I build independent community apps, multi-agent coding tools, deterministic Rust slot-math studios, parametric woodworking furniture, and pizza from scratch.',
+    "I started programming in 1998 because I loved it, and I still do. I've built software professionally for 18 years, 16 of them in regulated casino gaming: building a casino engine from scratch at Genesis Gaming, leading the Flash-to-HTML5 engine migration at Gamesys, and most recently serving as Lead Game Developer and then Principal Architect at MahiGaming (Games Global).",
+    "At MahiGaming I designed the game platform that replaced the legacy stack across four studios: a custom game engine with a rich, interactive visual authoring environment, now behind 100+ games. I also led a generative-AI initiative for slot development, and I'm a co-inventor on a 2026 U.S. patent for seed-based reel features.",
+    "Most evenings and weekends I'm still writing code for fun. Lately that's community apps, multi-agent coding tools, a Rust slot-math studio, and woodworking projects designed in code.",
   ],
   location: 'Las Vegas, NV',
   programmingSince: '1998, self-taught',
@@ -36,17 +40,17 @@ export const PROFILE = {
     {
       title: 'AI Developer Tooling',
       detail:
-        'Multi-agent planning, parallel TDD workers, model routing, and review pipelines.',
+        'Tools that let coding agents plan, test and review work the way a careful team would.',
     },
     {
       title: 'Deterministic Game Math & Engines',
       detail:
-        'Strict trust boundaries between visual studios, compiled Rust math, and authoritative runtimes.',
+        'Game math that gives the same answer every time, from the design tool to the live server.',
     },
     {
       title: 'Parametric CAD & Woodworking',
       detail:
-        'Headless Python + Blender generators turning room measurements into 3D models and shop cut lists.',
+        'Python and Blender generators that turn room measurements into 3D models and shop cut lists.',
     },
   ],
   coreStack: ['TypeScript', 'React', 'Rust', 'C#', 'Python', 'NestJS', 'Unity', 'Blender'],

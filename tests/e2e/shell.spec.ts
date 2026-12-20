@@ -112,12 +112,44 @@ test.describe('shared shell invariants', () => {
 
   test('opens footer destinations in isolated tabs', async ({ page }) => {
     await page.goto('/');
-    const links = page.locator('footer a');
+    const links = page.locator('footer a:not([href^="mailto:"])');
     await expect(links).toHaveCount(5);
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
+  });
+
+  test('copies the contact address independently by keyboard and reports a denial', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          async writeText(text: string) {
+            if (text !== 'dheyes@gmail.com' || document.activeElement?.closest('footer')) {
+              throw new DOMException('Clipboard access denied', 'NotAllowedError');
+            }
+          },
+        },
+      });
+    });
+    await page.goto('/about/');
+    const controls = page.getByRole('button', { name: 'Copy', exact: true });
+    await expect(controls).toHaveCount(3);
+    const profile = page.locator('.aside').getByRole('button');
+    const looking = page.locator('.looking').getByRole('button');
+    const footer = page.locator('footer').getByRole('button');
+    await profile.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.aside').getByRole('button', { name: 'Copied' })).toBeFocused();
+    await expect(looking).toHaveText('Copy');
+    await looking.focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('.looking').getByRole('button', { name: 'Copied' })).toBeFocused();
+    await footer.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('footer').getByRole('status')).toHaveText('Could not copy. Select the address to copy it.');
+    await expect(footer).toHaveText('Copy');
+    await expect(page.locator('footer').getByRole('link', { name: 'dheyes@gmail.com' })).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
   });
 
   test('keeps the 404 label readable on its rendered background', async ({ page }) => {
@@ -219,10 +251,13 @@ test.describe('shared shell invariants', () => {
       const height = width > 820 ? 60 : 56;
       await expect(page.locator('.hdr .wrap')).toHaveCSS('height', height + 'px');
       await expect(page.locator('main')).toHaveCSS('width', width + 'px');
-      for (const selector of ['.brand', 'main .wrap > :first-child', '.foot-top']) {
+      for (const selector of ['.brand', 'main .wrap > :first-child']) {
         const box = await page.locator(selector).first().boundingBox();
         expect(box?.x).toBe(Math.max(0, (width - 1240) / 2) + (width > 820 ? 40 : 20));
       }
+      expect((await page.locator('.foot-top').boundingBox())?.x).toBe(
+        width > 820 ? Math.max(0, (width - 1240) / 2) + 40 : 16,
+      );
       const metrics = await page
         .locator('.hdr a,.hdr button')
         .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
@@ -238,8 +273,22 @@ test.describe('shared shell invariants', () => {
       expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(page.locator('.nav [aria-current]')).toHaveText('Work');
-      await expect(page.locator('.foot')).toContainText('31 projects, 2009–2026.');
-      await expect(page.locator('.foot a')).toHaveCount(5);
+      const foot = page.locator('footer');
+      await expect(foot.getByRole('heading')).toHaveText('Thanks for looking around. My résumé has the full work history, patents and downloads. Or just say hello.');
+      await expect(foot.getByRole('link', { name: 'Get in touch' })).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
+      await expect(foot.getByRole('link', { name: 'Source on GitHub' })).toHaveAttribute('href', 'https://github.com/octadecimal/website');
+      await expect(foot.getByRole('link')).toHaveCount(7);
+      const actions = foot.locator('.foot-links');
+      if (width <= 820) {
+        await expect(actions).toHaveCSS('display', 'grid');
+        const buttons = await actions.getByRole('link').all();
+        const boxes = await Promise.all(buttons.map((button) => button.boundingBox()));
+        expect(boxes[0]?.y).toBe(boxes[1]?.y);
+        expect(boxes[2]?.y).toBe(boxes[3]?.y);
+        expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y);
+        expect(boxes[0]?.x).toBe(boxes[2]?.x);
+        expect(boxes[1]?.x).toBe(boxes[3]?.x);
+      }
     });
   }
 });

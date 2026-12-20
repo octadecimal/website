@@ -50,16 +50,17 @@ test('introduces Dylan and separates career length from project statistics', asy
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.locator('main h1')).toHaveText(
-    'I build game platforms, engines, and the tools around them. Also furniture, and pizza from scratch.',
+    'I build game platforms, engines, and the tools around them. Off the clock: more code, woodworking, and pizza from scratch.',
   );
   await expect(page.locator('.kicker')).toHaveText('Principal Software Architect · Las Vegas');
   await expect(page.locator('.intro')).toHaveText(
-    "I'm a self-taught engineer, programming since 1998, who designs regulated casino game platforms and the shared runtimes they ship on. Outside of work I build community apps, AI developer tools, and woodworking projects.",
+    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games and the platforms behind them. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the game platform that replaced the legacy stack across four studios: a custom engine with a rich, interactive visual authoring environment, now behind 100+ games. I've never stopped building for fun, either: lately that's community apps, AI developer tools and woodworking projects designed in code.",
   );
-  await expect(page.locator('.cta a')).toHaveText(['Résumé ↗', 'GitHub ↗', 'LinkedIn ↗']);
+  await expect(page.locator('.cta a')).toHaveText(['Get in touch', 'Résumé ↗', 'GitHub ↗', 'LinkedIn ↗']);
   expect(
     await page.locator('.cta a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
   ).toEqual([
+    'mailto:dheyes@gmail.com',
     'https://www.dylanheyes.com',
     'https://github.com/octadecimal',
     'https://www.linkedin.com/in/dylanheyes/',
@@ -71,6 +72,11 @@ test('introduces Dylan and separates career length from project statistics', asy
     'primary languages across 31 projects',
     'iterations of one daybed',
   ]);
+  await expect(page.locator('.availability')).toHaveText('Open to principal and architect roles, remote or in Las Vegas');
+  await expect(page.locator('.hero a', { hasText: 'dheyes@gmail.com' })).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
+  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    await expect(page.locator(selector)).toHaveAttribute('content', await page.locator('.intro').innerText());
+  }
   const glow = await page.locator('.hero').evaluate((hero) => {
     const style = getComputedStyle(hero, '::before');
     return [hero.parentElement!.tagName, style.width, style.height, style.backgroundImage];
@@ -288,6 +294,10 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.locator('.cta a').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'dheyes@gmail.com', exact: true }).first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Copy', exact: true }).first()).toBeFocused();
     await page.keyboard.press('Tab');
     const first = page.locator('.tl a').first();
     await expect(first).toBeFocused();

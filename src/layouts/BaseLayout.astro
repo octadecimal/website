@@ -2,10 +2,11 @@
 import '@fontsource-variable/inter';
 import '../styles/tokens.css';
 import { getCollection } from 'astro:content';
+import EmailContact from '../components/EmailContact.astro';
 import UpshotBadge from '../components/UpshotBadge.astro';
 import ProjectSearch from '../components/ProjectSearch.astro';
-import { DEFAULT_THEME, PROFILE, SITE_URL, SOURCE_REPO_URL, THEME_STORAGE_KEY } from '../data/site';
-import { inIndexOrder, projectStats } from '../lib/projects';
+import { DEFAULT_THEME, EMAIL_URL, PROFILE, SITE_URL, SOURCE_REPO_URL, THEME_STORAGE_KEY } from '../data/site';
+import { inIndexOrder } from '../lib/projects';
 
 export interface Props {
   title: string;
@@ -30,7 +31,6 @@ const canonicalUrl = new URL(normalizedPath, siteBase).toString();
 const ogImageUrl = new URL(ogImage, siteBase).toString();
 
 const projects = inIndexOrder(await getCollection('projects'));
-const { count, firstYear, lastYear } = projectStats(projects);
 ---
 
 <!doctype html>
@@ -70,7 +70,7 @@ const { count, firstYear, lastYear } = projectStats(projects);
   <body>
     <header class="hdr">
       <div class="wrap">
-        <a class="brand" href="/" aria-label="Dylan Heyes — home">
+        <a class="brand" href="/" aria-label="Dylan Heyes home">
           <span class="mark" aria-hidden="true">
             DH
           </span>
@@ -143,13 +143,14 @@ const { count, firstYear, lastYear } = projectStats(projects);
       <div class="wrap">
         <div class="foot-top">
           <h2>
-            {count} projects, {firstYear}–{lastYear}.{' '}
-            <span>The full work history lives on the résumé site.</span>
+            Thanks for looking around.
+            <span>My résumé has the full work history, patents and downloads. Or just say hello.</span>
           </h2>
           <div class="foot-links">
+            <a class="btn solid" href={EMAIL_URL}>Get in touch</a>
             {PROFILE.links.map(({ label, href }) => (
               <a
-                class:list={['btn', { solid: label === 'Résumé' }]}
+                class="btn"
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -163,9 +164,12 @@ const { count, firstYear, lastYear } = projectStats(projects);
           </div>
         </div>
         <div class="foot-bot">
-          <span>© 2026 Dylan Heyes · Las Vegas, NV</span>
+          <div class="foot-contact">
+            <span>© 2026 Dylan Heyes · Las Vegas, NV <span aria-hidden="true">·</span></span>
+            <EmailContact />
+          </div>
           <a href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer">
-            source: octadecimal/website ↗
+            Source on GitHub <span class="arr" aria-hidden="true">↗</span>
           </a>
           <UpshotBadge />
         </div>
@@ -311,52 +315,89 @@ const { count, firstYear, lastYear } = projectStats(projects);
   }
   /* ───────── footer ───────── */
   .foot {
-    margin-top: 112px;
+    margin-top: 120px;
     border-top: 1px solid var(--line);
     background: var(--raised);
   }
+
   .foot-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 40px;
-    align-items: end;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
     padding: 64px 0 48px;
   }
+
   .foot h2 {
-    font-weight: 600;
-    font-size: clamp(28px, 3.4vw, 44px);
-    letter-spacing: -0.04em;
+    font-size: 44px;
     line-height: 1.05;
+    letter-spacing: -.03em;
     color: var(--strong);
-    max-width: 16em;
-    text-wrap: balance;
+    font-weight: 650;
   }
+
   .foot h2 span {
-    color: var(--dim);
+    display: block;
+    color: var(--muted);
+    font-size: 20px;
+    letter-spacing: -.01em;
+    font-weight: 450;
+    line-height: 1.4;
+    margin-top: 14px;
+    max-width: 34ch;
   }
+
   .foot-links {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
   }
+
   .foot-bot {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    gap: 12px 24px;
-    padding: 20px 0 28px;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 22px 0 30px;
     border-top: 1px solid var(--line);
-    font: 400 12.5px/1.4 var(--mono);
+    font-size: 13px;
     color: var(--dim);
   }
-  .foot-bot a {
+
+  .foot-links .btn {
+    padding-inline: 16px;
+  }
+
+  .foot .arr {
+    font-size: 11px;
+    opacity: .7;
+    color: inherit;
+  }
+
+  .foot-contact {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .foot-bot > a {
     color: var(--muted);
-    min-height: 44px;
+    position: relative;
     display: inline-flex;
     align-items: center;
+    gap: 6px;
   }
-  .foot-bot a:hover {
+
+  .foot-bot > a::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  .foot-bot > a:hover {
     color: var(--strong);
   }
 
@@ -416,10 +457,29 @@ const { count, firstYear, lastYear } = projectStats(projects);
     .foot {
       margin-top: 72px;
     }
+
+    .foot .wrap {
+      padding-inline: 16px;
+    }
+
     .foot-top {
-      grid-template-columns: minmax(0, 1fr);
+      flex-direction: column;
+      align-items: flex-start;
       padding: 44px 0 32px;
-      gap: 24px;
+    }
+
+    .foot h2 {
+      font-size: 32px;
+    }
+
+    .foot-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+
+    .foot-links .btn {
+      justify-content: center;
     }
 
     .theme-trigger {

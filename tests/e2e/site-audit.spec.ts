@@ -492,3 +492,21 @@ test.describe('site-wide 33-route integration audit', () => {
     }
   }
 });
+
+test('offers contact and résumé links without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    for (const [route, count] of [['/', 2], ['/about/', 3], ['/projects/emotiona/', 1]] as const) {
+      await page.goto(route);
+      const addresses = page.getByRole('link', { name: 'dheyes@gmail.com', exact: true });
+      await expect(addresses).toHaveCount(count);
+      for (const address of await addresses.all()) {
+        await expect(address).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
+      }
+      await expect(page.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
+      await expect(page.locator('footer').getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', 'https://www.dylanheyes.com');
+    }
+  } finally {
+    await page.close();
+  }
+});
