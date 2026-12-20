@@ -139,87 +139,21 @@ contributor guidance after all three page changes.
 
 ### Slice 1 — Shared shell, project search and content
 
-- **Status:** in progress
+- **Status:** merged in #31
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
+Added the shared DH header, Ink and Paper themes, keyboard project search,
+expanded footer and identity assets. Updated the profile, project order,
+Emotiona media and 404 recovery while preserving the existing page bodies.
 
-Mockup: [Shared shell and search at redesign@5](mockups/website-redesign/1.html)
+Rules:
 
-**Outcome** Every route uses the new identity, navigation, theme, footer and
-project search. The existing page bodies remain functional while their layouts
-are replaced.
-
-**Changes for members** Work and About stay at the top as you scroll. Search
-opens from the header or keyboard, replacing typed commands. Dark preferences
-carry over to Ink. Project numbers and adjacent links follow the new order.
-
-This slice owns the shared pieces for Decisions 1–5.
-
-- Replace `BrandMark.astro` in `src/layouts/BaseLayout.astro`. Keep Work current
-  on home and dossier routes, About current on its route. Use the 60px desktop
-  and 56px phone header interiors, icon-only phone controls, larger footer,
-  profile links, source and restyled `UpshotBadge.astro`. Preserve canonical,
-  OG and Twitter metadata. Replace `public/favicon.{svg,ico}`,
-  `apple-touch-icon.png`, both `icon-*.png` sizes and `og-default.png` (1200×630).
-- Remove the shared 1200px `.page` constraint from `BaseLayout.astro`. Give
-  `main` the full available width. Put the study's `.wrap` inside header and
-  footer, and wrap each transitional page body and 404 locally. A page can
-  then place a full-width section around its own inner wrapper without a
-  shared layout change.
-- Own `src/styles/tokens.css`, shared controls, frames and status styling.
-  Use validated `accentHex` for each project's stage tint and glow.
-  Match the study's locally bundled variable Inter weights, features, 1240px
-  wrapper and 40px/20px gutters. Update package metadata and lockfile, removing
-  JetBrains Mono. Preserve 44px hit areas for navigation, search, theme, filters,
-  pager and tabs with invisible, non-overlapping padding where needed.
-- At 390px the study's search and theme controls shrink to 35×44 and 38×44.
-  At 320px search collapses to 2×44 and the document reaches 329px. Prevent
-  control shrinkage, retain the icons and adapt spacing where needed. Pair the
-  narrow header at 320px too and flag visible corrections for owner approval.
-- Update `src/data/site.ts` for the approved copy, timeline facts and themes.
-  Set Ink before first paint for missing, invalid or inaccessible storage.
-  Normalize old dark values under `octadecimal-theme`, preserve Paper, and
-  keep switching usable if writes fail. Use the study sun and moon icons.
-- Swap `index` only in `emotiona.md` ↔ `folkstead.md` and `virtue-crew.md` ↔
-  `homespace.md` under `src/content/projects/`. Keep slugs stable. Clean the
-  affected `src/assets/projects/emotiona-*.png` edge without losing content.
-  Supply shared typed helpers for index order, counts, years, status and site
-  links. Classify an `active` prefix first, then `archive` anywhere in the
-  status, then all other values as in progress. Keep original status text. Use an
-  eligible live hostname or `github.com/<repo>` in frames. Suppress raw IP
-  destinations including Quietly from public links and Visit actions. Validate
-  the URL scheme and parsed hostname before exposing external destinations.
-- Replace `src/lib/commands.ts`, duplicate defaults, empty catalog machinery
-  and `src/scripts/shell.ts` command handling with a modal search over only
-  needed collection fields. Match trimmed, case-insensitive substrings in
-  name, slug, home tagline, primary language, category and year. List all
-  projects in index order on open. Support click, `/`, Ctrl/Cmd+K, arrow
-  selection, Enter, Escape and backdrop dismissal. Reset selection on input,
-  announce empty results, contain and restore focus, and guard shortcuts in
-  editable fields and other dialogs. Render escaped text and real links.
-- Update `src/pages/404.astro` and adapt all page callers, legacy styles,
-  profile reads and shortcut hints to the new shell. Move the old row CSS
-  import to home for removal there. Keep compatibility aliases needed by
-  untouched page bodies. Make the temporary peek and dossier links use the
-  same order and live-site rules. Retain existing page behavior tests until
-  each owning slice replaces it. Keep transitional CSS with the page that
-  needs it so its owner can remove it without editing shared files.
-
-**Verify** Replace command unit coverage with search, normalization and data
-tests. Extend `content.test.ts` to check Decision 5, all 30 unique indices,
-the 90 media files, excluded repositories, the 2009–2026 range, seven distinct
-primary languages, daybed v4 and status/link edge cases. Exercise
-`shell.spec.ts`, `deploy-assets.spec.ts` and changed cases in `home`, `projects`,
-`secondary-pages` and `site-audit`. Migrate shared assertions now, including
-old prompt selectors, brand, sticky heights, navigation, image loading,
-persisted themes, 404 recovery, first project and wraparound. Keep the audit
-independent of changing page IDs. Load lazy images during the audit before
-asserting dimensions. Compare the top and scrolled header, footer and search
-with initial, filtered, keyboard-selected and empty results. Check selected
-and hovered result numbers and years, which measure about 4.20:1 on Ink in
-the study. Test no flash, blocked storage, safe dismissal, full-width main
-with aligned inner gutters, no page overflow and loaded local assets.
+- Derive project order, search, statistics and eligible links from the
+  validated collection. Keep raw IP addresses out of public actions and
+  use a repository fallback in frames.
+- Keep main full width. Use the shared wrapper inside sections, bundled
+  variable Inter, Ink and Paper, visible focus and 44px targets. Protect
+  editable fields and other dialogs from shortcuts.
 
 ### Slice 2 — Home, selected work and full index
 
