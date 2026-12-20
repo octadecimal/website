@@ -54,10 +54,6 @@ const sizes = `(max-width: 820px) calc(100vw - 82px), ${tabletSize}${lead ? '635
 </article>
 
 <style>
-  .lead-full-artwork :global(.frame img) {
-    object-fit: contain;
-  }
-
   @media (width > 820px) {
     .lead-full-artwork :global(.stage) {
       display: flex;
@@ -65,8 +61,10 @@ const sizes = `(max-width: 820px) calc(100vw - 82px), ${tabletSize}${lead ? '635
       justify-content: center;
       padding-block: 0;
     }
-    .lead-full-artwork :global(.frame) {
+    .card.lead.lead-full-artwork :global(.frame) {
       height: auto;
+      border-bottom: 1px solid var(--frame-line);
+      border-bottom-left-radius: 10px;
     }
     .lead-full-artwork :global(.frame img) {
       flex: none;

@@ -226,18 +226,24 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
 });
 
-test('keeps the full Emotiona lead artwork visible at 821px', async ({ page }) => {
+test('fits Emotiona lead artwork to its frame across the mobile breakpoint', async ({ page }) => {
   await page.setViewportSize({ width: 821, height: 900 });
   await page.goto('/');
-  const image = page.locator('.card.lead .frame img');
+  const frame = page.locator('.card.lead .frame');
+  const image = frame.locator('img');
   await expect(image).toBeVisible();
   expect(await image.evaluate(async (img: HTMLImageElement) => {
     await img.decode();
     const { width, height } = img.getBoundingClientRect();
     const naturalRatio = img.naturalWidth / img.naturalHeight;
-    return getComputedStyle(img).objectFit === 'contain' ||
-      Math.abs(height - width / naturalRatio) < 1;
-  })).toBe(true);
+    return Math.abs(height - width / naturalRatio);
+  })).toBeLessThan(1);
+  await expect.soft(frame).toHaveCSS('border-bottom-width', '1px', { timeout: 1000 });
+  await expect.soft(frame).toHaveCSS('border-bottom-style', 'solid', { timeout: 1000 });
+  await expect.soft(frame).toHaveCSS('border-bottom-left-radius', '10px', { timeout: 1000 });
+
+  await page.setViewportSize({ width: 820, height: 900 });
+  await expect(image).toHaveCSS('object-fit', 'cover');
 });
 
 test.describe('full-row tablet card', () => {

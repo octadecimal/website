@@ -1,7 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 
 type Project = CollectionEntry<'projects'>;
-export const DESIGN_STATUS = 'In design';
+export const DESIGN_STATUS = 'in design';
 
 export function centeredArtworkStyle(objectPosition?: string) {
   // Legacy positions retain the default crop of each surface.

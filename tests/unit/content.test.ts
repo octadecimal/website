@@ -146,7 +146,7 @@ describe('project content & site data invariants', () => {
     const example = parsedProjects[0]!.data;
     const design = {
       ...example,
-      status: 'In design',
+      status: 'in design',
       languages: [],
       stack: [],
       designFocus: ['Art direction'],
@@ -162,7 +162,7 @@ describe('project content & site data invariants', () => {
 
   it('verifies every populated project language breakdown sums to 100%', () => {
     for (const project of parsedProjects) {
-      if (project.data.status === 'In design' && project.data.languages.length === 0) continue;
+      if (project.data.status === 'in design' && project.data.languages.length === 0) continue;
       const total = project.data.languages.reduce((acc, lang) => acc + lang.percent, 0);
       expect(total, `${project.slug} languages should sum to 100`).toBe(100);
     }
@@ -174,7 +174,7 @@ describe('project content & site data invariants', () => {
       index: '31',
       year: '2026',
       categorySlug: 'games-math',
-      status: 'In design',
+      status: 'in design',
       primaryLanguage: 'Design',
       languages: [],
       githubUrl: 'https://github.com/octadecimal/scenerra',
@@ -183,9 +183,9 @@ describe('project content & site data invariants', () => {
     expect(scenerra.media.map(({ label, src, objectPosition }) =>
       [label, path.basename(src), objectPosition],
     )).toEqual([
-      ['From prompt to scene', 'scenerra-scene.png', '50% 50%'],
-      ['Direct the mood', 'scenerra-direction.png', '50% 50%'],
-      ['Inside the art library', 'scenerra-assets.png', '50% 50%'],
+      ['scene.png', 'scenerra-scene.png', '50% 50%'],
+      ['direction.png', 'scenerra-direction.png', '50% 50%'],
+      ['assets.png', 'scenerra-assets.png', '50% 50%'],
     ]);
   });
 
