@@ -815,7 +815,7 @@ for (const [index, slug] of slugs.entries()) {
     expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     expect(
-      await page.locator('main img[src]').evaluateAll(async (imgs: HTMLImageElement[]) =>
+      await page.locator('main img').evaluateAll(async (imgs: HTMLImageElement[]) =>
         Promise.all(
           imgs.map(async (img) => {
             img.loading = 'eager';

@@ -312,7 +312,9 @@ function initMediaViewer() {
   const dialog = viewer.querySelector<HTMLDialogElement>('#lightbox');
   if (!dialog) return;
   const media = dialog.querySelector<HTMLElement>('#lb-media')!;
-  const image = dialog.querySelector<HTMLImageElement>('#lb-image')!;
+  const image = new Image();
+  image.id = 'lb-image';
+  image.draggable = false;
   const size = dialog.querySelector<HTMLButtonElement>('#lb-size')!;
   const title = dialog.querySelector<HTMLElement>('#lb-title')!;
   const zoomCount = dialog.querySelector<HTMLElement>('#lb-count')!;
@@ -359,6 +361,7 @@ function initMediaViewer() {
     image.alt = zoomCaption.textContent;
     setFit(true);
     image.src = trigger.dataset['src']!;
+    if (!image.isConnected) media.append(image);
     if (screenshotCount > 1) {
       for (const direction of [-1, 1]) {
         const src = zoomButtons[stepFrom(next, direction)]!.dataset['src']!;
@@ -464,6 +467,7 @@ function initMediaViewer() {
     cancelTap();
     modalPress = undefined;
     backdropClick = false;
+    image.remove();
     image.removeAttribute('src');
     select(zoomIndex);
     zoomButtons[zoomIndex]!.focus({ preventScroll: true });

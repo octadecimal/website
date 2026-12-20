@@ -141,9 +141,7 @@ const visuals = [...shots, {
           <button type="button" id="lb-close" aria-label="Close" autofocus>✕</button>
         </header>
         <div class="lightbox-stage">
-          <div id="lb-media" role="region" aria-label="Screenshot" tabindex="0">
-            <img id="lb-image" alt="" />
-          </div>
+          <div id="lb-media" role="region" aria-label="Screenshot" tabindex="0"></div>
           {shots.length > 1 && <>
             <button class="arrow arrow-previous" type="button" data-zoom-step="-1" aria-label="Previous screenshot">‹</button>
             <button class="arrow arrow-next" type="button" data-zoom-step="1" aria-label="Next screenshot">›</button>
@@ -444,7 +442,7 @@ const visuals = [...shots, {
     overscroll-behavior: contain;
     outline-offset: -3px;
   }
-  #lb-image {
+  #lb-media :global(#lb-image) {
     flex: none;
     max-width: none;
     margin: auto;
@@ -456,7 +454,7 @@ const visuals = [...shots, {
     overflow: hidden;
     touch-action: pan-y pinch-zoom;
   }
-  #lb-media.fit #lb-image {
+  #lb-media.fit :global(#lb-image) {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
