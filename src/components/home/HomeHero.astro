@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { PROFILE } from '../../data/site';
+import EmailContact from '../EmailContact.astro';
+import { EMAIL_URL, PROFILE } from '../../data/site';
 import { type projectStats, statusKind } from '../../lib/projects';
 
 interface Props {
@@ -16,16 +17,19 @@ const { firstYear, lastYear, count, languages } = stats;
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <p class="kicker label"><i></i>Principal Software Architect · Las Vegas</p>
-        <h1>{PROFILE.headline} <span>{PROFILE.headlineAside}</span></h1>
+        <p class="kicker label"><i></i>{PROFILE.role} · Las Vegas</p>
+        <h1>{PROFILE.headline} <em>{PROFILE.headlineAside}</em></h1>
         <p class="intro">{PROFILE.homeBio}</p>
+        <p class="availability"><i aria-hidden="true"></i>{PROFILE.availability}</p>
         <div class="cta">
-          {PROFILE.links.map(({ href, label }, i) => (
-            <a class={i === 0 ? 'btn solid' : 'tlink'} href={href} target="_blank" rel="noopener noreferrer">
-              {i === 0 ? label : <u>{label}</u>} <span class="arr" aria-hidden="true">↗</span>
+          <a class="btn solid" href={EMAIL_URL}>Get in touch</a>
+          {PROFILE.links.map(({ href, label }) => (
+            <a class="btn ghost" href={href} target="_blank" rel="noopener noreferrer">
+              {label} <span class="arr" aria-hidden="true">↗</span>
             </a>
           ))}
         </div>
+        <EmailContact />
       </div>
       <figure class="tl" aria-label={`Projects by year, ${firstYear} to ${lastYear}`} style={`--years:${years.length}`}>
         <div class="tl-head">

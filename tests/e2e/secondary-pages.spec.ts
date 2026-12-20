@@ -32,43 +32,52 @@ test.describe('/about/ page', () => {
 
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('Dylan Heyes');
     await expect(page.locator('nav a[aria-current="page"]')).toHaveText('About');
-    await expect(main.locator('.role')).toHaveText('Principal Software Architect & hands-on engineer');
+    await expect(main.locator('.role')).toHaveText('Principal Software Architect');
     await expect(main.locator('dt')).toHaveText([
-      'Based in', 'Programming since', 'Professional', 'Casino iGaming', 'GitHub', 'LinkedIn',
+      'Based in', 'Programming since', 'Professional', 'Casino iGaming', 'Status',
     ]);
     await expect(main.locator('dd').filter({ hasNot: page.getByRole('link') })).toHaveText([
-      'Las Vegas, NV', '1998, self-taught', '18 years', '16 years',
+      'Las Vegas, NV', '1998, self-taught', '18 years', '16 years', 'Open to work',
     ]);
     await expect(main.locator('.big')).toHaveText(
-      'Building platforms, developer tools, deterministic game engines, and parametric furniture.',
+      'Game platforms by trade. Apps, dev tools and woodworking for the love of it.',
     );
     await expect(main.locator('.bio p')).toHaveText([
-      "I'm self-taught. I started programming in 1998 and have built software professionally for 18 years, 16 of them in casino iGaming, including Principal Architect and Lead Game Developer roles at MahiGaming (Games Global).",
-      'There I designed organization-wide game platforms, custom engines, visual node-graph editors, and shared runtimes shipping 100+ regulated titles.',
-      'Outside of work I build independent community apps, multi-agent coding tools, deterministic Rust slot-math studios, parametric woodworking furniture, and pizza from scratch.',
+      "I started programming in 1998 because I loved it, and I still do. I've built software professionally for 18 years, 16 of them in regulated casino gaming: building a casino engine from scratch at Genesis Gaming, leading the Flash-to-HTML5 engine migration at Gamesys, and most recently serving as Lead Game Developer and then Principal Architect at MahiGaming (Games Global).",
+      "At MahiGaming I designed the game platform that replaced the legacy stack across four studios: a custom game engine with a rich, interactive visual authoring environment, now behind 100+ games. I also led a generative-AI initiative for slot development, and I'm a co-inventor on a 2026 U.S. patent for seed-based reel features.",
+      "Most evenings and weekends I'm still writing code for fun. Lately that's community apps, multi-agent coding tools, a Rust slot-math studio, and woodworking projects designed in code.",
     ]);
     await expect(main.locator('.focus li strong')).toHaveText([
       'Platforms & Communities', 'AI Developer Tooling', 'Deterministic Game Math & Engines',
       'Parametric CAD & Woodworking',
     ]);
-    await expect(main.locator('.focus .no')).toHaveText(['01', '02', '03', '04']);
+    await expect(main.locator('.focus .detail')).toHaveText([
+      'Independent social spaces, meetup coordination, and self-hostable TypeScript systems.',
+      'Tools that let coding agents plan, test and review work the way a careful team would.',
+      'Game math that gives the same answer every time, from the design tool to the live server.',
+      'Python and Blender generators that turn room measurements into 3D models and shop cut lists.',
+    ]);
     await expect(main.locator('.stack-item')).toHaveText([
       'TypeScript', 'React', 'Rust', 'C#', 'Python', 'NestJS', 'Unity', 'Blender',
     ]);
-    await expect(main.locator('.stackline i')).toHaveText(Array<string>(7).fill('/'));
     await expect(main.getByRole('heading', { name: 'Full work history, patents & printable résumé' })).toBeVisible();
     await expect(main.locator('.handoff p')).toHaveText(
       'Work history, patent details, and PDF/DOCX downloads live at dylanheyes.com.',
     );
     await expect(page.locator('body')).not.toContainText(/120\s*m|million rounds/i);
+    await expect(main.getByRole('heading', { name: "What I'm looking for" })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      await expect(page.locator(selector)).toHaveAttribute('content', await main.locator('.bio p').first().innerText());
+    }
     const metadata = await page.locator('meta[content]').evaluateAll(
       (tags) => tags.map((tag) => tag.getAttribute('content')).join(' '),
     );
     expect(metadata).not.toMatch(/120\s*m|million rounds/i);
 
     for (const [name, url] of [
-      ['octadecimal', 'https://github.com/octadecimal'],
-      ['in/dylanheyes', 'https://www.linkedin.com/in/dylanheyes/'],
+      ['GitHub octadecimal', 'https://github.com/octadecimal'],
+      ['LinkedIn in/dylanheyes', 'https://www.linkedin.com/in/dylanheyes/'],
       ['Résumé', 'https://www.dylanheyes.com'],
       ['Open résumé', 'https://www.dylanheyes.com'],
     ] as const) {
@@ -111,33 +120,18 @@ test.describe('/about/ page', () => {
         }
 
         await page.evaluate(() => window.scrollTo(0, 360));
-        const stackline = page.locator('.stackline');
-        if (viewport.width >= 1440) {
-          await expect(stackline).toHaveCSS('height', '39px');
+        const column = (await page.locator('.amain').boundingBox())!;
+        for (const chip of await page.locator('.stack-item').all()) {
+          const bounds = (await chip.boundingBox())!;
+          expect(bounds.x).toBeGreaterThanOrEqual(column.x);
+          expect(bounds.x + bounds.width).toBeLessThanOrEqual(column.x + column.width);
         }
+        await expect(page.getByText('Blender', { exact: true })).toBeVisible();
+        const profileY = (await profile.boundingBox())!.y;
         if (desktop) {
-          expect((await profile.boundingBox())?.y).toBe(96);
+          expect(profileY).toBe(96);
         } else {
-          expect((await profile.boundingBox())?.y).toBeLessThan(0);
-          expect((await stackline.boundingBox())?.height).toBeGreaterThan(30);
-          const positions = await page.locator('.focus li').evaluateAll((rows) =>
-            rows.map((row) => {
-              const [number, title, detail] = Array.from(row.children, (element) =>
-                element.getBoundingClientRect(),
-              );
-              return {
-                numberEnds: number!.right,
-                titleStarts: title!.left,
-                titleEnds: title!.bottom,
-                descriptionStarts: detail!.top,
-              };
-            }),
-          );
-          expect(positions).toHaveLength(4);
-          for (const position of positions) {
-            expect(position.numberEnds).toBeLessThan(position.titleStarts);
-            expect(position.titleEnds).toBeLessThan(position.descriptionStarts);
-          }
+          expect(profileY).toBeLessThan(0);
         }
       });
     }

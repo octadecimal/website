@@ -174,50 +174,23 @@ diagram, fitted zoom, next image and actual size in both themes and widths.
 
 ### Slice 2: Career, About and contact
 
-- **Status:** in progress
+- **Status:** merged in #47
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
+Updated Home and About with the approved career and availability copy. Added
+email links and a shared Copy control to Home, the About profile and looking-for
+section, and the site footer.
 
-Mockup: [Home and footer](mockups/site-polish/2.html#home) and [About](mockups/site-polish/2.html#about)
+Rules:
 
-**Outcome** The professional record, availability and ways to reach Dylan
-agree across Home, About and the shared footer.
-
-**Changes for members** Visitors can email Dylan or copy his address from
-any page. About explains his professional work and what he builds for fun.
-
-Apply Decisions 2 and 7–10 in `src/data/site.ts`, `HomeHero.astro`,
-`about.astro` and the `BaseLayout.astro` footer.
-
-- Copy the full hero eyebrow, H1, bio and availability from the study. Keep
-  the muted “Off the clock: more code, woodworking, and pizza from scratch.”
-  Follow with Get in touch, Résumé, GitHub and LinkedIn, then the
-  address and Copy. Keep descriptions and social metadata consistent.
-- Keep the “Principal Software Architect” profile sticky on desktop and
-  static on phone, with “1998, self-taught” in facts and Open to work status.
-  Below the email, stack full-width GitHub (`octadecimal`) and LinkedIn
-  (`in/dylanheyes`) buttons with their brand icons and trailing ↗ arrows.
-  Break after “Game platforms by trade.” Continue with “Apps, dev tools and
-  woodworking for the love of it.” Preserve all three Background paragraphs.
-- Retain the Genesis Gaming engine, Gamesys migration, MahiGaming progression
-  from Lead Game Developer to Principal Architect, generative AI initiative
-  and 2026 patent co-invention. Add “What I'm looking for” after Background,
-  including Email me. Use the four approved focus areas and wrapping Core
-  stack chips in order. Keep both profile and lower résumé links.
-- Share the email control across hero, profile, looking-for block and footer.
-  Report Copied only on confirmed success. Keep the address selectable on
-  failure or without scripts. Include the approved footer Copy addition in
-  the comparison.
-  Use “Thanks for looking around.”, the approved sub-line, four actions in
-  a 2×2 phone grid and “Source on GitHub”.
-
-**Verify** In `content.test.ts`, `home.spec.ts`, `secondary-pages.spec.ts`,
-`shell.spec.ts` and `site-audit.spec.ts` check exact copy and metadata,
-tenure, contact destinations, independent keyboard Copy feedback and denial,
-no-script links and résumé destinations. Replace the fixed 39px stack
-assertion with column bounds including Blender. Capture the hero, About
-top and scrolled profile, stack, contact feedback and footer.
+- Keep the professional record in past tense for MahiGaming and distinguish
+  programming for fun since 1998, 18 professional years and 16 casino iGaming
+  years in the approved copy and related metadata.
+- Keep visible, selectable email links in all four contact placements. Confirm
+  clipboard success before showing Copied and preserve manual copying on failure.
+- Keep the About profile sticky on desktop and static on phone, both résumé
+  links, wrapping stack chips inside the content column, and the footer actions
+  in two columns on phone.
 
 ### Slice 3: Now building, statistics and Full index
 

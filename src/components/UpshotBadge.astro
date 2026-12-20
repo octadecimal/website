@@ -1,21 +1,25 @@
 <a class="badge" href="https://www.upshot-plugin.com" target="_blank" rel="noopener noreferrer">
-  <b aria-hidden="true">▲</b> Built with Upshot ↗
+  Built with Upshot<span aria-hidden="true">↗</span>
 </a>
+
 <style>
   .badge {
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    min-height: 36px;
+    position: relative;
   }
-  .badge b {
-    color: var(--warn);
-    font-weight: 500;
+
+  .badge::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    transform: translateY(-50%);
   }
+
+  .badge span {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+
   .badge:hover {
     color: var(--strong);
   }
