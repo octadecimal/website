@@ -96,7 +96,7 @@ window.addEventListener('keydown', (event) => {
     event.defaultPrevented ||
     event.isComposing ||
     event.altKey ||
-    event.shiftKey ||
+    (event.shiftKey && event.key !== '/') ||
     document.querySelector('dialog[open], [role="dialog"]:not([hidden])')
   )
     return;

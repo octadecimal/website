@@ -148,7 +148,12 @@ const { count, firstYear, lastYear } = projectStats(projects);
           </h2>
           <div class="foot-links">
             {PROFILE.links.map(({ label, href }) => (
-              <a class:list={['btn', { solid: label === 'Résumé' }]} href={href}>
+              <a
+                class:list={['btn', { solid: label === 'Résumé' }]}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {label}{' '}
                 <span class="arr" aria-hidden="true">
                   ↗
@@ -159,7 +164,9 @@ const { count, firstYear, lastYear } = projectStats(projects);
         </div>
         <div class="foot-bot">
           <span>© 2026 Dylan Heyes · Las Vegas, NV</span>
-          <a href={SOURCE_REPO_URL}>source: octadecimal/website ↗</a>
+          <a href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer">
+            source: octadecimal/website ↗
+          </a>
           <UpshotBadge />
         </div>
       </div>

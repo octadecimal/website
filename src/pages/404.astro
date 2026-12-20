@@ -59,6 +59,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     letter-spacing: 0.04em;
   }
 
+  :global([data-theme='paper']) .nf-code {
+    background: var(--surface);
+  }
+
   .nf-hero h1 {
     margin-top: 12px;
     font-size: clamp(30px, 4.6vw, 44px);

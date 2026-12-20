@@ -86,6 +86,67 @@ test.describe('shared shell invariants', () => {
     await expect(html).toHaveAttribute('data-theme', 'ink');
   });
 
+  test('accepts a shifted slash without hijacking other shifted shortcuts', async ({ page }) => {
+    await page.goto('/');
+    const body = page.locator('body');
+    const search = page.locator('#pal');
+    for (const event of [
+      { key: 'K', ctrlKey: true },
+      { key: 'K', metaKey: true },
+      { key: 't' },
+      { key: '?' },
+    ]) {
+      await body.dispatchEvent('keydown', { ...event, shiftKey: true });
+      await expect(search).toBeHidden();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+    }
+
+    // On a German keyboard, Shift+7 produces the slash character.
+    const slash = { key: '/', code: 'Digit7', shiftKey: true };
+    await body.dispatchEvent('keydown', slash);
+    await expect(search.getByRole('textbox')).toBeFocused();
+    await search.getByRole('textbox').fill('bloom');
+    await search.getByRole('textbox').dispatchEvent('keydown', slash);
+    await expect(search.getByRole('textbox')).toHaveValue('bloom');
+  });
+
+  test('opens footer destinations in isolated tabs', async ({ page }) => {
+    await page.goto('/');
+    const links = page.locator('footer a');
+    await expect(links).toHaveCount(5);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
+  test('keeps the 404 label readable on its rendered background', async ({ page }) => {
+    await page.goto('/404.html');
+    for (const theme of ['ink', 'paper']) {
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const contrast = await page.locator('.nf-code').evaluate((label) => {
+        // Composite the translucent label over the page before computing WCAG luminance.
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        function luminance(color: string) {
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, 1, 1);
+          const pixel = ctx.getImageData(0, 0, 1, 1).data;
+          return [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+            const c = pixel[i]! / 255;
+            return sum + weight * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+          }, 0);
+        }
+        const style = getComputedStyle(label);
+        luminance(getComputedStyle(document.body).backgroundColor);
+        const bg = luminance(style.backgroundColor);
+        const fg = luminance(style.color);
+        return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+      });
+      expect(contrast, theme).toBeGreaterThanOrEqual(4.5);
+      await page.keyboard.press('t');
+    }
+  });
+
   test('filters, resets, announces and opens real links in order', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('/');
@@ -147,7 +208,7 @@ test.describe('shared shell invariants', () => {
     }
   });
 
-  for (const width of [1440, 820, 390, 320]) {
+  for (const width of [1440, 820, 390, 388, 361, 320]) {
     test(`keeps full-width main, aligned gutters and sticky controls at ${width}px`, async ({
       page,
     }) => {
