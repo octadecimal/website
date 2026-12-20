@@ -1,4 +1,6 @@
 ---
+import '../styles/index-rows.css';
+import { inIndexOrder } from '../lib/projects';
 import { getCollection } from 'astro:content';
 import DossierPeek from '../components/home/DossierPeek.astro';
 import HomeHero from '../components/home/HomeHero.astro';
@@ -6,42 +8,41 @@ import ProjectRow from '../components/home/ProjectRow.astro';
 import { PROFILE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const projects = (await getCollection('projects')).sort((a, b) =>
-  a.data.index.localeCompare(b.data.index),
-);
+const projects = inIndexOrder(await getCollection('projects'));
 ---
 
 <BaseLayout
   title={`${PROFILE.name} (@${PROFILE.handle})`}
   description={PROFILE.homeBio}
   activeNav="projects"
-  stuckLabel={PROFILE.name}
 >
-  <HomeHero />
+  <div class="wrap">
+    <HomeHero />
 
-  <div class="d-sec-bar">
-    <p class="d-cmd"><b>$</b> ls projects</p>
-    <div class="d-keys" aria-hidden="true">
-      <span>j/k preview</span>
-      <span>1–8 jump</span>
-      <span>/ command</span>
+    <div class="d-sec-bar">
+      <p class="d-cmd"><b>$</b> ls projects</p>
+      <div class="d-keys" aria-hidden="true">
+        <span>j/k preview</span>
+        <span>1–9 jump</span>
+        <span>/ search</span>
+      </div>
     </div>
+
+    <section class="d-grid" aria-label="Featured projects">
+      <ul class="d-rows" id="rows">
+        {
+          projects.map((project, idx) => (
+            <ProjectRow project={project} rowIndex={idx} isActive={idx === 0} />
+          ))
+        }
+      </ul>
+      <DossierPeek projects={projects} initialIndex={0} />
+    </section>
+
+    <script>
+      import '../scripts/home-index';
+    </script>
   </div>
-
-  <section class="d-grid" aria-label="Featured projects">
-    <ul class="d-rows" id="rows">
-      {
-        projects.map((project, idx) => (
-          <ProjectRow project={project} rowIndex={idx} isActive={idx === 0} />
-        ))
-      }
-    </ul>
-    <DossierPeek projects={projects} initialIndex={0} />
-  </section>
-
-  <script>
-    import '../scripts/home-index';
-  </script>
 </BaseLayout>
 
 <style>

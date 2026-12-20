@@ -6,41 +6,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout
   title={`404 — ${PROFILE.name} (@${PROFILE.handle})`}
   description="The requested route could not be found on octadecimal.com."
-  stuckLabel="404"
-  promptPlaceholder="home, catalog, about, or a project slug"
 >
-  <section class="nf-hero" aria-labelledby="hero-name">
-    <p class="d-cmd"><b>$</b> stat requested-path</p>
-    <p class="nf-code" aria-hidden="true">HTTP 404 · ENOENT</p>
-    <h1 id="hero-name">Route not found</h1>
-    <p class="nf-lead">
-      No dossier or page exists at this path. Jump back to the project index, read about Dylan, or
-      press <kbd>/</kbd> below to run a command.
-    </p>
+  <div class="wrap">
+    <section class="nf-hero" aria-labelledby="hero-name">
+      <p class="nf-code">404</p>
+      <h1 id="hero-name">Page not found</h1>
+      <p class="nf-lead">
+        No dossier or page exists at this path. Jump back to the project index, read about Dylan, or
+        press <kbd>/</kbd> to search projects.
+      </p>
 
-    <div class="nf-actions">
-      <a class="nf-btn primary" href="/">← Return to projects (/)</a>
-      <a class="nf-btn" href="/about/">Read /about/</a>
-    </div>
-  </section>
+      <div class="nf-actions">
+        <a class="nf-btn primary" href="/">← Return to projects</a>
+        <a class="nf-btn" href="/about/">About Dylan</a>
+      </div>
+    </section>
 
-  <section class="nf-panel" aria-label="Recovery hints">
-    <p class="d-cmd"><b>$</b> ls ~/</p>
-    <ul class="nf-routes">
-      <li>
-        <a href="/">
-          <span class="r-path">/</span>
-          <span class="r-desc">All 30 project dossiers (2009–2026)</span>
-        </a>
-      </li>
-      <li>
-        <a href="/about/">
-          <span class="r-path">/about/</span>
-          <span class="r-desc">man dylan-heyes &amp; résumé handoff</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+    <section class="nf-panel" aria-label="Recovery hints">
+      <ul class="nf-routes">
+        <li>
+          <a href="/">
+            <span class="r-path">/</span>
+            <span class="r-desc">All 30 project dossiers (2009–2026)</span>
+          </a>
+        </li>
+        <li>
+          <a href="/about/">
+            <span class="r-path">/about/</span>
+            <span class="r-desc">About Dylan and his résumé</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
@@ -59,6 +57,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-size: 12.5px;
     color: var(--accent);
     letter-spacing: 0.04em;
+  }
+
+  :global([data-theme='paper']) .nf-code {
+    background: var(--surface);
   }
 
   .nf-hero h1 {

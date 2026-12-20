@@ -4,12 +4,11 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectMediaViewer from '../../components/project/ProjectMediaViewer.astro';
 import ProjectSpecCard from '../../components/project/ProjectSpecCard.astro';
+import { inIndexOrder, publicSite } from '../../lib/projects';
 import { PROFILE } from '../../data/site';
 
 export async function getStaticPaths() {
-  const entries = (await getCollection('projects')).sort((a, b) =>
-    a.data.index.localeCompare(b.data.index),
-  );
+  const entries = inIndexOrder(await getCollection('projects'));
 
   return entries.map((project, index) => {
     const prev = entries[(index - 1 + entries.length) % entries.length]!;
@@ -47,9 +46,7 @@ const ogImage = heroMedia
     ).src
   : undefined;
 
-const liveLabel = data.liveUrl
-  ? data.liveUrl.replace(/^https?:\/\/(?:www\.)?/i, '').replace(/\/+$/, '')
-  : undefined;
+const live = publicSite(data.liveUrl);
 
 const cloneCommand = `git clone https://github.com/${data.repo}.git`;
 ---
@@ -58,124 +55,124 @@ const cloneCommand = `git clone https://github.com/${data.repo}.git`;
   title={`${data.name} — ${PROFILE.name} (@${PROFILE.handle})`}
   description={data.summary}
   activeNav="projects"
-  stuckLabel={data.name}
-  promptPlaceholder="jump to project, home, or help"
   ogImage={ogImage}
   ogType="article"
 >
-  <div class="crumb-bar">
-    <a href="/">← all projects</a>
-    <span class="d-cmd"><b>$</b> cat projects/{project.id}/README.md</span>
-  </div>
+  <div class="wrap">
+    <div class="crumb-bar">
+      <a href="/">← all projects</a>
+      <span class="d-cmd"><b>$</b> cat projects/{project.id}/README.md</span>
+    </div>
 
-  <header class="p-title-row">
-    <div class="p-heading">
-      <div class="p-kicker">
-        <span>{data.index} / {totalCount}</span>
-        <span aria-hidden="true">·</span>
-        <span>{data.category}</span>
-        <span class="st">{data.status}</span>
+    <header class="p-title-row">
+      <div class="p-heading">
+        <div class="p-kicker">
+          <span>{data.index} / {totalCount}</span>
+          <span aria-hidden="true">·</span>
+          <span>{data.category}</span>
+          <span class="st">{data.status}</span>
+        </div>
+        <h1 class="p-h1" id="hero-name">{data.name}</h1>
+        <p class="p-tagline">{data.tagline}</p>
       </div>
-      <h1 class="p-h1" id="hero-name">{data.name}</h1>
-      <p class="p-tagline">{data.tagline}</p>
+
+      <div class="p-actions">
+        <a
+          class="btn primary"
+          href={data.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+        {
+          live && (
+            <a
+              class="btn live"
+              href={live.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {live.label} ↗
+            </a>
+          )
+        }
+        <button
+          type="button"
+          class="btn clone"
+          id="copy-clone"
+          data-clone-cmd={cloneCommand}
+        >
+          $ git clone
+        </button>
+        <span class="sr-only" id="copy-clone-status" role="status" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <ProjectMediaViewer
+      projectId={project.id}
+      name={data.name}
+      repo={data.repo}
+      layers={data.layers}
+      media={data.media}
+    />
+
+    <div class="a-body">
+      <div class="a-main">
+        <section aria-labelledby="sec-overview">
+          <h2 class="sec-h" id="sec-overview"><b>$</b> overview</h2>
+          <p class="prose">{data.summary}</p>
+        </section>
+
+        <section aria-labelledby="sec-architecture">
+          <h2 class="sec-h" id="sec-architecture"><b>$</b> architecture</h2>
+          <ul class="layers">
+            {
+              data.layers.map((layer) => (
+                <li>
+                  <span class="ln">{layer.name}</span>
+                  <span class="ld">{layer.detail}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="sec-highlights">
+          <h2 class="sec-h" id="sec-highlights"><b>$</b> highlights</h2>
+          <ul class="highlights">
+            {
+              data.highlights.map((highlight) => (
+                <li>
+                  <span class="bul" aria-hidden="true">+</span>
+                  <span>{highlight}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside class="a-rail" aria-label="Technical specifications">
+        <ProjectSpecCard project={data} />
+      </aside>
     </div>
 
-    <div class="p-actions">
-      <a
-        class="btn primary"
-        href={data.githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        GitHub ↗
+    <nav class="p-pager" aria-label="Adjacent projects">
+      <a href={`/projects/${prev.id}/`}>
+        <span>← previous</span>
+        {prev.data.index} {prev.id}
       </a>
-      {
-        data.liveUrl && liveLabel && (
-          <a
-            class="btn live"
-            href={data.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {liveLabel} ↗
-          </a>
-        )
-      }
-      <button
-        type="button"
-        class="btn clone"
-        id="copy-clone"
-        data-clone-cmd={cloneCommand}
-      >
-        $ git clone
-      </button>
-      <span class="sr-only" id="copy-clone-status" role="status" aria-live="polite"></span>
-    </div>
-  </header>
+      <a class="next" href={`/projects/${next.id}/`}>
+        <span>next →</span>
+        {next.data.index} {next.id}
+      </a>
+    </nav>
 
-  <ProjectMediaViewer
-    projectId={project.id}
-    name={data.name}
-    repo={data.repo}
-    layers={data.layers}
-    media={data.media}
-  />
-
-  <div class="a-body">
-    <div class="a-main">
-      <section aria-labelledby="sec-overview">
-        <h2 class="sec-h" id="sec-overview"><b>$</b> overview</h2>
-        <p class="prose">{data.summary}</p>
-      </section>
-
-      <section aria-labelledby="sec-architecture">
-        <h2 class="sec-h" id="sec-architecture"><b>$</b> architecture</h2>
-        <ul class="layers">
-          {
-            data.layers.map((layer) => (
-              <li>
-                <span class="ln">{layer.name}</span>
-                <span class="ld">{layer.detail}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-
-      <section aria-labelledby="sec-highlights">
-        <h2 class="sec-h" id="sec-highlights"><b>$</b> highlights</h2>
-        <ul class="highlights">
-          {
-            data.highlights.map((highlight) => (
-              <li>
-                <span class="bul" aria-hidden="true">+</span>
-                <span>{highlight}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-    </div>
-
-    <aside class="a-rail" aria-label="Technical specifications">
-      <ProjectSpecCard project={data} />
-    </aside>
+    <script>
+      import '../../scripts/project-dossier';
+    </script>
   </div>
-
-  <nav class="p-pager" aria-label="Adjacent projects">
-    <a href={`/projects/${prev.id}/`}>
-      <span>← previous</span>
-      {prev.data.index} {prev.id}
-    </a>
-    <a class="next" href={`/projects/${next.id}/`}>
-      <span>next →</span>
-      {next.data.index} {next.id}
-    </a>
-  </nav>
-
-  <script>
-    import '../../scripts/project-dossier';
-  </script>
 </BaseLayout>
 
 <style>
@@ -424,6 +421,8 @@ const cloneCommand = `git clone https://github.com/${data.repo}.git`;
   }
 
   .p-pager a {
+    min-width: 44px;
+    overflow-wrap: anywhere;
     min-height: 44px;
     display: inline-flex;
     flex-direction: column;

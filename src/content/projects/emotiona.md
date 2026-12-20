@@ -1,5 +1,5 @@
 ---
-index: "03"
+index: "01"
 name: "Emotiona"
 repo: "octadecimal/emotiona"
 defaultBranch: "main"

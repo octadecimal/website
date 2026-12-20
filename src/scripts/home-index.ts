@@ -57,7 +57,7 @@ function initHomeIndex(): void {
 
   window.addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (isEditableElement(event.target)) return;
+    if (isEditableElement(event.target) || document.querySelector('dialog[open]')) return;
 
     if (event.key === 'j' || event.key === 'ArrowDown') {
       event.preventDefault();

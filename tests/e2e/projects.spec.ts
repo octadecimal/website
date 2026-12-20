@@ -15,14 +15,14 @@ interface ProjectExpectation {
 const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
   {
     slug: 'folkstead',
-    index: '01',
+    index: '03',
     name: 'Folkstead',
     repo: 'folkstead/folkstead',
     mediaTabs: ['meetup.png', 'communities.png', 'dashboard.png'],
     liveLabel: 'folkstead.app',
     hasLicense: false,
-    prevSlug: 'breeze',
-    nextSlug: 'upshot',
+    prevSlug: 'upshot',
+    nextSlug: 'bloom',
   },
   {
     slug: 'upshot',
@@ -32,19 +32,19 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     mediaTabs: ['atlas-project.png', 'atlas-board.png', 'atlas-insights.png'],
     liveLabel: 'upshot-plugin.com',
     hasLicense: false,
-    prevSlug: 'folkstead',
-    nextSlug: 'emotiona',
+    prevSlug: 'emotiona',
+    nextSlug: 'folkstead',
   },
   {
     slug: 'emotiona',
-    index: '03',
+    index: '01',
     name: 'Emotiona',
     repo: 'octadecimal/emotiona',
     mediaTabs: ['overview.png', 'playback.png', 'tour.png'],
     liveLabel: 'emotiona.app',
     hasLicense: true,
-    prevSlug: 'upshot',
-    nextSlug: 'bloom',
+    prevSlug: 'breeze',
+    nextSlug: 'upshot',
   },
   {
     slug: 'ww-daybed',
@@ -54,7 +54,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     mediaTabs: ['v4-finished.png', 'v4-framing.png', 'v4-cutlist.png'],
     hasLicense: false,
     prevSlug: 'mle',
-    nextSlug: 'virtue-crew',
+    nextSlug: 'homespace',
   },
   {
     slug: 'bloom',
@@ -63,7 +63,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     repo: 'octadecimal/bloom',
     mediaTabs: ['studio-art.png', 'studio-math.png', 'runtime-play.png'],
     hasLicense: false,
-    prevSlug: 'emotiona',
+    prevSlug: 'folkstead',
     nextSlug: 'medspread',
   },
   {
@@ -75,17 +75,17 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     liveLabel: 'medspread.io',
     hasLicense: false,
     prevSlug: 'bloom',
-    nextSlug: 'homespace',
+    nextSlug: 'virtue-crew',
   },
   {
     slug: 'homespace',
-    index: '06',
+    index: '09',
     name: 'Homespace',
     repo: 'octadecimal/homespace',
     mediaTabs: ['client-hud.png', 'architecture.png', 'server-contracts.png'],
     hasLicense: false,
-    prevSlug: 'medspread',
-    nextSlug: 'mle',
+    prevSlug: 'ww-daybed',
+    nextSlug: 'mesh',
   },
   {
     slug: 'mle',
@@ -94,7 +94,7 @@ const SCREENSHOT_PROJECTS: readonly ProjectExpectation[] = [
     repo: 'octadecimal/mle',
     mediaTabs: ['eval-gates.png', 'feature-promote.png', 'workspace-routing.png'],
     hasLicense: false,
-    prevSlug: 'homespace',
+    prevSlug: 'virtue-crew',
     nextSlug: 'ww-daybed',
   },
 ];
@@ -360,11 +360,8 @@ test.describe('project dossier pages', () => {
       await expect(prevLink).toHaveAttribute('href', `/projects/${project.prevSlug}/`);
       await expect(nextLink).toHaveAttribute('href', `/projects/${project.nextSlug}/`);
 
-      // Sticky header transitions to / <Project Name> on scroll without layout shift
-      const hdrWrap = page.locator('#hdr-wrap');
-      const stuckLabel = page.locator('#stuck-label');
-      await expect(stuckLabel).toHaveText(project.name);
-      await expect(hdrWrap).not.toHaveClass(/\bstuck\b/);
+      const header = page.locator('.hdr');
+      await expect(header.locator('[aria-current]')).toHaveText('Work');
 
       const beforeScroll = await page.evaluate(() => {
         const hero = document.getElementById('hero-name')!;
@@ -378,7 +375,7 @@ test.describe('project dossier pages', () => {
       expect(beforeScroll.overflowX).toBeLessThanOrEqual(0);
 
       await page.evaluate((y) => window.scrollTo(0, y), beforeScroll.heroBottom + 80);
-      await expect(hdrWrap).toHaveClass(/\bstuck\b/);
+      expect((await header.boundingBox())?.y).toBe(0);
 
       const afterScroll = await page.evaluate(() => {
         const main = document.querySelector('main')!;
@@ -421,7 +418,7 @@ test.describe('project dossier pages', () => {
       expect(mobileLayout.minTapHeight).toBeGreaterThanOrEqual(44);
 
       await page.evaluate((y) => window.scrollTo(0, y), mobileLayout.heroBottom + 80);
-      await expect(hdrWrap).toHaveClass(/\bstuck\b/);
+      expect((await header.boundingBox())?.y).toBe(0);
       const mobileStuckOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -433,14 +430,25 @@ test.describe('project dossier pages', () => {
     });
   }
 
+  test('suppresses raw IP links and ignores shortcuts in the lightbox', async ({ page }) => {
+    await page.goto('/projects/quietly/');
+    await expect(page.locator('.p-actions .live')).toHaveCount(0);
+    await page.locator('#zoom-btn').click();
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#pal')).not.toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('/');
+    await expect(page.locator('#pal')).toBeVisible();
+  });
+
   test('cyclic prev/next pager navigates across boundaries', async ({ page }) => {
-    await page.goto('/projects/folkstead/');
+    await page.goto('/projects/emotiona/');
     await page.locator('.p-pager a').first().click();
     await expect(page).toHaveURL(/\/projects\/breeze\/$/);
     await expect(page.locator('#hero-name')).toHaveText('Breeze');
 
     await page.locator('.p-pager a.next').click();
-    await expect(page).toHaveURL(/\/projects\/folkstead\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Folkstead');
+    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+    await expect(page.locator('#hero-name')).toHaveText('Emotiona');
   });
 });

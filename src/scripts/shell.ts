@@ -1,194 +1,116 @@
-import {
-  DEFAULT_THEME,
-  THEME_STORAGE_KEY,
-  type ThemeId,
-} from '../data/site';
-import {
-  DEFAULT_COMMAND_CATALOG,
-  DEFAULT_COMMAND_PROJECTS,
-  getNextTheme,
-  isThemeId,
-  parseCommand,
-  type CommandProject,
-} from '../lib/commands';
+import { THEME_STORAGE_KEY, type ThemeId } from '../data/site';
+import { matchesQuery } from '../lib/search';
 
-function getCurrentTheme(): ThemeId {
-  const attr = document.documentElement.dataset['theme'];
-  if (attr && isThemeId(attr)) {
-    return attr;
-  }
-  return DEFAULT_THEME;
-}
+const root = document.documentElement;
+const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+const trigger = document.querySelector<HTMLButtonElement>('#open-pal')!;
+const dialog = document.querySelector<HTMLDialogElement>('#pal')!;
+const input = dialog.querySelector('input')!;
+const closeButton = dialog.querySelector('button')!;
+const links = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('a[data-search]'));
+const empty = dialog.querySelector<HTMLElement>('.empty')!;
+const announcement = dialog.querySelector<HTMLElement>('.announcement')!;
+let matches = links;
+let selected = 0;
 
-function syncThemeButton(theme: ThemeId): void {
-  const btn = document.getElementById('site-theme');
-  if (!btn) return;
-  btn.setAttribute('aria-label', `Cycle theme (current: ${theme})`);
-  const label = btn.querySelector('.t-lbl');
-  if (label) {
-    label.textContent = theme;
-  }
-}
-
-function applyTheme(theme: ThemeId, persist = true): void {
-  document.documentElement.dataset['theme'] = theme;
-  syncThemeButton(theme);
-  if (persist) {
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage errors
-    }
-  }
-}
-
-function isEditableElement(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  return (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
-  );
-}
-
-function readCommandEntries(
-  raw: string | undefined,
-  fallback: readonly CommandProject[],
-): readonly CommandProject[] {
-  if (!raw) return fallback;
+function toggleTheme() {
+  const next: ThemeId = root.dataset['theme'] === 'ink' ? 'paper' : 'ink';
+  root.dataset['theme'] = next;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.filter(
-        (item): item is CommandProject =>
-          typeof item === 'object' &&
-          item !== null &&
-          typeof (item as Record<string, unknown>)['id'] === 'string' &&
-          typeof (item as Record<string, unknown>)['name'] === 'string' &&
-          typeof (item as Record<string, unknown>)['githubUrl'] === 'string',
-      );
-    }
+    localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {
-    // Fall back to default list
+    // Switching still works for this page when writes are blocked.
   }
-  return fallback;
 }
 
-function initShell(): void {
-  const statusEl = document.getElementById('cmd-status');
-  const setStatus = (message: string, kind: 'info' | 'error' = 'info'): void => {
-    if (!statusEl) return;
-    statusEl.textContent = message;
-    statusEl.dataset['kind'] = kind;
-  };
+function select(index: number) {
+  matches[selected]?.classList.remove('sel');
+  selected = Math.max(0, Math.min(index, matches.length - 1));
+  const link = matches[selected];
+  link?.classList.add('sel');
+  link?.scrollIntoView({ block: 'nearest' });
+  announcement.textContent = link
+    ? `${link.querySelector('b')?.textContent}, ${selected + 1} of ${matches.length}`
+    : '';
+}
 
-  // Sync theme button with whatever the inline no-FOUC script applied
-  applyTheme(getCurrentTheme(), false);
-
-  const cycleTheme = (): ThemeId => {
-    const next = getNextTheme(getCurrentTheme());
-    applyTheme(next, true);
-    return next;
-  };
-
-  const themeBtn = document.getElementById('site-theme');
-  themeBtn?.addEventListener('click', () => {
-    const next = cycleTheme();
-    setStatus(`theme switched to ${next}`, 'info');
+function filter() {
+  matches[selected]?.classList.remove('sel');
+  matches = links.filter((link) => {
+    link.hidden = !matchesQuery(link.dataset['search']!, input.value);
+    return !link.hidden;
   });
+  empty.textContent = matches.length ? '' : 'No projects match.';
+  select(0);
+}
 
-  // Shrinking sticky header watching #hero-name (degrades cleanly if absent)
-  const hdrWrap = document.getElementById('hdr-wrap');
-  const stuckName = document.getElementById('stuck-name');
-  const heroName = document.getElementById('hero-name');
+function openSearch() {
+  // Native modal dialogs restore focus synchronously to the previously focused control.
+  if (document.activeElement === document.body) trigger.focus({ preventScroll: true });
+  input.value = '';
+  dialog.showModal();
+  filter();
+  input.focus();
+}
 
-  let stuckState = false;
-  const updateSticky = (): void => {
-    if (!hdrWrap || !heroName) return;
-    const isStuck = heroName.getBoundingClientRect().bottom < 56;
-    if (isStuck === stuckState) return;
-    stuckState = isStuck;
-    hdrWrap.classList.toggle('stuck', isStuck);
-    if (stuckName instanceof HTMLAnchorElement) {
-      stuckName.tabIndex = isStuck ? 0 : -1;
+theme.addEventListener('click', toggleTheme);
+trigger.addEventListener('click', openSearch);
+input.addEventListener('input', filter);
+closeButton.addEventListener('click', () => dialog.close());
+let backdropPress = false;
+dialog.addEventListener('pointerdown', (event) => {
+  backdropPress = event.target === dialog;
+});
+dialog.addEventListener('click', (event) => {
+  if (backdropPress && event.target === dialog) dialog.close();
+  if (event.target instanceof Element && event.target.closest('a')) dialog.close();
+});
+
+dialog.addEventListener('keydown', (event) => {
+  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Tab') {
+    const last = matches.at(-1) ?? closeButton;
+    if (event.shiftKey && event.target === input) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      input.focus();
     }
-  };
-
-  if (hdrWrap && heroName) {
-    updateSticky();
-    window.addEventListener('scroll', updateSticky, { passive: true });
-    window.addEventListener('resize', updateSticky, { passive: true });
   }
-
-  stuckName?.addEventListener('click', (event) => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  });
-
-  // Command prompt form
-  const form = document.getElementById('prompt-form');
-  const input = document.getElementById('cmd');
-  if (form instanceof HTMLFormElement && input instanceof HTMLInputElement) {
-    const projects = readCommandEntries(form.dataset['projects'], DEFAULT_COMMAND_PROJECTS);
-    const catalog = readCommandEntries(form.dataset['catalog'], DEFAULT_COMMAND_CATALOG);
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const raw = input.value;
-      input.value = '';
-
-      const action = parseCommand(raw, getCurrentTheme(), projects, catalog);
-      switch (action.type) {
-        case 'noop':
-          return;
-        case 'theme':
-          applyTheme(action.theme, true);
-          setStatus(action.message, 'info');
-          return;
-        case 'status':
-          setStatus(action.message, 'info');
-          return;
-        case 'error':
-          setStatus(action.message, 'error');
-          return;
-        case 'open':
-          window.open(action.url, '_blank', 'noopener,noreferrer');
-          setStatus(action.message, 'info');
-          return;
-        case 'navigate':
-          setStatus(action.message, 'info');
-          window.location.assign(action.url);
-          return;
-      }
-    });
+    const focused = event.target;
+    const linkFocused = focused instanceof HTMLAnchorElement;
+    const current = linkFocused ? matches.indexOf(focused) : selected;
+    select(current + (event.key === 'ArrowDown' ? 1 : -1));
+    if (linkFocused) matches[selected]?.focus();
+  } else if (event.target === input && event.key === 'Enter') {
+    event.preventDefault();
+    matches[selected]?.click();
   }
+});
 
-  // Global keyboard shortcuts: / focuses prompt, t cycles theme
-  window.addEventListener('keydown', (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (isEditableElement(event.target)) return;
-
-    if (event.key === '/') {
-      const cmdInput = document.getElementById('cmd');
-      if (cmdInput instanceof HTMLInputElement) {
-        event.preventDefault();
-        cmdInput.focus();
-      }
-      return;
-    }
-
-    if (event.key === 't') {
-      event.preventDefault();
-      const next = cycleTheme();
-      setStatus(`theme switched to ${next}`, 'info');
-    }
-  });
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initShell, { once: true });
-} else {
-  initShell();
-}
+window.addEventListener('keydown', (event) => {
+  if (
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.altKey ||
+    (event.shiftKey && event.key !== '/') ||
+    document.querySelector('dialog[open], [role="dialog"]:not([hidden])')
+  )
+    return;
+  const target = event.target;
+  if (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.matches('input, textarea, select'))
+  )
+    return;
+  const modified = event.metaKey || event.ctrlKey;
+  if (modified ? event.key.toLowerCase() === 'k' : event.key === '/') {
+    event.preventDefault();
+    openSearch();
+  } else if (!modified && event.key === 't' && !event.repeat) {
+    toggleTheme();
+  }
+});

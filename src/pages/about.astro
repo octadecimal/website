@@ -7,80 +7,80 @@ const manHeader = `${PROFILE.handle.toUpperCase()}(1) · ${PROFILE.location.toUp
 
 <BaseLayout
   title={`About — ${PROFILE.name} (@${PROFILE.handle})`}
-  description={PROFILE.bio}
+  description={PROFILE.extendedBio[0]}
   activeNav="about"
-  stuckLabel="About"
 >
-  <section class="about-hero">
-    <div class="man-bar">
-      <p class="d-cmd"><b>$</b> man dylan-heyes</p>
-      <p class="man-meta">{manHeader}</p>
-    </div>
-    <h1 id="hero-name">{PROFILE.name}</h1>
-    <p class="about-role">{PROFILE.role}</p>
-    <p class="about-headline">{PROFILE.headline}</p>
-  </section>
+  <div class="wrap">
+    <section class="about-hero">
+      <div class="man-bar">
+        <p class="d-cmd"><b>$</b> man dylan-heyes</p>
+        <p class="man-meta">{manHeader}</p>
+      </div>
+      <h1 id="hero-name">{PROFILE.name}</h1>
+      <p class="about-role">{PROFILE.role}</p>
+      <p class="about-headline">{PROFILE.aboutHeadline}</p>
+    </section>
 
-  <section class="about-section" aria-labelledby="bio-heading">
-    <h2 class="d-cmd" id="bio-heading"><b>$</b> cat README.md</h2>
-    <div class="bio-prose">
-      <p>{PROFILE.bio}</p>
-      {PROFILE.extendedBio.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
-  </section>
+    <section class="about-section" aria-labelledby="bio-heading">
+      <h2 class="d-cmd" id="bio-heading">Background</h2>
+      <div class="bio-prose">
+        {PROFILE.extendedBio.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </section>
 
-  <section class="about-section" aria-labelledby="focus-heading">
-    <h2 class="d-cmd" id="focus-heading"><b>$</b> ls focus-areas/</h2>
-    <div class="focus-grid">
-      {
-        PROFILE.focusAreas.map((area, index) => (
-          <article class="focus-card">
-            <span class="focus-idx">{String(index + 1).padStart(2, '0')}</span>
-            <h3>{area.title}</h3>
-            <p>{area.detail}</p>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+    <section class="about-section" aria-labelledby="focus-heading">
+      <h2 class="d-cmd" id="focus-heading"><b>$</b> ls focus-areas/</h2>
+      <div class="focus-grid">
+        {
+          PROFILE.focusAreas.map((area, index) => (
+            <article class="focus-card">
+              <span class="focus-idx">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{area.title}</h3>
+              <p>{area.detail}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
 
-  <section class="about-section" aria-labelledby="stack-heading">
-    <h2 class="d-cmd" id="stack-heading"><b>$</b> echo $CORE_STACK</h2>
-    <ul class="stack-chips">
-      {PROFILE.coreStack.map((item) => <li>{item}</li>)}
-    </ul>
-  </section>
+    <section class="about-section" aria-labelledby="stack-heading">
+      <h2 class="d-cmd" id="stack-heading"><b>$</b> echo $CORE_STACK</h2>
+      <ul class="stack-chips">
+        {PROFILE.coreStack.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
 
-  <section class="about-section" aria-labelledby="elsewhere-heading">
-    <h2 class="d-cmd" id="elsewhere-heading"><b>$</b> ls elsewhere/</h2>
-    <ul class="elsewhere-list">
-      {
-        PROFILE.links.map((link) => (
-          <li>
-            <a href={link.href} target="_blank" rel="noopener noreferrer">
-              <span class="e-label">{link.label}</span>
-              <span class="e-handle">{link.handle}</span>
-              <span class="e-ext" aria-hidden="true">↗</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    <section class="about-section" aria-labelledby="elsewhere-heading">
+      <h2 class="d-cmd" id="elsewhere-heading"><b>$</b> ls elsewhere/</h2>
+      <ul class="elsewhere-list">
+        {
+          PROFILE.links.map((link) => (
+            <li>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                <span class="e-label">{link.label}</span>
+                <span class="e-handle">{link.handle}</span>
+                <span class="e-ext" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-  <section class="resume-handoff" aria-labelledby="resume-heading">
-    <div class="handoff-copy">
-      <p class="d-cmd" id="resume-heading"><b>$</b> open {RESUME_URL}</p>
-      <h2>Full work history, patents &amp; printable résumé</h2>
-      <p>
-        Work history, patent details, and downloadable PDF/DOCX résumés live on my dedicated
-        résumé site at <strong>dylanheyes.com</strong>.
-      </p>
-    </div>
-    <a class="handoff-cta" href={RESUME_URL} target="_blank" rel="noopener noreferrer">
-      Open Résumé at dylanheyes.com ↗
-    </a>
-  </section>
+    <section class="resume-handoff" aria-labelledby="resume-heading">
+      <div class="handoff-copy">
+        <p class="d-cmd" id="resume-heading"><b>$</b> open {RESUME_URL}</p>
+        <h2>Full work history, patents &amp; printable résumé</h2>
+        <p>
+          Work history, patent details, and downloadable PDF/DOCX résumés live on my dedicated
+          résumé site at <strong>dylanheyes.com</strong>.
+        </p>
+      </div>
+      <a class="handoff-cta" href={RESUME_URL} target="_blank" rel="noopener noreferrer">
+        Open Résumé at dylanheyes.com ↗
+      </a>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>

@@ -68,8 +68,8 @@ function attachTrackers(page: Page) {
   return { consoleErrors, pageErrors, rawGithubRequests };
 }
 
-test.describe('site-wide 10-route integration audit', () => {
-  test('all 10 canonical routes return 200 with zero errors, trailing-slash internal links, zero /archive/ links, loaded images, and zero raw.githubusercontent.com requests', async ({
+test.describe('site-wide 32-route integration audit', () => {
+  test('all 32 canonical routes return 200 with zero errors, trailing-slash internal links, zero /archive/ links, loaded images, and zero raw.githubusercontent.com requests', async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -118,6 +118,12 @@ test.describe('site-wide 10-route integration audit', () => {
       }
 
       // Verify every <img> loads cleanly with local src (zero raw.githubusercontent.com)
+      await page.evaluate(async () => {
+        await Promise.all(Array.from(document.images, (image) => {
+          image.loading = 'eager';
+          return image.decode();
+        }));
+      });
       const images = await page.evaluate(() =>
         Array.from(document.querySelectorAll('img')).map((img) => ({
           src: img.currentSrc || img.getAttribute('src') || '',
@@ -144,7 +150,7 @@ test.describe('site-wide 10-route integration audit', () => {
     expect(tracker.pageErrors).toEqual([]);
   });
 
-  test('404 page (dist/404.html and unknown routes) renders terminal not-found page with recovery links and zero errors', async ({
+  test('404 page (dist/404.html and unknown routes) renders not-found page with recovery links and zero errors', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -153,14 +159,14 @@ test.describe('site-wide 10-route integration audit', () => {
     // Unknown trailing-slash route serves the custom 404.html with HTTP 404 status
     const missingRes = await page.goto('/nonexistent-route/', { waitUntil: 'networkidle' });
     expect(missingRes?.status()).toBe(404);
-    await expect(page.locator('#hero-name')).toContainText('Route not found');
+    await expect(page.locator('main h1')).toContainText('Page not found');
     await expect(page.locator('.nf-code')).toContainText('404');
 
     // Direct /404.html renders cleanly with zero console/page errors
     const tracker = attachTrackers(page);
     const directRes = await page.goto('/404.html', { waitUntil: 'networkidle' });
     expect(directRes?.status()).toBe(200);
-    await expect(page.locator('#hero-name')).toContainText('Route not found');
+    await expect(page.locator('main h1')).toContainText('Page not found');
 
     const homeLink = page.locator('main a[href="/"]').first();
     await expect(homeLink).toBeVisible();
@@ -170,7 +176,7 @@ test.describe('site-wide 10-route integration audit', () => {
     // Quick return link navigates back to /
     await homeLink.click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Dylan Heyes');
+    await expect(page.locator('.nav [aria-current]')).toHaveText('Work');
 
     expect(tracker.rawGithubRequests).toEqual([]);
     expect(tracker.consoleErrors).toEqual([]);
@@ -195,39 +201,33 @@ test.describe('site-wide 10-route integration audit', () => {
     });
 
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'phosphor');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
 
-    // Switch to slate via button, then paper via button
-    await page.locator('#site-theme').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'slate');
-    await page.locator('#site-theme').click();
+    await page.locator('#theme').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(page.locator('#site-theme .t-lbl')).toHaveText('paper');
 
-    // Navigate / -> /projects/emotiona/ -> /projects/homespace/ -> /projects/mle/ -> /about/ -> reload
-    await page.locator('#rows a[href="/projects/emotiona/"]').click();
+    // Navigate / -> /projects/emotiona/ -> /projects/virtue-crew/ -> /projects/mle/ -> /about/ -> reload
+    await page.locator('main a[href="/projects/emotiona/"]').first().click();
     await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
     await page.waitForLoadState('domcontentloaded');
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(page.locator('#site-theme .t-lbl')).toHaveText('paper');
 
-    await page.goto('/projects/homespace/');
+    await page.goto('/projects/virtue-crew/');
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
 
-    await page.locator('.p-pager a.next').click();
+    await page.locator('main a[href="/projects/mle/"]').first().click();
     await expect(page).toHaveURL(/\/projects\/mle\/$/);
     await page.waitForLoadState('domcontentloaded');
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(page.locator('#site-theme .t-lbl')).toHaveText('paper');
 
     await page.locator('header nav a[href="/about/"]').click();
     await expect(page).toHaveURL(/\/about\/$/);
@@ -235,122 +235,28 @@ test.describe('site-wide 10-route integration audit', () => {
       'paper',
     );
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(page.locator('#site-theme .t-lbl')).toHaveText('paper');
 
     await page.reload();
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
       'paper',
     );
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(page.locator('#site-theme .t-lbl')).toHaveText('paper');
 
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
   });
 
-  test('/ command bar supports navigation and inline feedback across routes', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+  test('search reaches project pages from every type of page', async ({ page }) => {
     const tracker = attachTrackers(page);
-
-    async function runCommand(cmd: string) {
-      await page.waitForLoadState('load');
+    for (const route of ['/', '/projects/chisel/', '/about/', '/404.html']) {
+      await page.goto(route);
       await page.keyboard.press('/');
-      const input = page.locator('#cmd');
-      await expect(input).toBeFocused();
-      await input.fill(cmd);
-      await input.press('Enter');
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByRole('link')).toHaveCount(30);
+      await dialog.getByRole('textbox').fill('emotiona');
+      await dialog.getByRole('link').first().click();
+      await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
     }
-
-    await page.goto('/');
-
-    // Direct project slug navigation: emotiona
-    await runCommand('emotiona');
-    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Emotiona');
-
-    // cat mle navigation from a project page
-    await runCommand('cat mle');
-    await expect(page).toHaveURL(/\/projects\/mle\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('MLE Platform');
-
-    // open chisel (catalog tail repo) calls window.open with the GitHub URL and prints inline feedback
-    await page.evaluate(() => {
-      const opened: Array<{ url: string; target?: string; features?: string }> = [];
-      (window as unknown as Record<string, unknown>)['__openedUrls'] = opened;
-      window.open = ((url?: string | URL, target?: string, features?: string) => {
-        opened.push({ url: String(url ?? ''), target, features });
-        return null;
-      }) as typeof window.open;
-    });
-    await runCommand('open chisel');
-    const openedUrls = await page.evaluate(
-      () =>
-        (window as unknown as Record<string, Array<{ url: string; target?: string }>>)[
-          '__openedUrls'
-        ],
-    );
-    expect(openedUrls).toEqual([
-      {
-        url: 'https://github.com/octadecimal/chisel',
-        target: '_blank',
-        features: 'noopener,noreferrer',
-      },
-    ]);
-    await expect(page.locator('#cmd-status')).toContainText('https://github.com/octadecimal/chisel');
-
-    // ls inline feedback lists all 30 projects
-    await runCommand('ls');
-    for (const slug of [
-      'folkstead',
-      'upshot',
-      'emotiona',
-      'bloom',
-      'medspread',
-      'homespace',
-      'mle',
-      'ww-daybed',
-      'storm',
-      'alchemical',
-      'unity-terrain-gen',
-      'voyage',
-      'nodebend',
-      'curvebend',
-      'neuralsense',
-      'tilebreeze',
-      'breeze',
-      'chisel',
-    ]) {
-      await expect(page.locator('#cmd-status')).toContainText(slug);
-    }
-
-    // about command
-    await runCommand('about');
-    await expect(page).toHaveURL(/\/about\/$/);
-    await expect(page.locator('#hero-name')).toHaveText('Dylan Heyes');
-
-    // legacy archive command redirects cleanly to /
-    await runCommand('archive');
-    await expect(page).toHaveURL(/\/$/);
-
-    // theme paper + help + invalid command inline feedback
-    await runCommand('theme paper');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(page.locator('#cmd-status')).toContainText('paper');
-
-    await runCommand('help');
-    await expect(page.locator('#cmd-status')).toContainText('commands:');
-    await expect(page.locator('#cmd-status')).toContainText('catalog');
-    await expect(page.locator('#cmd-status')).toHaveAttribute('data-kind', 'info');
-
-    await runCommand('definitely-not-a-command');
-    await expect(page.locator('#cmd-status')).toContainText('command not found');
-    await expect(page.locator('#cmd-status')).toHaveAttribute('data-kind', 'error');
-
-    // home command returns to /
-    await runCommand('home');
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
   });
@@ -405,7 +311,7 @@ test.describe('site-wide 10-route integration audit', () => {
       expect(ogResponse.status(), `Served og:image ${ogAssetPathname}`).toBe(200);
     }
 
-    // All 9 canonical routes have unique titles and descriptions
+    // All 32 canonical routes have unique titles and descriptions
     expect(titles.size).toBe(CANONICAL_ROUTES.length);
     expect(descriptions.size).toBe(CANONICAL_ROUTES.length);
 
@@ -426,7 +332,7 @@ test.describe('site-wide 10-route integration audit', () => {
     const sitemapIndexRes = await request.get('/sitemap-index.xml');
     expect(sitemapIndexRes.status()).toBe(200);
 
-    // dist/sitemap-0.xml and served /sitemap-0.xml list all 10 canonical routes and exclude /404 and /archive/
+    // dist/sitemap-0.xml and served /sitemap-0.xml list all 32 canonical routes and exclude /404 and /archive/
     const sitemapZeroPath = path.join(DIST_DIR, 'sitemap-0.xml');
     expect(fs.existsSync(sitemapZeroPath)).toBe(true);
     const sitemapZeroXml = fs.readFileSync(sitemapZeroPath, 'utf8');
@@ -484,7 +390,7 @@ test.describe('site-wide 10-route integration audit', () => {
                 };
               });
 
-          const hero = document.getElementById('hero-name');
+          const hero = document.querySelector('main h1');
           const heroBottom = hero
             ? Math.round(hero.getBoundingClientRect().bottom + window.scrollY)
             : null;
@@ -493,8 +399,8 @@ test.describe('site-wide 10-route integration audit', () => {
             overflowX,
             heroBottom,
             navLinks: collectBoxes('header nav a'),
-            themeButtons: collectBoxes('#site-theme'),
-            filterAndTabControls: collectBoxes('.filter-btn, .media-tab, #zoom-btn, .nf-btn'),
+            themeButtons: collectBoxes('#theme'),
+            filterAndTabControls: collectBoxes('main [role="tab"], main [aria-pressed], main nav a, .nf-btn, #open-pal, main [aria-label="Zoom screenshot"]'),
           };
         });
 
@@ -537,7 +443,7 @@ test.describe('site-wide 10-route integration audit', () => {
           ).toBeGreaterThanOrEqual(44);
         }
 
-        // Scroll past #hero-name and verify stuck header state has zero overflow and >= 44px nav/theme targets
+        // Scroll past the heading and verify stuck header state has zero overflow and >= 44px nav/theme targets
         if (metrics.heroBottom !== null) {
           await page.evaluate((y) => window.scrollTo(0, y), metrics.heroBottom + 80);
           const stuckMetrics = await page.evaluate(() => {
@@ -551,7 +457,7 @@ test.describe('site-wide 10-route integration audit', () => {
                 height: Math.round(rect.height),
               };
             });
-            const themeRect = document.getElementById('site-theme')!.getBoundingClientRect();
+            const themeRect = document.getElementById('theme')!.getBoundingClientRect();
             return {
               overflowX,
               navLinks,

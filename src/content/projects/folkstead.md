@@ -1,5 +1,5 @@
 ---
-index: "01"
+index: "03"
 name: "Folkstead"
 repo: "folkstead/folkstead"
 defaultBranch: "master"

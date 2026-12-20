@@ -1,7 +1,5 @@
-﻿export type ThemeId = 'phosphor' | 'slate' | 'paper';
-
-export const THEME_ORDER: readonly ThemeId[] = ['phosphor', 'slate', 'paper'] as const;
-export const DEFAULT_THEME: ThemeId = 'phosphor';
+export type ThemeId = 'ink' | 'paper';
+export const DEFAULT_THEME: ThemeId = 'ink';
 export const THEME_STORAGE_KEY = 'octadecimal-theme';
 
 export const SITE_URL = 'https://octadecimal.com';
@@ -10,75 +8,25 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/in/dylanheyes/';
 export const RESUME_URL = 'https://www.dylanheyes.com';
 export const SOURCE_REPO_URL = 'https://github.com/octadecimal/website';
 
-export type CatalogDomain = 'Platforms' | 'Developer Tools' | 'Games & Math' | 'Frameworks';
-
-export type CatalogDomainSlug = 'platforms' | 'devtools' | 'games-math' | 'frameworks';
-
-export const CATALOG_DOMAINS: readonly ('all' | CatalogDomainSlug)[] = [
-  'all',
-  'platforms',
-  'devtools',
-  'games-math',
-  'frameworks',
-] as const;
-
-export interface CatalogRepo {
-  readonly id: string;
-  readonly name: string;
-  readonly repo: string;
-  readonly defaultBranch: string;
-  readonly year: string;
-  readonly description: string;
-  readonly language: string;
-  readonly languageColor: string;
-  readonly domain: CatalogDomain;
-  readonly domainSlug: CatalogDomainSlug;
-  readonly githubUrl: string;
-}
-
-export interface ProfileLink {
-  readonly label: string;
-  readonly handle: string;
-  readonly href: string;
-}
-
-export interface FocusArea {
-  readonly title: string;
-  readonly detail: string;
-}
-
-export interface PersonProfile {
-  readonly name: string;
-  readonly handle: string;
-  readonly role: string;
-  readonly headline: string;
-  readonly homeBio: string;
-  readonly bio: string;
-  readonly extendedBio: readonly string[];
-  readonly location: string;
-  readonly coordinates: string;
-  readonly yearsExperience: string;
-  readonly focusAreas: readonly FocusArea[];
-  readonly coreStack: readonly string[];
-  readonly links: readonly ProfileLink[];
-}
-
-export const PROFILE: PersonProfile = {
+export const PROFILE = {
   name: 'Dylan Heyes',
   handle: 'octadecimal',
-  role: 'Principal Software Architect & Hands-On Engineer',
-  headline:
-    'Building platforms, developer tools, deterministic game engines, and parametric furniture.',
+  role: 'Principal Software Architect & hands-on engineer',
+  headline: 'I build game platforms, engines, and the tools around them.',
+  headlineAside: 'Also furniture, and pizza from scratch.',
   homeBio:
-    'Principal Software Architect in Las Vegas with 16+ years building regulated game platforms, custom engines, and shared runtimes powering 100+ titles and 120M+ daily rounds. Outside of work I build community apps, AI developer tools, woodworking projects, and pizza from scratch.',
-  bio: 'Principal Software Architect and hands-on engineer in Las Vegas with 16+ years building regulated game platforms, shared runtimes (100+ titles, 120M+ daily rounds), custom game engines, and AI developer tooling—plus woodworking and making pizza from scratch.',
+    "I'm a self-taught engineer, programming since 1998, who designs regulated casino game platforms and the shared runtimes they ship on. Outside of work I build community apps, AI developer tools, and woodworking projects.",
+  aboutHeadline: 'Building platforms, developer tools, deterministic game engines, and parametric furniture.',
   extendedBio: [
-    'Over 16+ years in Las Vegas—including Principal Architect and Lead Game Developer roles at MahiGaming (Games Global)—I have designed organization-wide game platforms, custom engines, visual node-graph editors, and shared runtimes shipping 100+ regulated titles at 120M+ daily rounds.',
+    "I'm self-taught. I started programming in 1998 and have built software professionally for 18 years, 16 of them in casino iGaming, including Principal Architect and Lead Game Developer roles at MahiGaming (Games Global).",
+    'There I designed organization-wide game platforms, custom engines, visual node-graph editors, and shared runtimes shipping 100+ regulated titles.',
     'Outside of work I build independent community apps, multi-agent coding tools, deterministic Rust slot-math studios, parametric woodworking furniture, and pizza from scratch.',
   ],
   location: 'Las Vegas, NV',
-  coordinates: '36.1699° N, 115.1398° W',
-  yearsExperience: '16+ yrs',
+  programmingSince: '1998, self-taught',
+  professionalYears: 18,
+  casinoYears: 16,
+  daybedIterations: 4,
   focusAreas: [
     {
       title: 'Platforms & Communities',
@@ -103,10 +51,8 @@ export const PROFILE: PersonProfile = {
   ],
   coreStack: ['TypeScript', 'React', 'Rust', 'C#', 'Python', 'NestJS', 'Unity', 'Blender'],
   links: [
+    { label: 'Résumé', handle: 'dylanheyes.com', href: RESUME_URL },
     { label: 'GitHub', handle: 'github.com/octadecimal', href: GITHUB_PROFILE_URL },
     { label: 'LinkedIn', handle: 'in/dylanheyes', href: LINKEDIN_URL },
-    { label: 'Résumé', handle: 'dylanheyes.com', href: RESUME_URL },
   ],
 } as const;
-
-export const CATALOG_REPOS: readonly CatalogRepo[] = [] as const;

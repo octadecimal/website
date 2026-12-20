@@ -1,0 +1,189 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { searchText } from '../lib/search';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+---
+
+<dialog class="pal" id="pal" aria-label="Search projects">
+  <div class="pal-box">
+    <div class="pal-in">
+      <input
+        id="pal-q"
+        type="text"
+        aria-label="Search projects"
+        placeholder="Project name, language, or theme"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button aria-label="Close search" type="button">
+        <kbd>esc</kbd>
+      </button>
+    </div>
+    <div class="pal-list">
+      {projects.map(({ id, data }) => (
+        <a href={`/projects/${id}/`} data-search={searchText(id, data)}>
+          <span class="no">{data.index}</span>
+          <b>{data.name}</b>
+          <span class="d">{data.homeTagline}</span>
+          <span class="y">{data.year}</span>
+        </a>
+      ))}
+      <p class="empty" role="status"></p>
+    </div>
+    <div class="pal-foot">
+      <span>↑↓ select</span>
+      <span>↵ open</span>
+      <span>t theme</span>
+    </div>
+    <span class="announcement" role="status"></span>
+  </div>
+</dialog>
+<style>
+  .pal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    padding: 14vh 16px 0;
+  }
+  .pal::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+  }
+  :global(html:has(.pal[open])) {
+    overflow: hidden;
+  }
+  .pal-box {
+    margin: auto;
+    width: min(620px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.6);
+  }
+  .pal-in {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pal-in input {
+    flex: 1;
+    min-width: 0;
+    height: 54px;
+    padding: 0;
+    background: none;
+    border: 0;
+    outline: 0;
+    font-size: 16px;
+    color: var(--strong);
+  }
+  .pal-in kbd {
+    font: 500 11px/1 var(--mono);
+    padding: 4px 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--dim);
+  }
+  .pal-list {
+    max-height: min(52vh, 420px, calc(86dvh - 100px));
+    overflow: auto;
+    padding: 6px;
+  }
+  .pal-list a:not([hidden]) {
+    display: grid;
+    grid-template-columns: 2.2em minmax(0, auto) minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 14.5px;
+  }
+  .pal-list a .no {
+    font: 400 12px var(--mono);
+    color: var(--dim);
+  }
+  .pal-list a b {
+    font-weight: 600;
+    color: var(--strong);
+  }
+  .pal-list a span.d {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pal-list a span.y {
+    font: 400 12px var(--mono);
+    color: var(--dim);
+  }
+  .pal-list a.sel,
+  .pal-list a:hover {
+    background: var(--surface-2);
+  }
+  .pal-foot {
+    display: flex;
+    gap: 16px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+    font: 400 11.5px/1 var(--mono);
+    color: var(--dim);
+  }
+
+  .pal-in button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+  }
+  .pal-in button::before {
+    content: '';
+    position: absolute;
+    inset: 0 -6px;
+  }
+  .pal-in input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .pal-in:focus-within {
+    border-bottom-color: var(--brand);
+  }
+  .pal-list a:focus-visible {
+    outline-offset: -2px;
+  }
+  .pal-list b {
+    overflow-wrap: anywhere;
+  }
+  .empty:not(:empty) {
+    padding: 20px 12px;
+    color: var(--muted);
+  }
+  .announcement {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .pal-list a:is(.sel, :hover) :is(.no, .y) {
+    color: var(--dim-raised);
+  }
+</style>

@@ -36,7 +36,7 @@ test.describe('/about/ page', () => {
     expect(response?.status()).toBe(200);
 
     await expect(page.locator('#hero-name')).toHaveText('Dylan Heyes');
-    await expect(page.locator('nav a[aria-current="page"]')).toHaveText('about');
+    await expect(page.locator('nav a[aria-current="page"]')).toHaveText('About');
     await expect(page.locator('.man-bar')).toContainText('OCTADECIMAL(1)');
     await expect(page.locator('.man-bar')).toContainText('LAS VEGAS, NV');
 
@@ -56,7 +56,7 @@ test.describe('/about/ page', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('supports sticky header handoff and zero horizontal overflow on desktop and mobile', async ({
+  test('supports sticky navigation and zero horizontal overflow on desktop and mobile', async ({
     page,
   }) => {
     for (const viewport of [
@@ -66,10 +66,6 @@ test.describe('/about/ page', () => {
       await page.setViewportSize(viewport);
       await page.goto('/about/');
 
-      const hdrWrap = page.locator('#hdr-wrap');
-      const topBar = page.locator('.d-top-bar');
-
-      await expect(hdrWrap).not.toHaveClass(/\bstuck\b/);
       const initial = await page.evaluate(() => {
         const hero = document.getElementById('hero-name')!;
         return {
@@ -80,11 +76,8 @@ test.describe('/about/ page', () => {
       expect(initial.overflowX).toBeLessThanOrEqual(0);
 
       await page.evaluate((y) => window.scrollTo(0, y), initial.heroBottom + 60);
-      await expect(hdrWrap).toHaveClass(/\bstuck\b/);
-      await expect(page.locator('#stuck-label')).toHaveText('About');
-      await expect
-        .poll(async () => Math.round((await topBar.boundingBox())?.height ?? 0))
-        .toBe(52);
+      expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
+      await expect(page.locator('.hdr .wrap')).toHaveCSS('height', viewport.width > 820 ? '60px' : '56px');
 
       const stuckOverflowX = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

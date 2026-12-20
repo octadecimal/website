@@ -1,4 +1,10 @@
 import { z } from 'astro/zod';
+import { publicSite } from './projects';
+
+const publicUrl = z.string().url().refine(
+  (value) => Boolean(publicSite(value)),
+  'Expected a public web address',
+);
 
 export const PROJECT_CATEGORIES = [
   'Platforms',
@@ -60,10 +66,10 @@ export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TI
           objectPosition: z.string().min(1).optional(),
         }),
       ),
-      githubUrl: z.string().url(),
-      liveUrl: z.string().url().optional(),
-      archiveUrl: z.string().url().optional(),
-      demoUrl: z.string().url().optional(),
+      githubUrl: publicUrl,
+      liveUrl: z.string().url().optional().transform((value) => publicSite(value)?.href),
+      archiveUrl: publicUrl.optional(),
+      demoUrl: publicUrl.optional(),
       accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     })
     .refine(
