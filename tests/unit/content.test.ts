@@ -189,7 +189,7 @@ describe('project content & site data invariants', () => {
   it('publishes Scenerra as a design dossier with three centered studies', () => {
     const scenerra = parsedProjects.find(({ slug }) => slug === 'scenerra')!.data;
     expect(scenerra).toMatchObject({
-      index: '31',
+      index: '04',
       year: '2026',
       categorySlug: 'games-math',
       status: 'in design',
@@ -213,7 +213,7 @@ describe('project content & site data invariants', () => {
       'emotiona',
       'upshot',
       'folkstead',
-      'bloom',
+      'scenerra',
       'medspread',
       'virtue-crew',
       'mle',
@@ -221,6 +221,7 @@ describe('project content & site data invariants', () => {
       'homespace',
     ]);
     expect(ordered[7]?.data.status).toBe('v4 model');
+    expect(ordered.at(-1)?.slug).toBe('bloom');
     expect(projectStats(ordered)).toEqual({ count: 31, firstYear: 2009, lastYear: 2026, languages: 7 });
   });
 

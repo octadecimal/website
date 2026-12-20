@@ -156,7 +156,8 @@ test.describe('shared shell invariants', () => {
     await expect(input).toBeFocused();
     await expect(links).toHaveCount(31);
     await expect(links.first()).toHaveAttribute('href', '/projects/emotiona/');
-    await expect(links.last()).toHaveAttribute('href', '/projects/scenerra/');
+    await expect(links.nth(3)).toHaveAttribute('href', '/projects/scenerra/');
+    await expect(links.last()).toHaveAttribute('href', '/projects/bloom/');
     await input.press('ArrowDown');
     await expect(dialog.locator('.sel')).toContainText('Upshot');
     await expect(dialog.locator('.sel .no')).toHaveCSS('color', 'rgb(127, 136, 129)');

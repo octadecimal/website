@@ -7,7 +7,7 @@ const slugs = [
   'emotiona',
   'upshot',
   'folkstead',
-  'bloom',
+  'scenerra',
   'medspread',
   'virtue-crew',
   'mle',
@@ -34,7 +34,7 @@ const slugs = [
   'neuralsense',
   'tilebreeze',
   'breeze',
-  'scenerra',
+  'bloom',
 ];
 
 function source(slug: string): ProjectFrontmatter {
@@ -69,10 +69,15 @@ test('centers Folkstead artwork in gallery thumbnails and the next-project previ
     const thumbnail = page.getByRole('tab', { name }).locator('img');
     await expect.soft(thumbnail).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   }
-  await expect(page.locator('.next .frame img')).toHaveCSS('object-fit', 'cover');
+  const preview = page.locator('.next .frame img');
+  await expect(preview).toHaveAttribute('src', /scenerra-scene/);
+  await expect(preview).toHaveCSS('object-fit', 'contain');
+
+  await page.goto('/projects/breeze/');
+  await expect(page.locator('.next a')).toHaveAttribute('href', '/projects/bloom/');
+  await expect(preview).toHaveCSS('object-fit', 'cover');
 
   await page.goto('/projects/upshot/');
-  const preview = page.locator('.next .frame img');
   await expect.soft(preview).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   await expect.soft(preview).toHaveCSS('object-fit', 'contain', { timeout: 1000 });
 
@@ -642,10 +647,10 @@ for (const [index, slug] of slugs.entries()) {
   });
 }
 
-test('cyclic links cross the Scenerra and Emotiona boundary in both directions', async ({ page }) => {
+test('cyclic links cross the Bloom and Emotiona boundary in both directions', async ({ page }) => {
   await page.goto('/projects/emotiona/');
-  await page.getByRole('link', { name: 'Previous: Scenerra' }).click();
-  await expect(page).toHaveURL(/\/projects\/scenerra\/$/);
+  await page.getByRole('link', { name: 'Previous: Bloom' }).click();
+  await expect(page).toHaveURL(/\/projects\/bloom\/$/);
   await page.locator('.next a').click();
   await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
 });
