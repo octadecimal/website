@@ -72,14 +72,14 @@ This updates [Website Redesign](website-redesign.md) Decisions 3–4 for the
 intro, About copy, timeline and statistics. Retain its Decision 3 exclusion
 of the 120M+ rounds claim site-wide, including metadata. Keep the résumé
 separate. Use only eligible public URLs and confine Medspread demo instructions
-to their existing
-uses. Preserve 33 canonical routes plus 404, static Astro output, local
-responsive images, bundled Inter, Ink and Paper, contrast, visible focus,
+to their existing uses. Preserve 33 canonical routes plus 404, static Astro
+output, local responsive images, bundled Inter, Ink and Paper, contrast, visible focus,
 44px hit areas and reduced motion. Leave deployment and edge settings alone.
 
-Each linked file preserves the same approved study. Use Clean mode without
-the toolbar, offsets, annotations, optional note or sample omissions. Match
-its CSS values, spacing, icons, typography, states and copy for the slice.
+Each linked file preserves the same approved study. Hash links set the page
+only on fresh open. Switch pages with the toolbar inside the study. Use Clean
+mode and exclude toolbar, offsets, annotations, optional note and sample
+omissions. Match its CSS values, spacing, icons, typography, states and copy.
 Use real links and validated collection data for all 31 projects. The
 Emotiona story marked draft requires source verification. Preserve static
 links, accessible controls and working interactions where the study only
@@ -104,14 +104,20 @@ merge approval, plus green `Verify site` and `plans-check` on the current head.
 
 ## Slices
 
-Prioritize 1 and 2. Search (5) can start alongside them. Home (3), project
-structure (4) and polish (6) can each be tested against today's data and
-the approved study. Coordinate overlapping edits before merging. Slice 2
-owns profile data and contact, 3 owns Home layout, 4 owns the project schema,
-stories, ordering and filter behaviour, 5 owns search, and 6 integrates shared
-frames, header and punctuation checks. Serialize changes to the same files
-and specs, especially the hero, project route, viewer and content. Recheck
-combined pages after integration. Each slice ships in one independent PR.
+Each slice ships in one PR. Prioritize 1 and 2, with search (5) independent.
+No slice requires a new artifact to begin testing. Coordinate integration as follows.
+
+- Home (3) can start with curation, statistics and index tests against the
+  current collection. Integrate 2's copy and contact actions in `HomeHero.astro`
+  before 3's final layout measurements and visual comparison.
+- Slice 4 owns the numbering integration, `AGENTS.md`, project schema, stories,
+  ordering and filter behaviour. Slice 3 owns Home presentation and summaries,
+  5 owns search. Serialize changes to the Home route, content and shared specs.
+  Whichever lands later rechecks the affected filter, pager and search journeys.
+- Slice 6 can start on frame and punctuation tests against today's site.
+  Coordinate its edits with 1's viewer, 2's footer and 4's project route.
+  After integrating shared files, rerun the build and affected Playwright
+  checks, including zoom, sticky offsets and both themes on phone and desktop.
 
 ### Slice 1: Screenshot viewer and zoom
 
@@ -135,13 +141,20 @@ In `ProjectMediaViewer.astro` and `project-dossier.ts`, implement Decision 4.
   screenshot order, human labels such as “Payout distribution”, caption,
   active tab and screenshot-only count in sync. Keep the final, functional
   “Architecture diagram” icon tab outside slideshow and zoom.
+- Format existing `media.label` values for tabs, accessible names and titles
+  in one viewer helper. Strip the extension, split separators, use sentence
+  case and retain acronyms such as CLI, HUD and UI. Leave the schema,
+  filename labels and `content.test.ts` asset assertions intact.
 - Load small thumbnail source sets eagerly. Today's 25% visibility observer
   promotes stage images only. Hide the phone scrollbar, snap the strip and
   fade the right edge only while more follows.
 - Hold the pressed index through a transition. Cancel on drag or cancelled
   press. Support keyboard opening. Fit initially and after each change.
-  Click or tap toggles 100% around that point. Support pinch, double-tap,
-  panning and keyboard access to Actual size and Fit to screen.
+  A click, single tap or double-tap on image pixels toggles 100% around that
+  point once per gesture. Coalesce taps and ignore synthetic click duplicates.
+  Pinch, pan and swipe cancel pending taps. Keep Actual size and Fit to
+  screen keyboard-accessible. Letterboxing inside the media area is inert.
+  To dismiss via the outer backdrop, press and release there without dragging.
 - In modal zoom show “Emotiona · Optimizer” style titles, caption, n / total,
   arrows and top-right ✕. Preload neighbours. Navigate with ←/→ and, only
   while fitted, horizontal swipe. Keep focus inside. Escape, ✕ and backdrop
@@ -151,7 +164,9 @@ In `ProjectMediaViewer.astro` and `project-dossier.ts`, implement Decision 4.
 the mid-transition press, reduced motion, eager thumbnails with nonzero
 `naturalWidth` before scrolling, diagram access, fitted bounds, counters,
 keyboard navigation, 390px swipe, pan versus swipe, focus return and shortcut
-isolation. Check pinch and double-tap on touch. Capture the stage, strip,
+isolation. Assert readable labels including acronyms. On touch check one
+toggle per single or double-tap, pinch without a toggle, inert letterboxing
+and backdrop dismissal versus a drag out. Capture the stage, strip,
 diagram, fitted zoom, next image and actual size in both themes and widths.
 
 ### Slice 2: Career, About and contact
@@ -219,8 +234,15 @@ Apply Decisions 1, 3 and 8–10 in `index.astro`, `src/components/home/`,
   (active). Check each against the collection. The study's fifth sample,
   Scenerra, is in design and remains a Selected card. Record this sample
   substitution in the comparison. Preserve approved copy for shared rows.
-  Keep “Updated Dec 2026” and link “All 31 projects” to `#index`, deriving
-  the count. Match the phone flow and top alignment alongside the bio.
+  Keep the panel top-aligned alongside the bio and match the phone flow.
+- In a Home-only module keep an ordered list of five slugs from the seven
+  currently eligible projects and an editorial review month (“Updated Dec
+  2026”). Refresh it when revising the selection. At build time reject
+  missing, duplicate or ineligible picks. Use collection names, first images,
+  URLs and statuses, including the compact “v3” from Upshot's versioned
+  status. Use `homeTagline` unless the study calls for shorter panel copy,
+  stored alongside that slug. No schema changes. Link “All 31 projects”
+  to `#index` using the collection count.
 - Use **18** years building software professionally, **16** years in regulated
   casino gaming, **100+** games built on the platform I designed and **31**
   personal projects in this index. Derive tenure and count. Match four equal
@@ -239,11 +261,15 @@ Apply Decisions 1, 3 and 8–10 in `index.astro`, `src/components/home/`,
   Keep approved wording and allow two lines. Check reuse in search and cards.
 
 **Verify** In `content.test.ts` and `home.spec.ts` replace timeline tests
-with the five links, statuses, exact stats and grid alignment. Verify all
-cards, ordered rows, tags, summaries, filter counts and reset. Measure first
-card position at 390×844 using the final bio and actions. Aim for 1.5 screens
-and report any gap without shortening approved copy. Capture hero, stats,
-first card, secondary cards and filtered and unfiltered index.
+with selection rejection cases, five ordered links, descriptions, statuses,
+review month, exact stats and grid alignment. Verify cards, ordered rows,
+tags, summaries, filter counts and reset. With Slice 2 integrated, measure
+both sections at 390×844 after Inter loads. In Clean mode in
+both themes the approved first Now building row starts at y=1,041px and
+the first Selected card at y=1,932px from the canvas top. The latter is
+666px beyond the earlier 1.5-screen aspiration. Preserve the approved layout
+and report differences from both positions. Capture hero, stats, first
+card, secondary cards and filtered and unfiltered index.
 
 ### Slice 4: Project stories, navigation and filters
 
@@ -282,8 +308,10 @@ Integrate Decisions 3, 5, 10 and 11 across content, schema and both routes.
 - Share the proposed ordering in `src/lib/projects.ts` with Home. Replace
   both project counters. Use identical neighbours for the top pager,
   compact bar and Next project card. Keep names on one line and show only
-  arrows on phone with full accessible names. Update the ordering rule in
-  `AGENTS.md` in this integration PR.
+  arrows on phone with full accessible names. This is the dedicated numbering
+  integration PR. Update the `AGENTS.md` ordering rule with the new pager
+  behaviour here alone. Coordinate with 3 and 5 so any earlier card, index
+  or search display edits preserve existing ordering until this change.
 - Observe the H1 against the sticky header's lower edge, accounting for
   header height changes. Show the 52px compact bar (48px phone) only after
   the heading clears that edge. Place it flush under the header on desktop
@@ -306,9 +334,9 @@ Integrate Decisions 3, 5, 10 and 11 across content, schema and both routes.
 link safety, clone fallback, theme and phone grids, scroll in both directions,
 bar top equal to header bottom after resize, hidden tab stops, valid and
 invalid filters, history and no-script navigation. Allow only valid filtered
-home links to `#index` in the audit's
-query check. Capture top, compact bar, story, rail, Next project and restored
-filter, including design and archived examples.
+home links to `#index` in the audit's query check. Capture top, compact bar,
+story, rail, Next project and restored filter, including design and archived
+examples.
 
 ### Slice 5: Search scope and empty results
 
@@ -358,7 +386,7 @@ Integrate shared presentation and build checks for Decisions 6 and 10.
   Upshot” external link shown in the footer instead of the warning triangle.
 - Sweep templates, project content, metadata, accessible names and UI strings
   for U+2014. Replace each with appropriate punctuation. Update exact title
-  and label assertions. Check dynamic states too.
+  and label assertions.
 - CI runs `test:unit` before `build`. Use an npm `postbuild` script to run
   a separate Vitest unit test against fresh output, outside the pre-build
   `tests/unit` glob, with its own include configuration. Scan every HTML
@@ -366,6 +394,11 @@ Integrate shared presentation and build checks for Decisions 6 and 10.
   Fail on literal or entity-encoded em dashes, missing output or missing
   expected pages. Report offending paths. Keep one build and the existing
   CI workflow and Upshot pin.
+- Complement the HTML test with Playwright assertions on rendered text
+  and accessible names after interaction. Check email and clone feedback,
+  search announcements and no-match suggestions, zoom titles, captions and
+  control labels for U+2014. Each later slice keeps these assertions current.
+  Scope checks to site output and UI, excluding vendor bundles.
 
 **Verify** Exercise the post-build test with failing fixtures and the real
 33 canonical pages plus 404. Check `workflow.test.ts`, `home.spec.ts`,
