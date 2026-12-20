@@ -211,33 +211,21 @@ Rules:
 
 ### Slice 5 — Cross-route verification and contributor guidance
 
-- **Status:** in progress
+- **Status:** merged in #35
 - **Merge:** on green
 - **Depends on:** Slice 2, Slice 3, Slice 4
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
+Extended the built-site audit with joined navigation in Ink and Paper,
+static navigation with JavaScript disabled, and desktop and phone checks for
+32 canonical routes plus 404 recovery. Updated the repository map, preview
+and smoke checks to reflect the completed redesign.
 
-**Outcome** The site audit follows real journeys through the completed pages
-and the repository map, tests and launch checks describe the same site.
+Rules:
 
-The joined journey needs all three finished page layouts. This slice owns
-`tests/e2e/site-audit.spec.ts` after Slice 1, `README.md` and `AGENTS.md`.
-
-- Verify home filter → dossier → adjacent project → About → search → dossier
-  → Work (home) with persistent themes. Cover 32 canonical routes plus 404 recovery,
-  unique metadata, local OG assets, robots and sitemap, trailing slashes,
-  no placeholder or retired links, no terminal UI or rounds claim, accessible
-  controls, stable scrolling and zero document overflow in both themes.
-- Update route counts, shared ownership, component and script map, Inter,
-  shortcuts, content ordering, media, preview, test and smoke-check guidance.
-  The checked-in `public/_redirects` and assertions send both archive spellings
-  to `/` with 301. Correct obsolete `/#catalog` documentation and audit labels
-  without changing edge behavior. Preserve release and deployment safeguards.
-
-**Verify** Run the site audit and deployment asset checks, check navigation
-with scripts disabled, inspect generated HTML and confirm `dist/_redirects`
-and `dist/_headers` match the public files. Confirm the updated instructions
-reference actual scripts, files and tests. CI runs the complete browser suite.
+- Keep the joined journey, canonical route list, metadata and sitemap checks
+  in sync when routes change.
+- Check the shipped edge files against their public sources. Both retired
+  archive paths redirect to `/` with HTTP 301.
 
 ## Considered and set aside
 

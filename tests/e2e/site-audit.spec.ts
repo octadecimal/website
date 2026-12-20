@@ -39,6 +39,10 @@ const CANONICAL_ROUTES = [
   '/projects/breeze/',
 ] as const;
 
+const THEMES = ['ink', 'paper'] as const;
+const RETIRED_COPY = /\$\s*(?:whoami|man dylan-heyes)|Dossier Peek|120\s*(?:M|million)[ +]*(?:[\w-]+ ){0,4}rounds\b/i;
+const RETIRED_IDS = ['catalog', 'catalog-rows', 'dossier-peek', 'prompt-form', 'cmd', 'cmd-status'];
+
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
 function routeToDistHtmlPath(route: string): string {
@@ -46,15 +50,18 @@ function routeToDistHtmlPath(route: string): string {
   return clean ? path.join(DIST_DIR, clean, 'index.html') : path.join(DIST_DIR, 'index.html');
 }
 
-function attachTrackers(page: Page) {
+function attachTrackers(page: Page, expectedMissingPath?: string) {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   const rawGithubRequests: string[] = [];
 
   page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      consoleErrors.push(msg.text());
-    }
+    if (msg.type() !== 'error') return;
+    const { url } = msg.location();
+    // Chromium logs the deliberately missing document as an HTTP error.
+    if (expectedMissingPath && url === new URL(expectedMissingPath, page.url()).href &&
+        /^Failed to load resource:.*\b404\b/.test(msg.text())) return;
+    consoleErrors.push(msg.text());
   });
   page.on('pageerror', (err) => {
     pageErrors.push(err.message);
@@ -69,53 +76,21 @@ function attachTrackers(page: Page) {
 }
 
 test.describe('site-wide 32-route integration audit', () => {
-  test('all 32 canonical routes return 200 with zero errors, trailing-slash internal links, zero /archive/ links, loaded images, and zero raw.githubusercontent.com requests', async ({
+  test('all 32 canonical routes return 200 with zero errors, loaded local images, and zero raw.githubusercontent.com requests', async ({
     page,
   }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     const tracker = attachTrackers(page);
-    const checkedInternalPaths = new Set<string>();
 
     for (const route of CANONICAL_ROUTES) {
       const response = await page.goto(route, { waitUntil: 'networkidle' });
       expect(response?.status(), `HTTP status for ${route}`).toBe(200);
 
-      // Verify all internal links follow the trailing-slash canonical convention and resolve 200
-      const internalHrefs = await page.evaluate(() =>
-        Array.from(document.querySelectorAll('a[href]'))
-          .map((a) => a.getAttribute('href') ?? '')
-          .filter(
-            (href) =>
-              href.length > 0 &&
-              !href.startsWith('#') &&
-              !href.startsWith('mailto:') &&
-              !href.startsWith('http://') &&
-              !href.startsWith('https://'),
-          ),
-      );
-
-      for (const href of internalHrefs) {
-        expect(href, `Internal link "${href}" on ${route} must start with /`).toMatch(/^\//);
-        expect(href, `Internal link "${href}" on ${route} must not use legacy query params`).not.toContain(
-          '?',
-        );
-        expect(href, `Retired /archive/ link found on ${route}`).not.toMatch(/^\/archive(?:\/|$)/);
-        const pathWithoutHash = href.split('#')[0] ?? href;
-        expect(
-          pathWithoutHash.endsWith('/'),
-          `Internal link "${href}" on ${route} must use trailing slash`,
-        ).toBe(true);
-
-        if (!checkedInternalPaths.has(pathWithoutHash)) {
-          checkedInternalPaths.add(pathWithoutHash);
-          const linkResponse = await page.request.get(pathWithoutHash);
-          expect(
-            linkResponse.status(),
-            `Internal link target ${pathWithoutHash} referenced from ${route}`,
-          ).toBe(200);
-        }
-      }
+      await expect(page.getByRole('main')).toHaveCount(1);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      await expect(page.getByRole('button', { name: 'Search projects' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Switch theme' })).toBeVisible();
 
       // Verify every <img> loads cleanly with local src (zero raw.githubusercontent.com)
       await page.evaluate(async () => {
@@ -136,6 +111,7 @@ test.describe('site-wide 32-route integration audit', () => {
         expect(img.src, `Image on ${route} must not hotlink raw.githubusercontent.com`).not.toContain(
           'raw.githubusercontent.com',
         );
+        expect(new URL(img.src).origin, `Image origin on ${route}`).toBe(new URL(page.url()).origin);
         expect(img.complete, `Image "${img.src}" on ${route} must complete loading`).toBe(true);
         expect(
           img.naturalWidth,
@@ -144,7 +120,6 @@ test.describe('site-wide 32-route integration audit', () => {
       }
     }
 
-    expect(checkedInternalPaths.size).toBeGreaterThanOrEqual(CANONICAL_ROUTES.length);
     expect(tracker.rawGithubRequests).toEqual([]);
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
@@ -156,14 +131,16 @@ test.describe('site-wide 32-route integration audit', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     expect(fs.existsSync(path.join(DIST_DIR, '404.html'))).toBe(true);
 
+    const missingPath = '/nonexistent-route/';
+    const tracker = attachTrackers(page, missingPath);
+
     // Unknown trailing-slash route serves the custom 404.html with HTTP 404 status
-    const missingRes = await page.goto('/nonexistent-route/', { waitUntil: 'networkidle' });
+    const missingRes = await page.goto(missingPath, { waitUntil: 'networkidle' });
     expect(missingRes?.status()).toBe(404);
     await expect(page.locator('main h1')).toContainText('Page not found');
     await expect(page.locator('.nf-code')).toContainText('404');
 
     // Direct /404.html renders cleanly with zero console/page errors
-    const tracker = attachTrackers(page);
     const directRes = await page.goto('/404.html', { waitUntil: 'networkidle' });
     expect(directRes?.status()).toBe(200);
     await expect(page.locator('main h1')).toContainText('Page not found');
@@ -183,67 +160,89 @@ test.describe('site-wide 32-route integration audit', () => {
     expect(tracker.pageErrors).toEqual([]);
   });
 
-  test('persists theme across multi-page navigation and reload without FOUC', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    const tracker = attachTrackers(page);
+  for (const theme of THEMES) {
+    test(`filtered work, adjacent projects, About and search stay connected in ${theme}`, async ({ page }) => {
+      const tracker = attachTrackers(page);
+      await page.setViewportSize(theme === 'paper'
+        ? { width: 390, height: 844 }
+        : { width: 1440, height: 900 });
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.dataset['themeAtLoad'] =
+            document.documentElement.dataset['theme'];
+        }, { once: true });
+      });
 
-    // Record the earliest observed data-theme on every document load to detect FOUC
-    await page.addInitScript(() => {
-      const record = () => {
-        (window as unknown as Record<string, unknown>)['__earlyTheme'] =
-          document.documentElement.dataset['theme'] ?? null;
+      const checkArrival = async (route: string) => {
+        await expect(page).toHaveURL(new URL(route, page.url()).href);
+        await expect(page.locator('html')).toHaveAttribute('data-theme-at-load', theme);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       };
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', record, { once: true });
-      } else {
-        record();
-      }
+
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+      await page.getByRole('button', { name: 'Switch theme' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+      if (theme === 'ink') await page.keyboard.press('t');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+      const index = page.getByRole('region', { name: 'Full index' });
+      const filter = index.getByRole('button', { name: /^Games & Math / });
+      await filter.click();
+      await expect(filter).toHaveAttribute('aria-pressed', 'true');
+      await expect(index.getByRole('link', { name: /Upshot/ })).toHaveCount(0);
+      await index.getByRole('link', { name: /Emotiona/ }).click();
+      await checkArrival('/projects/emotiona/');
+
+      const pager = page.getByRole('navigation', { name: 'Adjacent projects' });
+      await pager.getByRole('link', { name: 'Next: Upshot' }).click();
+      await checkArrival('/projects/upshot/');
+
+      const sections = page.getByRole('navigation', { name: 'Sections' });
+      await sections.getByRole('link', { name: 'About' }).click();
+      await checkArrival('/about/');
+      await expect(sections.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+
+      await page.keyboard.press('/');
+      const searchInput = page.getByRole('dialog').getByRole('textbox');
+      await expect(searchInput).toBeFocused();
+      await searchInput.fill('Chisel');
+      await searchInput.press('Enter');
+      await checkArrival('/projects/chisel/');
+
+      await sections.getByRole('link', { name: 'Work' }).click();
+      await checkArrival('/');
+      await expect(sections.getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page');
+
+      await page.reload();
+      await checkArrival('/');
+      expect(tracker.consoleErrors).toEqual([]);
+      expect(tracker.pageErrors).toEqual([]);
+      expect(tracker.rawGithubRequests).toEqual([]);
     });
+  }
 
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+  test.describe('static navigation', () => {
+    test.use({ javaScriptEnabled: false });
 
-    await page.locator('#theme').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+    test('all Full index links, the dossier pager and recovery work without scripts', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+      const index = page.getByRole('region', { name: 'Full index' });
+      await expect(index.getByRole('link')).toHaveCount(30);
+      await expect(index.getByRole('group', { name: 'Filter by domain' })).toBeHidden();
+      await index.getByRole('link', { name: /Emotiona/ }).click();
+      await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+      await page.getByRole('link', { name: 'Next: Upshot' }).click();
+      await expect(page).toHaveURL(/\/projects\/upshot\/$/);
+      await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'About' }).click();
+      await expect(page).toHaveURL(/\/about\/$/);
 
-    // Navigate / -> /projects/emotiona/ -> /projects/virtue-crew/ -> /projects/mle/ -> /about/ -> reload
-    await page.locator('main a[href="/projects/emotiona/"]').first().click();
-    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
-    await page.waitForLoadState('domcontentloaded');
-    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
-      'paper',
-    );
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
-    await page.goto('/projects/virtue-crew/');
-    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
-      'paper',
-    );
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
-    await page.locator('main a[href="/projects/mle/"]').first().click();
-    await expect(page).toHaveURL(/\/projects\/mle\/$/);
-    await page.waitForLoadState('domcontentloaded');
-    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
-      'paper',
-    );
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
-    await page.locator('header nav a[href="/about/"]').click();
-    await expect(page).toHaveURL(/\/about\/$/);
-    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
-      'paper',
-    );
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
-    await page.reload();
-    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__earlyTheme'])).toBe(
-      'paper',
-    );
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
-    expect(tracker.consoleErrors).toEqual([]);
-    expect(tracker.pageErrors).toEqual([]);
+      const response = await page.goto('/nonexistent-route/');
+      expect(response?.status()).toBe(404);
+      await page.getByRole('link', { name: 'Return to projects' }).click();
+      await expect(page).toHaveURL(/\/$/);
+    });
   });
 
   test('search reaches project pages from every type of page', async ({ page }) => {
@@ -259,6 +258,64 @@ test.describe('site-wide 32-route integration audit', () => {
     }
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
+  });
+
+  test('built pages have valid internal links and omit retired UI and claims', async ({ page }) => {
+    const pages = new Map<string, { ids: string[]; hrefs: string[] }>();
+    for (const route of [...CANONICAL_ROUTES, '/404.html']) {
+      const htmlPath = route === '/404.html' ? path.join(DIST_DIR, '404.html') : routeToDistHtmlPath(route);
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      const { ids, hrefs, copy } = await page.evaluate((markup) => {
+        const document = new DOMParser().parseFromString(markup, 'text/html');
+        document.querySelectorAll('script, style, template').forEach((element) => element.remove());
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const textNodes: string[] = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          textNodes.push(node.nodeValue ?? '');
+        }
+        return {
+          ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
+          hrefs: [...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href')!.trim()),
+          copy: [
+            document.title,
+            // Check both words split by inline markup and siblings with no source whitespace.
+            document.body.textContent,
+            textNodes.join(' '),
+            ...[...document.querySelectorAll('meta[content]')].map((meta) => meta.getAttribute('content')),
+          ].map((value) => value?.replace(/\s+/g, ' ').trim() ?? ''),
+        };
+      }, html);
+
+      for (const text of copy) {
+        expect(text, `Retired copy on ${route}`).not.toMatch(RETIRED_COPY);
+      }
+      expect(ids.filter((id) => RETIRED_IDS.includes(id)), `Retired controls on ${route}`).toEqual([]);
+      pages.set(route, { ids, hrefs });
+    }
+
+    const linkedRoutes = new Set<string>();
+    for (const [route, { hrefs }] of pages) {
+      for (const href of hrefs) {
+        const message = `Link "${href}" on ${route}`;
+        expect(href, message).not.toMatch(/^(?:#?$|javascript:)/i);
+        const target = new URL(href, new URL(route, SITE_ORIGIN));
+        if (target.origin !== SITE_ORIGIN) continue;
+
+        expect(href, message).toMatch(/^(?:[\/#]|https:\/\/)/);
+        expect(target.search, message).toBe('');
+        expect(target.pathname, message).not.toMatch(/^\/archive(?:\/|$)/);
+        expect(target.pathname, message).toMatch(/\/$/);
+        const targetPage = pages.get(target.pathname);
+        expect(targetPage, message).toBeDefined();
+        linkedRoutes.add(target.pathname);
+        if (target.hash) {
+          const fragment = decodeURIComponent(target.hash.slice(1));
+          expect(fragment.toLowerCase(), message).not.toBe('catalog');
+          expect(targetPage?.ids, message).toContain(fragment);
+        }
+      }
+    }
+    expect([...linkedRoutes].sort()).toEqual([...CANONICAL_ROUTES].sort());
   });
 
   test('built HTML SEO/OG tags, robots.txt, sitemap-index.xml, and sitemap-0.xml are complete and accurate', async ({
@@ -349,142 +406,75 @@ test.describe('site-wide 32-route integration audit', () => {
     // dist/_redirects maps retired /archive routes cleanly to /
     const redirectsPath = path.join(DIST_DIR, '_redirects');
     expect(fs.existsSync(redirectsPath)).toBe(true);
-    const redirectsText = fs.readFileSync(redirectsPath, 'utf8');
-    expect(redirectsText).toContain('/archive / 301');
-    expect(redirectsText).toContain('/archive/ / 301');
+    const redirects = fs.readFileSync(redirectsPath);
+    expect(redirects.equals(fs.readFileSync(path.join('public', '_redirects')))).toBe(true);
+    expect(redirects.toString('utf8').trim().split(/\r?\n/)).toEqual(['/archive / 301', '/archive/ / 301']);
   });
 
-  test('desktop and mobile viewports have zero horizontal overflow and >= 44px tap targets across all routes', async ({
-    page,
-  }) => {
-    test.setTimeout(90_000);
-    const viewports = [
-      { name: 'desktop', width: 1280, height: 800 },
-      { name: 'mobile', width: 390, height: 844 },
-    ] as const;
+  const viewports = [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'phone', width: 390, height: 844 },
+  ] as const;
 
-    const routesToCheck = [...CANONICAL_ROUTES, '/404.html'] as const;
+  for (const theme of THEMES) {
+    for (const { name, width, height } of viewports) {
+      test(`${name} ${theme} keeps the header stable and the document within the viewport`, async ({ page }) => {
+        test.setTimeout(90_000);
+        await page.setViewportSize({ width, height });
 
-    for (const vp of viewports) {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.goto('/');
+        if (theme === 'paper') await page.getByRole('button', { name: 'Switch theme' }).click();
 
-      for (const route of routesToCheck) {
-        await page.goto(route, { waitUntil: 'networkidle' });
+        for (const route of [...CANONICAL_ROUTES, '/404.html']) {
+          await page.goto(route);
+          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+          await page.evaluate(() => document.fonts.ready.then(() => undefined));
 
-        const metrics = await page.evaluate(() => {
-          const overflowX =
-            document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          const header = page.getByRole('banner');
+          const main = page.getByRole('main');
+          const measure = () => page.evaluate(() => ({
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            scrollY: window.scrollY,
+          }));
 
-          const collectBoxes = (selector: string) =>
-            Array.from(document.querySelectorAll(selector))
-              .filter((el) => {
-                const style = window.getComputedStyle(el);
-                return style.display !== 'none' && style.visibility !== 'hidden';
-              })
-              .map((el) => {
-                const rect = el.getBoundingClientRect();
-                return {
-                  text: (el.textContent ?? '').trim().slice(0, 32),
-                  width: Math.round(rect.width),
-                  height: Math.round(rect.height),
-                };
-              });
+          const initial = await measure();
+          expect(initial.overflow, `${route} at the top`).toBe(0);
+          const headerBefore = (await header.boundingBox())!;
+          const mainBefore = (await main.boundingBox())!;
+          const dossier = route.startsWith('/projects/');
+          const controlGroups = [
+            [header.getByRole('navigation', { name: 'Sections' }).getByRole('link'), 2],
+            [header.getByRole('button', { name: 'Switch theme' }), 1],
+            [header.getByRole('button', { name: 'Search projects' }), 1],
+            [main.getByRole('tab'), dossier ? 4 : 0],
+            [main.locator('.zoom:visible'), dossier ? 1 : 0],
+            [main.getByRole('group', { name: 'Filter by domain' }).getByRole('button'), route === '/' ? 5 : 0],
+            [main.getByRole('navigation', { name: 'Adjacent projects' }).getByRole('link'), dossier ? 2 : 0],
+            [main.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'), dossier ? 1 : 0],
+            [main.locator('.nf-btn'), route === '/404.html' ? 2 : 0],
+          ] as const;
 
-          const hero = document.querySelector('main h1');
-          const heroBottom = hero
-            ? Math.round(hero.getBoundingClientRect().bottom + window.scrollY)
-            : null;
-
-          return {
-            overflowX,
-            heroBottom,
-            navLinks: collectBoxes('header nav a'),
-            themeButtons: collectBoxes('#theme'),
-            filterAndTabControls: collectBoxes('main [role="tab"], main [aria-pressed], main nav a, .nf-btn, #open-pal, main [aria-label="Zoom screenshot"]'),
-          };
-        });
-
-        expect(metrics.navLinks.length, `Primary nav links present on ${route}`).toBe(2);
-        expect(metrics.themeButtons.length, `Theme button present on ${route}`).toBe(1);
-
-        expect(
-          metrics.overflowX,
-          `Horizontal overflow on ${route} at ${vp.name} (${vp.width}x${vp.height})`,
-        ).toBeLessThanOrEqual(0);
-
-        for (const nav of metrics.navLinks) {
-          expect(
-            nav.height,
-            `Nav link "${nav.text}" height on ${route} at ${vp.name}`,
-          ).toBeGreaterThanOrEqual(44);
-          expect(
-            nav.width,
-            `Nav link "${nav.text}" width on ${route} at ${vp.name}`,
-          ).toBeGreaterThanOrEqual(44);
-        }
-
-        for (const btn of metrics.themeButtons) {
-          expect(btn.height, `Theme toggle height on ${route} at ${vp.name}`).toBeGreaterThanOrEqual(
-            44,
-          );
-          expect(btn.width, `Theme toggle width on ${route} at ${vp.name}`).toBeGreaterThanOrEqual(
-            44,
-          );
-        }
-
-        for (const ctrl of metrics.filterAndTabControls) {
-          expect(
-            ctrl.height,
-            `Control "${ctrl.text}" height on ${route} at ${vp.name}`,
-          ).toBeGreaterThanOrEqual(44);
-          expect(
-            ctrl.width,
-            `Control "${ctrl.text}" width on ${route} at ${vp.name}`,
-          ).toBeGreaterThanOrEqual(44);
-        }
-
-        // Scroll past the heading and verify stuck header state has zero overflow and >= 44px nav/theme targets
-        if (metrics.heroBottom !== null) {
-          await page.evaluate((y) => window.scrollTo(0, y), metrics.heroBottom + 80);
-          const stuckMetrics = await page.evaluate(() => {
-            const overflowX =
-              document.documentElement.scrollWidth - document.documentElement.clientWidth;
-            const navLinks = Array.from(document.querySelectorAll('header nav a')).map((el) => {
-              const rect = el.getBoundingClientRect();
-              return {
-                text: (el.textContent ?? '').trim(),
-                width: Math.round(rect.width),
-                height: Math.round(rect.height),
-              };
-            });
-            const themeRect = document.getElementById('theme')!.getBoundingClientRect();
-            return {
-              overflowX,
-              navLinks,
-              themeWidth: Math.round(themeRect.width),
-              themeHeight: Math.round(themeRect.height),
-            };
-          });
-
-          expect(
-            stuckMetrics.overflowX,
-            `Stuck-header horizontal overflow on ${route} at ${vp.name}`,
-          ).toBeLessThanOrEqual(0);
-          expect(stuckMetrics.themeHeight).toBeGreaterThanOrEqual(44);
-          expect(stuckMetrics.themeWidth).toBeGreaterThanOrEqual(44);
-          for (const nav of stuckMetrics.navLinks) {
-            expect(
-              nav.height,
-              `Stuck nav "${nav.text}" height on ${route} at ${vp.name}`,
-            ).toBeGreaterThanOrEqual(44);
-            expect(
-              nav.width,
-              `Stuck nav "${nav.text}" width on ${route} at ${vp.name}`,
-            ).toBeGreaterThanOrEqual(44);
+          for (const [controls, count] of controlGroups) {
+            await expect(controls, `Control count on ${route}`).toHaveCount(count);
+            for (const control of await controls.all()) {
+              await expect(control).toBeVisible();
+              const box = (await control.boundingBox())!;
+              const description = await control.getAttribute('aria-label') ?? await control.innerText();
+              expect(box.width, `${route} ${description} width`).toBeGreaterThanOrEqual(44);
+              expect(box.height, `${route} ${description} height`).toBeGreaterThanOrEqual(44);
+            }
           }
-        }
-      }
-    }
-  });
 
+          await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
+          const scrolled = await measure();
+          expect(scrolled.scrollY, `${route} scrolled`).toBeGreaterThan(0);
+          expect(scrolled.overflow, `${route} after scrolling`).toBe(0);
+          expect(await header.boundingBox(), `${route} sticky header`).toEqual(headerBefore);
+          const mainAfter = (await main.boundingBox())!;
+          expect(mainAfter.y + scrolled.scrollY, `${route} main document position`)
+            .toBeCloseTo(mainBefore.y + initial.scrollY);
+        }
+      });
+    }
+  }
 });
