@@ -207,49 +207,20 @@ every small dot, tab order, reduced motion, phone scrolling and static HTML.
 
 ### Slice 3 — Project dossiers and gallery
 
-- **Status:** in progress
+- **Status:** merged in #34
 - **Merge:** on green
 - **Depends on:** Slice 1
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/29 (2eec0c2e9a8a945b977e7fbba0c6e79c7c683295) on 2026-12-19.
+Redesigned all 30 project dossiers with a facts strip, thumbnail gallery,
+technical rail, clone action and cyclic navigation.
 
-Mockup: [Project view at redesign@5](mockups/website-redesign/3.html)
+Rules:
 
-**Outcome** All 30 static dossiers share an illustrated gallery, technical
-rail and navigation that agree with the selected work and search.
-
-**Changes for members** Thumbnails switch screenshots and diagrams. A facts
-strip, site and source links, clone action, adjacent arrows and next project
-card replace the old command-style page.
-
-The pager, media frames and dialog shortcuts require Slice 1's ordering,
-frame and search behavior. This slice owns `src/pages/projects/[slug].astro`,
-`src/components/project/`, `src/components/ProjectSchematic.astro`,
-`src/scripts/project-dossier.ts` and `projects.spec.ts`.
-
-- Use the breadcrumb, index/total, cyclic arrows, title, full tagline,
-  Visit when eligible, GitHub and “Copy clone command”. Keep GitHub primary
-  without a site. Copy the real repo command, announce success only on
-  successful copy, reset the label and offer manual copy if both clipboard
-  and fallback fail (Decisions 5–6).
-- Show Status, Year, Domain and Repository. Pair the captioned stage with
-  three optimized local screenshots and a fourth architecture tab using
-  the real three-layer SVG. Keep thumbnails, accessible tab names, active
-  panel, caption and counter synchronized. Zoom only raster images and
-  restore focus after dismissal. Preserve per-project social images.
-- Render Overview, Architecture and Highlights alongside sticky Languages,
-  Stack and Links. Preserve the language percentages and optional details.
-  Stack on phones, then close with the framed next project matching the pager.
-
-**Verify** Exercise `projects.spec.ts` for exact counters and destinations
-across all 30, including 05–10 and Breeze ↔ Emotiona. Compare Upshot's default,
-alternate and architecture tabs, copied state, technical rail and next card.
-Check inactive thumbnail labels. The study's 0.72 button opacity yields about
-3.68:1 in Ink and 3.43:1 in Paper. Dim only the image if needed. Verify
-Medspread's Overview and description metadata against its source summary.
-Check Emotiona, Quietly and a long name on phones. Test real and denied copy,
-tab arrows/Home/End, caption and counts, keyboard zoom, focus return, Escape,
-backdrop and interaction with search. Check no empty images or IP links.
+- Use the same ordered neighbors for the pager and framed next project.
+- Keep gallery captions, counters and selected tabs in sync. Dim only the
+  thumbnail image, show all three diagram layers and zoom only screenshots.
+- Announce a successful copy only after the browser confirms it. Leave the
+  command selected for manual copy if both copy methods fail.
 
 ### Slice 4 — About and résumé handoff
 
