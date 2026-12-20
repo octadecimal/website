@@ -242,6 +242,8 @@ const profileLinks = [
   }
 
   .stackline {
+    /* Use the space outside the capped wrapper before wrapping the study's line. */
+    width: calc(100% + max(0px, (100vw - var(--wrap)) / 2));
     font-size: clamp(20px, 2.2vw, 26px);
     font-weight: 500;
     letter-spacing: -0.025em;

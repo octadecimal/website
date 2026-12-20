@@ -83,7 +83,13 @@ test.describe('/about/ page', () => {
   });
 
   for (const theme of ['ink', 'paper'] as const) {
-    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    for (const viewport of [
+      { width: 1600, height: 900 },
+      { width: 1440, height: 900 },
+      { width: 1280, height: 900 },
+      { width: 1024, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
       test(`keeps the ${theme} layout within ${viewport.width}px throughout the About page`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.addInitScript((value) => localStorage.setItem('octadecimal-theme', value), theme);
@@ -91,7 +97,7 @@ test.describe('/about/ page', () => {
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
         const profile = page.locator('.aside');
-        const desktop = viewport.width === 1440;
+        const desktop = viewport.width > 820;
         await expect(profile).toHaveCSS('position', desktop ? 'sticky' : 'static');
         const background = page.getByRole('heading', { name: 'Background' });
         const stack = page.getByRole('heading', { name: 'Core stack' });
@@ -105,11 +111,33 @@ test.describe('/about/ page', () => {
         }
 
         await page.evaluate(() => window.scrollTo(0, 360));
+        const stackline = page.locator('.stackline');
+        if (viewport.width >= 1440) {
+          await expect(stackline).toHaveCSS('height', '39px');
+        }
         if (desktop) {
           expect((await profile.boundingBox())?.y).toBe(96);
         } else {
           expect((await profile.boundingBox())?.y).toBeLessThan(0);
-          expect((await page.locator('.stackline').boundingBox())?.height).toBeGreaterThan(30);
+          expect((await stackline.boundingBox())?.height).toBeGreaterThan(30);
+          const positions = await page.locator('.focus li').evaluateAll((rows) =>
+            rows.map((row) => {
+              const [number, title, detail] = Array.from(row.children, (element) =>
+                element.getBoundingClientRect(),
+              );
+              return {
+                numberEnds: number!.right,
+                titleStarts: title!.left,
+                titleEnds: title!.bottom,
+                descriptionStarts: detail!.top,
+              };
+            }),
+          );
+          expect(positions).toHaveLength(4);
+          for (const position of positions) {
+            expect(position.numberEnds).toBeLessThan(position.titleStarts);
+            expect(position.titleEnds).toBeLessThan(position.descriptionStarts);
+          }
         }
       });
     }

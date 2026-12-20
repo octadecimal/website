@@ -264,7 +264,8 @@ Both résumé links open dylanheyes.com for work history and downloads.
 Rules:
 
 - Keep the programming start, professional tenure and iGaming tenure distinct.
-- Keep the About stack in its approved order and wrap only at separators.
+- Keep the About stack in its approved order and on one line at wide desktop
+  widths. Wrap only at separators when viewport space is limited.
 
 
 ### Slice 5 — Cross-route verification and contributor guidance
