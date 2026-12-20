@@ -352,30 +352,20 @@ examples.
 
 ### Slice 5: Search scope and empty results
 
-- **Status:** in progress
+- **Status:** merged in #46
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
+Project search covers the full stack and every listed language. Empty results
+offer Rust, Unity, Platforms and Developer Tools as one-step retries.
 
-**Outcome** Search includes the full stack and secondary languages.
+Rules:
 
-**Changes for members** React finds Folkstead and visitors can try another
-search with one tap after a miss.
-
-In `ProjectSearch.astro`, `src/lib/search.ts` and `src/scripts/shell.ts`:
-
-- Keep literal case-insensitive matches for name, slug, home tagline,
-  primary language, domain and year. Add stack and every language name.
-  Keep number order but hide numbers (Decision 3). Exclude demo details.
-- Remove “t theme” from the dialog. Show “No projects match. Try a language
-  or domain.” with Rust, Unity, Platforms and Developer Tools buttons.
-  Include suggestions in the Tab loop only while present. Fill, refilter
-  and refocus the input on selection.
-
-**Verify** Extend `search.test.ts` and `shell.spec.ts` for React, Blender,
-secondary languages, domain, empty stack, punctuation, excluded content,
-keyboard and touch suggestions, reset, slash, arrows, Enter, announcements,
-Escape, restored focus and theme isolation. Capture results and empty states.
+- Keep literal, case-insensitive substring matching in ascending project-number
+  order. Display project names without their numbers.
+- Search the project name, slug, home tagline, primary language, domain, year,
+  stack entries and language names. Keep demo details outside the search index.
+- Keep suggestions in the Tab sequence only when results are empty. Activating
+  one fills, refilters and refocuses the search input.
 
 ### Slice 6: Frames, small screens and punctuation
 
