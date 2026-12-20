@@ -171,6 +171,212 @@ test('Upshot gallery synchronizes captions, tab focus and the layer diagram', as
   }
 });
 
+test('gallery rotates screenshots every six seconds only while in view', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto('/projects/upshot/');
+  const stage = page.locator('.pstage');
+  const selected = page.getByRole('tab', { selected: true });
+  const { media } = source('upshot');
+  await expect(stage).not.toBeInViewport();
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('workflow.png');
+
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toBeInViewport();
+  await page.clock.runFor(5900);
+  await expect(selected).toHaveAccessibleName('workflow.png');
+  await page.clock.runFor(250);
+  await expect(selected).toHaveAccessibleName('timeline.png');
+  await expect(page.locator('#media-caption')).toHaveText(media[1]!.caption);
+  for (const [index, name] of ['companion.png', 'questions.png', 'plans.png', 'chat.png'].entries()) {
+    await page.clock.runFor(6000);
+    await expect(selected).toHaveAccessibleName(name);
+    await expect(page.locator('#media-caption')).toHaveText(media[index + 2]!.caption);
+    await expect(page.locator('#media-count')).toHaveText(`${index + 3} / ${media.length + 1}`);
+  }
+  await page.clock.runFor(6000);
+  await expect(selected).toHaveAccessibleName('workflow.png');
+  await expect(page.locator('#media-caption')).toHaveText(media[0]!.caption);
+  await expect(page.locator('#media-count')).toHaveText(`1 / ${media.length + 1}`);
+  await expect(page.locator('body')).toBeFocused();
+});
+
+for (const slug of ['upshot', 'bloom']) {
+  test(`${slug} screenshot captions keep the mobile thumbnails in place`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/projects/${slug}/`);
+    await page.evaluate(() => document.fonts.ready);
+    const thumbnails = page.getByRole('tablist', { name: 'Project visuals' });
+    const tabs = thumbnails.getByRole('tab');
+    const documentTop = () =>
+      thumbnails.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await tabs.first().focus();
+    const initialTop = await documentTop();
+
+    for (const item of source(slug).media.slice(1)) {
+      await page.keyboard.press('ArrowRight');
+      await expect(thumbnails.getByRole('tab', { selected: true })).toHaveAccessibleName(item.label);
+      await expect(page.locator('#media-caption')).toHaveText(item.caption);
+      expect(Math.abs(await documentTop() - initialTop)).toBeLessThan(0.5);
+    }
+  });
+}
+
+test('gallery resumes after hover and stops on focus or manual selection', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/projects/upshot/');
+  const stage = page.locator('.pstage');
+  const selected = page.getByRole('tab', { selected: true });
+  await stage.hover();
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('workflow.png');
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6100);
+  await expect(selected).toHaveAccessibleName('timeline.png');
+
+  const zoom = page.getByRole('button', { name: 'Zoom timeline.png' });
+  await zoom.focus();
+  await page.clock.runFor(6500);
+  await expect(zoom).toBeFocused();
+  await expect(selected).toHaveAccessibleName('timeline.png');
+  await page.getByRole('button', { name: 'Play slideshow' }).click();
+  await page.clock.runFor(6100);
+  await expect(selected).toHaveAccessibleName('companion.png');
+  await page.mouse.move(0, 0);
+  await stage.hover();
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('companion.png');
+  await page.getByRole('button', { name: 'Pause slideshow' }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('companion.png');
+  await page.getByRole('tab', { name: 'architecture.svg' }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6500);
+  await expect(selected).toHaveAccessibleName('architecture.svg');
+});
+
+test('the pause control has a visible Play icon in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/projects/upshot/');
+  await page.getByRole('button', { name: 'Pause slideshow' }).click();
+  const play = page.getByRole('button', { name: 'Play slideshow' });
+  const color = await play.evaluate((button) => {
+    const icon = getComputedStyle(button, '::before');
+    return { icon: icon.backgroundColor, control: getComputedStyle(button).color };
+  });
+  expect(color.icon).toBe(color.control);
+});
+
+test('revealing the playback control preserves the mobile caption layout', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const scripts = '**/_astro/*.js';
+  await page.route(scripts, (route) => route.abort());
+  await page.goto('/projects/bloom/');
+  await page.evaluate(() => document.fonts.ready);
+  const thumbnails = page.getByRole('tablist', { name: 'Project visuals' });
+  const caption = page.locator('#media-caption');
+  const initialWidth = (await caption.boundingBox())!.width;
+  const initialTop = (await thumbnails.boundingBox())!.y;
+  await expect(page.getByRole('button', { name: /slideshow/ })).toBeHidden();
+  await page.unroute(scripts);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Pause slideshow' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect((await caption.boundingBox())!.width).toBeCloseTo(initialWidth);
+  expect(Math.abs((await thumbnails.boundingBox())!.y - initialTop)).toBeLessThan(0.5);
+});
+
+test.describe('mobile gallery playback', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a vertical touch scroll pauses playback only during the gesture', async ({ page, context }) => {
+    await page.clock.install();
+    await page.goto('/projects/upshot/');
+    const zoom = page.getByRole('button', { name: 'Zoom workflow.png' });
+    await zoom.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = (await zoom.boundingBox())!;
+    const centerX = Math.round(x + width / 2);
+    const centerY = Math.round(y + height / 2);
+    const scrollTop = await page.evaluate(() => window.scrollY);
+    const client = await context.newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: centerX, y: centerY }],
+    });
+    await page.clock.runFor(6100);
+    const selected = page.getByRole('tab', { selected: true });
+    await expect(selected).toHaveAccessibleName('workflow.png');
+    for (const distance of [25, 50, 80]) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove', touchPoints: [{ x: centerX, y: centerY - distance }],
+      });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollTop);
+    await page.clock.runFor(6100);
+    await expect(selected).toHaveAccessibleName('timeline.png');
+  });
+});
+
+test('reduced motion keeps the gallery manual', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.goto('/projects/upshot/');
+  await page.locator('.pstage').scrollIntoViewIfNeeded();
+  await page.clock.runFor(6500);
+  await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('workflow.png');
+  await expect(page.getByRole('button', { name: /slideshow/ })).toBeHidden();
+  const timeline = page.getByRole('tab', { name: 'timeline.png' });
+  await timeline.click();
+  await expect(timeline).toHaveAttribute('aria-selected', 'true');
+});
+
+test('a mobile screenshot swipe selects the next image without opening zoom', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/projects/upshot/');
+    const first = page.getByRole('button', { name: 'Zoom workflow.png' });
+    await first.scrollIntoViewIfNeeded();
+    await first.tap();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(first).toBeFocused();
+    const { x, y, width, height } = (await first.boundingBox())!;
+    const centerY = Math.round(y + height / 2);
+    const startX = Math.round(x + width * 0.75);
+    const client = await context.newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: startX, y: centerY }],
+    });
+    for (const distance of [30, 70, 120]) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove', touchPoints: [{ x: startX - distance, y: centerY }],
+      });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const dialog = page.getByRole('dialog');
+    await expect(page.getByRole('tab', { selected: true })).toHaveAccessibleName('timeline.png');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#media-panel-0')).toBeHidden();
+    const next = page.getByRole('button', { name: 'Zoom timeline.png' });
+    await expect(next).toBeFocused();
+    await next.tap();
+    await expect(dialog).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 test('copies the actual repository command, announces success and resets', async ({
   page,
   context,

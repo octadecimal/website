@@ -22,49 +22,63 @@ const visuals = [...shots, {
 }];
 ---
 
-<section data-media-viewer aria-label={`${name} visuals`}>
-  <figure class="pstage" style={{'--a': accentHex}}>
-    {visuals.map((item, index) => (
-      <div
-        id={`media-panel-${item.id}`}
-        role="tabpanel"
-        aria-labelledby={`media-tab-${item.id}`}
-        hidden={index !== 0}
-        tabindex={'src' in item ? undefined : 0}
-        class="stage"
-      >
-        <div class="frame">
-          <div class="chrome" aria-hidden="true">
-            <i></i><i></i><i></i><span>{'src' in item ? frameLabel(project.data) : 'architecture'}</span>
+<section data-media-viewer aria-label={`${name} visuals`} style={{'--a': accentHex}}>
+  <figure class="pstage">
+    <div class="media-stage" id="media-stage">
+      {visuals.map((item, index) => (
+        <div
+          id={`media-panel-${item.id}`}
+          role="tabpanel"
+          aria-labelledby={`media-tab-${item.id}`}
+          hidden={index !== 0}
+          tabindex={'src' in item ? undefined : 0}
+          class="stage"
+        >
+          <div class="frame">
+            <div class="chrome" aria-hidden="true">
+              <i></i><i></i><i></i><span>{'src' in item ? frameLabel(project.data) : 'architecture'}</span>
+            </div>
+            {'src' in item ? (
+              <button
+                type="button"
+                class="zoom"
+                aria-label={`Zoom ${item.label}`}
+                aria-haspopup="dialog"
+                data-src={item.zoom}
+                data-title={`${repo} / ${item.label}`}
+              >
+                <Image
+                  src={item.src}
+                  alt={item.caption}
+                  widths={[640, 960, 1280, 1600]}
+                  sizes="(max-width: 820px) calc(100vw - 34px), min(1044px, calc(100vw - 196px))"
+                  format="webp"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  style={centeredArtworkStyle(item.objectPosition)}
+                />
+              </button>
+            ) : (
+              <ProjectSchematic projectId={project.id} name={name} layers={layers} variant="architecture" />
+            )}
           </div>
-          {'src' in item ? (
-            <button
-              type="button"
-              class="zoom"
-              aria-label={`Zoom ${item.label}`}
-              aria-haspopup="dialog"
-              data-src={item.zoom}
-              data-title={`${repo} / ${item.label}`}
-            >
-              <Image
-                src={item.src}
-                alt={item.caption}
-                widths={[640, 960, 1280, 1600]}
-                sizes="(max-width: 820px) calc(100vw - 34px), min(1044px, calc(100vw - 196px))"
-                format="webp"
-                loading={index === 0 ? 'eager' : 'lazy'}
-                style={centeredArtworkStyle(item.objectPosition)}
-              />
-            </button>
-          ) : (
-            <ProjectSchematic projectId={project.id} name={name} layers={layers} variant="architecture" />
-          )}
         </div>
+      ))}
+    </div>
+    <figcaption>
+      <div class="caption-copy">
+        <span id="media-caption" aria-live="polite">{visuals[0]!.caption}</span>
+        {visuals.map(({ caption }) => (
+          <span class="caption-sizing" aria-hidden="true">{caption}</span>
+        ))}
       </div>
-    ))}
-    <figcaption aria-live="polite">
-      <span id="media-caption">{visuals[0]!.caption}</span>
-      <span id="media-count">1 / {visuals.length}</span>
+      <div class="media-controls">
+        <span id="media-count">1 / {visuals.length}</span>
+        {shots.length > 1 && (
+          <button type="button" class="playback" aria-controls="media-stage" hidden>
+            Pause slideshow
+          </button>
+        )}
+      </div>
     </figcaption>
   </figure>
 
@@ -95,6 +109,7 @@ const visuals = [...shots, {
           )}
         </span>
         <span class="filename">{item.label.replace(/\.(png|svg)$/, '')}</span>
+        {'src' in item && <span class="progress" aria-hidden="true"></span>}
       </button>
     ))}
   </div>
@@ -127,6 +142,16 @@ const visuals = [...shots, {
     padding: 48px 56px 0;
     border-bottom: 1px solid var(--line);
   }
+  .media-stage {
+    position: relative;
+    overflow: hidden;
+  }
+  .media-stage .stage[data-outgoing] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
   .pstage .frame img {
     object-position: top center;
   }
@@ -140,10 +165,68 @@ const visuals = [...shots, {
     font-size: 14.5px;
     color: var(--muted);
   }
-  .pstage figcaption span:last-child {
+  .caption-copy {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+  }
+  .caption-copy > span {
+    grid-area: 1 / 1;
+  }
+  /* Reserve space for the longest wrapped caption at the current width. */
+  .caption-sizing {
+    visibility: hidden;
+  }
+  .media-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #media-count {
     font: 400 12px/1 var(--mono);
     color: var(--dim);
     white-space: nowrap;
+  }
+  .playback {
+    min-height: 44px;
+    width: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0;
+  }
+  .playback:hover {
+    color: var(--strong);
+    background: var(--surface-2);
+  }
+  .playback::before {
+    content: '';
+    display: block;
+    width: 10px;
+    height: 12px;
+    margin: auto;
+    border-inline: 3px solid currentColor;
+  }
+  .playback[data-paused]::before {
+    border: 0;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  @media (forced-colors: active) {
+    .playback[data-paused]::before {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
+  @media (max-width: 820px) and (prefers-reduced-motion: no-preference) {
+    .playback[hidden] {
+      display: block;
+      visibility: hidden;
+    }
   }
   .thumbs {
     display: flex;
@@ -153,6 +236,7 @@ const visuals = [...shots, {
     padding: 2px;
   }
   .thumbs button {
+    position: relative;
     flex: none;
     width: 132px;
     padding: 0;
@@ -162,6 +246,14 @@ const visuals = [...shots, {
     background: var(--surface);
     cursor: pointer;
     text-align: left;
+  }
+  .progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--a);
+    transform: scaleX(0);
+    transform-origin: left;
   }
   .thumbs button:hover {
     border-color: var(--line-2);
@@ -224,6 +316,9 @@ const visuals = [...shots, {
   }
   .zoom img {
     height: 100%;
+  }
+  [data-enhanced] .zoom {
+    touch-action: pan-y pinch-zoom;
   }
   /* Keep the three layers visible when the screenshot aspect ratio is too shallow. */
   #media-panel-arch {
@@ -319,7 +414,7 @@ const visuals = [...shots, {
       min-height: 0;
       font-size: 14px;
     }
-    .pstage figcaption span:last-child {
+    #media-count {
       display: none;
     }
     .thumbs button {
