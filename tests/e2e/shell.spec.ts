@@ -160,21 +160,67 @@ test.describe('shared shell invariants', () => {
     await expect(links.last()).toHaveAttribute('href', '/projects/bloom/');
     await input.press('ArrowDown');
     await expect(dialog.locator('.sel')).toContainText('Upshot');
-    await expect(dialog.locator('.sel .no')).toHaveCSS('color', 'rgb(127, 136, 129)');
+    await expect(dialog.locator('.announcement')).toHaveText('Upshot, 2 of 31');
+    await expect(links.first()).toHaveAccessibleName(/^Emotiona\b/);
     await links.first().hover();
     await expect(links.first().locator('.y')).toHaveCSS('color', 'rgb(127, 136, 129)');
     await input.fill('  FoLksTEad ');
     await expect(dialog.locator('.sel')).toContainText('Folkstead');
+    const searchCases = [
+      ['React', 'folkstead'],
+      ['Blender 5.2', 'ww-daybed'],
+      ['Shell / JS', 'folkstead'],
+      ['Platforms', 'folkstead'],
+    ] as const;
+    for (const [query, project] of searchCases) {
+      await input.fill(query);
+      await expect(dialog.locator(`a[href="/projects/${project}/"]`)).toBeVisible();
+    }
+    await input.fill('demodemo');
+    await expect(links).toHaveCount(0);
     await input.fill('<img src=x>');
-    await expect(dialog.locator('.empty')).toHaveText('No projects match.');
+    await expect(dialog.getByRole('status')).toHaveText('No projects match. Try a language or domain.');
     await expect(links).toHaveCount(0);
     await input.press('Enter');
     await expect(input).toBeFocused();
+    const developerTools = dialog.getByRole('button', { name: 'Developer Tools' });
+    await input.press('Shift+Tab');
+    await expect(developerTools).toBeFocused();
+    await developerTools.press('Tab');
+    await expect(input).toBeFocused();
+    await input.press('Tab');
+    await page.keyboard.press('Tab');
+    const rust = dialog.getByRole('button', { name: 'Rust' });
+    await expect(rust).toBeFocused();
+    await rust.press('Enter');
+    await expect(input).toHaveValue('Rust');
+    await expect(input).toBeFocused();
+    await expect(links.first()).toBeVisible();
+    await expect(rust).toBeHidden();
     await input.fill('');
     await input.press('ArrowDown');
     await input.press('ArrowUp');
     await input.press('Enter');
     await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+  });
+
+  test('refilters and returns focus after tapping an empty-state suggestion', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+    try {
+      const page = await context.newPage();
+      await page.goto('/');
+      await page.locator('#open-pal').tap();
+      const dialog = page.getByRole('dialog');
+      const input = dialog.getByRole('textbox');
+      await input.fill('impossible query');
+      await dialog.getByRole('button', { name: 'Unity' }).tap();
+      await expect(input).toHaveValue('Unity');
+      await expect(input).toBeFocused();
+      await expect(dialog.getByRole('link').first()).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Unity' })).toBeHidden();
+    } finally {
+      await context.close();
+    }
   });
 
   test('contains focus, restores the invoker and only dismisses on intentional clicks', async ({
@@ -185,6 +231,7 @@ test.describe('shared shell invariants', () => {
     const dialog = page.getByRole('dialog');
     const input = dialog.getByRole('textbox');
     await trigger.click();
+    await expect(dialog.getByText('t theme')).toHaveCount(0);
     await input.press('Shift+Tab');
     await expect(dialog.getByRole('link').last()).toBeFocused();
     await page.keyboard.press('Tab');

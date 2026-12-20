@@ -5,17 +5,30 @@ const project = {
   name: 'Bay Window Daybed',
   homeTagline: 'Parametric furniture',
   primaryLanguage: 'Python',
-  category: 'Physical Craft',
+  category: 'Physical Craft' as const,
   year: '2026',
+  stack: ['Blender 5.2', 'React', 'C++'],
+  languages: [{ name: 'Shell / JS', percent: 1, color: '#ffffff' }],
   summary: 'excluded overview',
-} as const;
+  homeSummary: 'demo login: demo / demodemo',
+};
 
-it('searches just the six public fields with literal, normalized substrings', () => {
+it('searches public fields, the full stack and language names with literal substrings', () => {
   const text = searchText('ww-daybed', project);
-  for (const query of ['  ', ' WINDOW ', 'ww-d', 'metriC', 'yTh', 'craft', '026']) {
-    expect(matchesQuery(text, query)).toBe(true);
+  const matches = [
+    '  ', ' WINDOW ', 'ww-d', 'metriC', 'yTh', 'craft', '026', 'React', 'Blender 5.2', 'c++', 'shell / js',
+  ];
+  for (const query of matches) {
+    expect(matchesQuery(text, query), query).toBe(true);
   }
-  for (const query of ['excluded', '.*', '<script>', 'Python Physical']) {
+  for (const query of ['excluded', 'demodemo', '#ffffff', '.*', '<script>', 'Python Physical', 'React C++']) {
     expect(matchesQuery(text, query)).toBe(false);
   }
+});
+
+it('keeps primary language and domain searchable when the stack and languages are empty', () => {
+  const text = searchText('ww-daybed', { ...project, stack: [], languages: [] });
+  expect(matchesQuery(text, 'Python')).toBe(true);
+  expect(matchesQuery(text, 'Physical Craft')).toBe(true);
+  expect(matchesQuery(text, 'Blender')).toBe(false);
 });
