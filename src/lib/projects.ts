@@ -2,6 +2,11 @@ import type { CollectionEntry } from 'astro:content';
 
 type Project = CollectionEntry<'projects'>;
 
+export function centeredArtworkStyle(objectPosition?: string) {
+  // Legacy positions retain the default crop of each surface.
+  return objectPosition === '50% 50%' ? 'object-position: 50% 50%' : undefined;
+}
+
 export function inIndexOrder(entries: readonly Project[]): Project[] {
   return [...entries].sort((a, b) => a.data.index.localeCompare(b.data.index));
 }

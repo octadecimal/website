@@ -4,7 +4,7 @@ import { getImage, Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectMediaViewer from '../../components/project/ProjectMediaViewer.astro';
 import ProjectSpecCard from '../../components/project/ProjectSpecCard.astro';
-import { frameLabel, inIndexOrder, publicSite, statusKind } from '../../lib/projects';
+import { centeredArtworkStyle, frameLabel, inIndexOrder, publicSite, statusKind } from '../../lib/projects';
 import { PROFILE } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -47,6 +47,7 @@ const ogImage = heroMedia
   : undefined;
 
 const nextShot = next.data.media[0];
+const nextShotPosition = centeredArtworkStyle(nextShot?.objectPosition);
 const live = publicSite(data.liveUrl);
 
 const cloneCommand = `git clone https://github.com/${data.repo}.git`;
@@ -137,7 +138,16 @@ const cloneCommand = `git clone https://github.com/${data.repo}.git`;
       <div class="stage" aria-hidden="true">
         <div class="frame">
           <div class="chrome"><i></i><i></i><i></i><span>{frameLabel(next.data)}</span></div>
-          {nextShot && <Image src={nextShot.src} alt="" widths={[360, 720, 1080]} sizes="(max-width: 820px) 90vw, 350px" format="webp" />}
+          {nextShot && (
+            <Image
+              src={nextShot.src}
+              alt=""
+              widths={[360, 720, 1080]}
+              sizes="(max-width: 820px) 90vw, 350px"
+              format="webp"
+              style={nextShotPosition ? `${nextShotPosition}; object-fit: contain` : undefined}
+            />
+          )}
         </div>
       </div>
     </article>

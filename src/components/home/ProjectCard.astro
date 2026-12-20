@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { publicSite, statusKind } from '../../lib/projects';
+import { centeredArtworkStyle, publicSite, statusKind } from '../../lib/projects';
 import ProjectFrame from '../ProjectFrame.astro';
 
 interface Props {
@@ -21,7 +21,15 @@ const sizes = `(max-width: 820px) calc(100vw - 82px), ${tabletSize}${lead ? '635
 
 <article class:list={['card', { lead, sm: small }]}>
   <ProjectFrame project={data}>
-    {shot && <Image src={shot.src} alt={shot.caption} widths={[360, 540, 720, 1080, 1440]} {sizes} />}
+    {shot && (
+      <Image
+        src={shot.src}
+        alt={shot.caption}
+        widths={[360, 540, 720, 1080, 1440]}
+        {sizes}
+        style={centeredArtworkStyle(shot.objectPosition)}
+      />
+    )}
   </ProjectFrame>
   <div class="cbody">
     <div class="cmeta">
