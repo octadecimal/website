@@ -179,73 +179,28 @@ Rules:
 
 ### Slice 4: Project stories, navigation and filters
 
-- **Status:** in progress
+- **Status:** merged in #50
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
+Added validated three-part stories to all 31 project dossiers. Named project links
+follow the appropriate order at the top, in the compact bar and on the Next
+card. Domain breadcrumbs open the filtered Full index and filters survive reload
+and browser history.
 
-Mockup: [Project and compact bar](mockups/site-polish/4.html#project)
+Rules:
 
-**Outcome** Each project explains the work and offers consistent ways to
-continue exploring it.
-
-**Changes for members** Visitors see the story before technical details,
-can move to a named neighbour while scrolling, and return to a filtered index.
-
-Integrate Decisions 3, 5, 10 and 11 across content, schema and both routes.
-
-- Require three trimmed nonempty story fields in `src/lib/project-schema.ts`
-  and populate all 31 Markdown entries. In `[slug].astro` place “Why I built
-  it” (one or two sentences), “What I did” and “Where it is now” before
-  Overview. Record sources per claim in the PR. Verify even the draft
-  Emotiona story. If motivation is undocumented, state the evidenced problem
-  the project addresses. If any required field still lacks evidence, ask
-  Dylan for source material before shipping that story. Never invent claims,
-  insert placeholders or weaken validation.
-  Describe Scenerra as design work. Keep Daybed's four iterations here.
-- Retain Overview, Architecture and Highlights. Remove the CSS L1/L2/L3
-  labels. Describe capabilities and outcomes in Highlights and move
-  toolchain detail to Architecture or Stack. Preserve language shares,
-  stack chips, design focus, license, archive and video where present.
-- Keep eligible Visit and GitHub actions above the viewer and destinations
-  in Links. Move “Copy clone command”, feedback and manual fallback into
-  `ProjectSpecCard.astro`. Replace Domain and Repository facts with Built
-  with (top stack items, design focus for an unbuilt concept). Match three
-  equal columns for Status, Year and Built with. Align the first cell flush
-  left. On phone use two columns and a flush full-width third cell below a
-  rule, with no stray left divider.
-- Share the proposed ordering in `src/lib/projects.ts` with Home. Replace
-  both project counters. Use identical neighbours for the top pager,
-  compact bar and Next project card. Keep names on one line and show only
-  arrows on phone with full accessible names. This is the dedicated numbering
-  integration PR. Update the `AGENTS.md` ordering rule with the new pager
-  behaviour here alone. Coordinate with 3 and 5 so any earlier card, index
-  or search display edits preserve existing ordering until this change.
-- Observe the H1 against the sticky header's lower edge, accounting for
-  header height changes. Show the 52px compact bar (48px phone) only after
-  the heading clears that edge. Place it flush under the header on desktop
-  and phone with no gap, overlap or mockup toolbar offset. Reverse on
-  scroll back without layout shift.
-  Fade the H1 as the bar slides and fades in and the name shrinks into
-  place. Show the tagline on desktop only. With reduced motion use opacity
-  alone. Keep one semantic H1. Give the compact nav a distinct label.
-  While hidden make it inert and hidden from assistive technology, returning
-  focus safely if needed. Keep normal navigation usable without scripts.
-- Link the breadcrumb via `categorySlug`, e.g. `/?domain=games-math#index`.
-  In `home-index.ts` accept a single known slug. Missing, invalid or duplicate
-  values show All. Update history on filter changes, clear the parameter for
-  All and restore chips, rows and groups on reload or Back/Forward. Without
-  scripts show every row. Keep canonical URLs clean.
-
-**Verify** Add schema rejection, content and ordering tests in
-`content.test.ts`. In `projects.spec.ts`, `home.spec.ts` and
-`site-audit.spec.ts` cover every story, both neighbour orders and wraps,
-link safety, clone fallback, theme and phone grids, scroll in both directions,
-bar top equal to header bottom after resize, hidden tab stops, valid and
-invalid filters, history and no-script navigation. Allow only valid filtered
-home links to `#index` in the audit's query check. Capture top, compact bar,
-story, rail, Next project and restored filter, including design and archived
-examples.
+- Only Selected work cards display project numbers. Search and the eight
+  Selected work cards use ascending number. Selected dossiers cycle within
+  those eight. All other dossiers cycle through the unfiltered Full index,
+  newest year first and ascending number within each year.
+- Use one known category slug in the domain query of a home link to the Full
+  index. Invalid or duplicate values show All. Keep canonical URLs query-free
+  and keep the full set of rows available without scripts.
+- Keep project stories grounded in existing dossiers, repositories and the
+  résumé. Use a design focus for unbuilt concepts and keep clone controls in
+  the Links rail.
+- Keep the compact bar flush below the sticky header after the H1 passes,
+  and remove the compact controls from focus and accessibility navigation when hidden.
 
 ### Slice 5: Search scope and empty results
 
