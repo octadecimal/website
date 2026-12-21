@@ -20,7 +20,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 64px;
-  align-items: start;
+  align-items: center;
 }
 .kicker {
   display: flex;
@@ -40,8 +40,8 @@
 }
 .hero h1 {
   margin-top: 22px;
-  font-size: 60px;
-  line-height: 1.02;
+  font-size: 52px;
+  line-height: 1.04;
   letter-spacing: -0.035em;
   color: var(--strong);
   font-weight: 680;
@@ -49,12 +49,13 @@
 }
 .hero h1 em {
   display: block;
-  margin-top: 14px;
+  margin-top: 16px;
   color: var(--dim);
   font-style: normal;
-  font-size: 0.62em;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .intro {
   margin-top: 26px;
@@ -590,6 +591,9 @@
   }
   .hero h1 {
     font-size: 38px;
+  }
+  .hero h1 em {
+    font-size: 0.58em;
   }
   .intro {
     font-size: 16px;
