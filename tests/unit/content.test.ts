@@ -75,6 +75,15 @@ describe('project content & site data invariants', () => {
     }
   });
 
+  it('rejects a known domain slug assigned to a different category', () => {
+    const project = parsedProjects.find(({ slug }) => slug === 'mesh')!.data;
+    const result = projectFrontmatterSchema.safeParse({ ...project, categorySlug: 'craft' });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map(issue => issue.path)).toEqual([['categorySlug']]);
+    }
+  });
+
   it('uses the selected cycle and the unfiltered chronological neighbors with wraps', () => {
     const neighbors = projectNeighbors(parsedProjects);
     const bySlug = (slug: string) => parsedProjects.find(project => project.slug === slug)!;
@@ -99,7 +108,7 @@ describe('project content & site data invariants', () => {
   it('keeps technical search terms when shortening Home taglines', () => {
     const queries = {
       'mle': ['LLM', 'shadow', 'diffing', 'deterministic'],
-      'mesh': ['AI', 'replay', 'WebSocket'],
+      'mesh': ['coding-agent', 'WebSocket'],
       'slotr': ['DSL', 'compiler', 'slotrc', 'CLI', 'IDE'],
       'alchemical': ['AS3'],
       'breeze': ['AS3', 'sprite', 'GUI', 'tilesheet'],

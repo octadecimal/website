@@ -13,7 +13,7 @@ summary: "An agentic AI workflow plugin for Claude Code, Codex, and Antigravity.
 story:
   why: "A coding agent can take a feature from design through review, but that work needs a plan and a clear way to follow progress."
   work: "Built a plugin with design comparisons, slice planning, model selection and parallel build workflows. The dashboard collects progress and questions across agents."
-  now: "Version 3 is available for Claude Code, Codex and Antigravity."
+  now: "Upshot is available for Claude Code, Codex and Antigravity CLI. The repository has installation instructions for each host."
 homeSummary: "Plan, build, test, and review with Claude Code, Codex, and Antigravity. Follow agent work in the integrated dashboard."
 peekCaption: "Upshot’s workflow plugin for Claude Code, Codex, and Antigravity"
 primaryLanguage: "JavaScript"

@@ -77,6 +77,10 @@ export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TI
       accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     })
     .refine(
+      ({ category, categorySlug }) => PROJECT_CATEGORY_SLUGS[PROJECT_CATEGORIES.indexOf(category)] === categorySlug,
+      { message: 'Expected the slug assigned to this category', path: ['categorySlug'] },
+    )
+    .refine(
       (data) =>
         (data.status === DESIGN_STATUS && data.languages.length === 0) ||
         data.languages.reduce((sum, lang) => sum + lang.percent, 0) === 100,

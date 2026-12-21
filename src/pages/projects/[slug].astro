@@ -227,13 +227,15 @@ const story = [
     align-items: center;
     min-width: 44px;
     min-height: 44px;
-    padding-inline: 4px;
     text-decoration: underline;
     text-underline-offset: 4px;
     text-decoration-color: var(--line-2);
   }
   .path a:first-child {
-    margin-left: -4px;
+    /* Put the extra touch area in the gutter so the slash keeps its spacing. */
+    padding-inline-start: 16px;
+    margin-inline-start: -16px;
+    outline-offset: -2px;
   }
   .path a:hover,
   .path b {
@@ -438,7 +440,6 @@ const story = [
       padding: 10px 0;
     }
     .path a {
-      min-height: 44px;
       vertical-align: middle;
     }
     .phead {

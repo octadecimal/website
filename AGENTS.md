@@ -14,7 +14,7 @@
   - `src/components/` — page-scoped (`home/`, `project/`) and shared search, frame, diagram and badge components. `src/layouts/BaseLayout.astro` owns the header, footer and theme initialization.
   - `src/content/projects/` and `src/lib/project-schema.ts` — project dossiers and frontmatter validation schema.
   - `src/assets/projects/` — local bundled project images.
-  - `src/scripts/` — `shell.ts` for search and theme shortcuts (`/` and `t`), `home-index.ts` for domain filtering, and `project-dossier.ts` for gallery, zoom and copy controls.
+  - `src/scripts/` — `shell.ts` for search and theme shortcuts (`/` and `t`), `home-index.ts` for shareable domain filters, `project-compact.ts` for the sticky project pager, and `project-dossier.ts` for gallery, zoom and clone controls.
   - `src/styles/` — design tokens (`tokens.css`) and Full index row styles (`index-rows.css`).
   - `src/data/site.ts`, `src/lib/projects.ts` and `src/lib/search.ts` — site metadata, ordered project data and search matching.
   - `public/_headers` and `public/_redirects` — Cloudflare Pages edge caching/security/`noindex` headers and HTTP 301 redirects from both `/archive` and `/archive/` to `/`.

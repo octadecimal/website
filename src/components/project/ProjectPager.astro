@@ -57,8 +57,24 @@ const { prev, next, compact } = Astro.props;
     inset-block: 6px;
   }
   @media (max-width: 700px) {
+    .pgr {
+      gap: 0;
+    }
     .name {
       display: none;
+    }
+    /* Align the visible buttons to the content edge inside their 44px targets. */
+    a {
+      padding-inline: 6px 0;
+    }
+    a::before {
+      inset-inline: 6px 0;
+    }
+    .compact a {
+      padding-inline: 10px 0;
+    }
+    .compact a::before {
+      inset-inline: 10px 0;
     }
   }
 </style>

@@ -30,8 +30,7 @@ stack:
   - "Fastify"
   - "React"
   - "SQLite"
-  - "WebSocket replay"
-  - "Local AI sessions"
+  - "WebSocket"
 homeStack:
   - "TypeScript"
   - "Fastify"
