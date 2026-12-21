@@ -231,7 +231,11 @@ test('a hidden tab freezes the six-second timer and its progress line', async ({
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden);
   await setHidden(true);
-  const before = await progress.evaluate((line) => line.getAnimations()[0]!.currentTime);
+  const before = await progress.evaluate(async (line) => {
+    const animation = line.getAnimations()[0]!;
+    await animation.ready;
+    return animation.currentTime;
+  });
   await page.clock.runFor(8000);
   expect(await progress.evaluate((line) => line.getAnimations()[0]!.currentTime)).toBe(before);
   const selected = page.getByRole('tab', { selected: true });
@@ -857,9 +861,9 @@ for (const [index, slug] of slugs.entries()) {
         return text.getClientRects().length;
       }),
     ).toBe(1);
-    expect(
-      await page
-        .locator('.path a, .pgr a, .pacts .btn, .thumbs button, .rlinks a')
+    // The compact pager can still be translating after the viewport resize.
+    await expect.poll(() =>
+      page.locator('.path a, .pgr a, .pacts .btn, .thumbs button, .rlinks a')
         .evaluateAll((els) =>
           els.flatMap(el => {
             const { width, height } = el.getBoundingClientRect();
