@@ -88,16 +88,18 @@ describe('project content & site data invariants', () => {
     const neighbors = projectNeighbors(parsedProjects);
     const bySlug = (slug: string) => parsedProjects.find(project => project.slug === slug)!;
     expect(selectedProjects(parsedProjects).map(({ slug }) => slug)).toEqual([
-      'emotiona', 'upshot', 'folkstead', 'scenerra', 'medspread', 'virtue-crew', 'mle', 'ww-daybed',
+      'upshot', 'folkstead', 'emotiona', 'scenerra', 'medspread', 'virtue-crew', 'mle', 'ww-daybed',
     ]);
     expect(inFullIndexOrder(parsedProjects).slice(7, 14).map(({ slug }) => slug)).toEqual([
       'ww-daybed', 'mesh', 'quietly', 'bloom', 'spacer', 'storm', 'bloom-unity',
     ]);
     const expected = {
-      emotiona: ['ww-daybed', 'upshot'],
-      'ww-daybed': ['mle', 'emotiona'],
+      upshot: ['ww-daybed', 'folkstead'],
+      folkstead: ['upshot', 'emotiona'],
+      emotiona: ['folkstead', 'scenerra'],
+      'ww-daybed': ['mle', 'upshot'],
       mesh: ['ww-daybed', 'quietly'],
-      breeze: ['tilebreeze', 'emotiona'],
+      breeze: ['tilebreeze', 'upshot'],
     };
     for (const [slug, pair] of Object.entries(expected)) {
       const { prev, next } = neighbors.get(bySlug(slug))!;
@@ -295,9 +297,9 @@ describe('project content & site data invariants', () => {
   it('orders the selected eight and Homespace, with validated collection facts', () => {
     const ordered = [...parsedProjects].sort((a, b) => a.data.index.localeCompare(b.data.index));
     expect(ordered.slice(0, 9).map(({ slug }) => slug)).toEqual([
-      'emotiona',
       'upshot',
       'folkstead',
+      'emotiona',
       'scenerra',
       'medspread',
       'virtue-crew',

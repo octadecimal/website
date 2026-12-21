@@ -155,13 +155,14 @@ test.describe('shared shell invariants', () => {
     const links = dialog.getByRole('link');
     await expect(input).toBeFocused();
     await expect(links).toHaveCount(31);
-    await expect(links.first()).toHaveAttribute('href', '/projects/emotiona/');
-    await expect(links.nth(3)).toHaveAttribute('href', '/projects/scenerra/');
+    for (const [index, slug] of ['upshot', 'folkstead', 'emotiona', 'scenerra'].entries()) {
+      await expect(links.nth(index)).toHaveAttribute('href', `/projects/${slug}/`);
+    }
     await expect(links.last()).toHaveAttribute('href', '/projects/bloom/');
     await input.press('ArrowDown');
-    await expect(dialog.locator('.sel')).toContainText('Upshot');
-    await expect(dialog.locator('.announcement')).toHaveText('Upshot, 2 of 31');
-    await expect(links.first()).toHaveAccessibleName(/^Emotiona\b/);
+    await expect(dialog.locator('.sel')).toContainText('Folkstead');
+    await expect(dialog.locator('.announcement')).toHaveText('Folkstead, 2 of 31');
+    await expect(links.first()).toHaveAccessibleName(/^Upshot\b/);
     await links.first().hover();
     await expect(links.first().locator('.y')).toHaveCSS('color', 'rgb(127, 136, 129)');
     await input.fill('  FoLksTEad ');
@@ -201,7 +202,7 @@ test.describe('shared shell invariants', () => {
     await input.press('ArrowDown');
     await input.press('ArrowUp');
     await input.press('Enter');
-    await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+    await expect(page).toHaveURL(/\/projects\/upshot\/$/);
   });
 
   test('refilters and returns focus after tapping an empty-state suggestion', async ({ browser }) => {

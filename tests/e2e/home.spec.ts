@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const years = {
   2026: [
-    'emotiona',
     'upshot',
     'folkstead',
+    'emotiona',
     'scenerra',
     'medspread',
     'virtue-crew',
@@ -35,6 +35,7 @@ test('centers opted-in artwork in selected cards and index thumbnails', async ({
   for (const [slug, position] of [
     ['folkstead', '50% 50%'],
     ['upshot', '50% 50%'],
+    ['emotiona', '50% 50%'],
     ['scenerra', '50% 50%'],
     ['ww-daybed', '0% 0%'],
   ] as const) {
@@ -170,9 +171,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await page.goto('/');
   const cards = page.locator('.card');
   await expect(cards.locator('h3')).toHaveText([
-    'Emotiona',
     'Upshot',
     'Folkstead',
+    'Emotiona',
     'Scenerra',
     'Medspread',
     'Virtue Crew',
@@ -187,9 +188,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(cards.locator('.go')).toHaveText(Array(8).fill('View project →'));
   await expect(page.locator('#work .sec-head p')).toHaveText("A few I'd show you first.");
   await expect(cards.locator('.cmeta .category')).toHaveText([
-    'Games & Math',
     'Developer Tools',
     'Platforms',
+    'Games & Math',
     'Games & Math',
     'Platforms',
     'Platforms',
@@ -197,9 +198,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
     'Physical Craft',
   ]);
   await expect(cards.locator('.st')).toHaveText([
-    'active',
     'active · v4',
     'pre-release',
+    'active',
     'in design',
     'active',
     'active',
@@ -207,10 +208,10 @@ test('selected work uses local screenshots, independent site links and keyboard 
     'v4 model',
   ]);
   await expect(cards.locator('.sum')).toHaveText(
-    'Interactive workbench pairing a TypeScript studio with a compiled Rust core to simulate paytables, volatility profiles, and payout distributions.',
+    'Plan, build, test, and review with Claude Code, Codex, and Antigravity. Follow agent work in the integrated dashboard.',
   );
-  await expect(cards.locator('li')).toHaveText(['TypeScript', 'Rust', 'Simulation']);
-  await expect(cards.first().locator('img')).toHaveAttribute('src', /emotiona-overview/);
+  await expect(cards.locator('li')).toHaveText(['JavaScript', 'Python', 'Multi-Agent', 'TDD', 'Dashboard']);
+  await expect(cards.first().locator('img')).toHaveAttribute('src', /upshot-workflow/);
   const images = await page.locator('main img').evaluateAll(async (images) =>
     Promise.all(
       images.map(async (img) => {
@@ -223,9 +224,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
   );
   expect(images).toEqual(Array(32).fill(true));
   const sites = [
-    'https://www.emotiona.app',
     'https://www.upshot-plugin.com',
     'https://www.folkstead.app',
+    'https://www.emotiona.app',
     'https://github.com/octadecimal/scenerra',
     'https://medspread.io',
     'https://www.virtue-crew.com',
@@ -253,14 +254,15 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(page.locator('.chip').first()).toBeFocused();
   expect(errors).toEqual([]);
   await cards.first().click({ position: { x: 60, y: 80 } });
-  await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+  await expect(page).toHaveURL(/\/projects\/upshot\/$/);
 });
 
-test('fits Emotiona lead artwork to its frame across the mobile breakpoint', async ({ page }) => {
+test('fits Upshot lead artwork to its frame across the mobile breakpoint', async ({ page }) => {
   await page.setViewportSize({ width: 821, height: 900 });
   await page.goto('/');
   const frame = page.locator('.card.lead .frame');
   const image = frame.locator('img');
+  await expect(image).toHaveAttribute('src', /upshot-workflow/);
   await expect(image).toBeVisible();
   expect(await image.evaluate(async (img: HTMLImageElement) => {
     await img.decode();

@@ -214,8 +214,8 @@ test.describe('site-wide 33-route integration audit', () => {
       await checkArrival('/projects/emotiona/');
 
       const pager = page.getByRole('navigation', { name: 'Adjacent projects' });
-      await pager.getByRole('link', { name: 'Next: Upshot' }).click();
-      await checkArrival('/projects/upshot/');
+      await pager.getByRole('link', { name: 'Next: Scenerra' }).click();
+      await checkArrival('/projects/scenerra/');
 
       const sections = page.getByRole('navigation', { name: 'Sections' });
       await sections.getByRole('link', { name: 'About' }).click();
@@ -256,8 +256,8 @@ test.describe('site-wide 33-route integration audit', () => {
       await expect(page).toHaveURL(/\/\?domain=games-math#index$/);
       await expect(index.getByRole('link')).toHaveCount(31);
       await index.getByRole('link', { name: /Emotiona/ }).click();
-      await page.getByRole('link', { name: 'Next: Upshot' }).click();
-      await expect(page).toHaveURL(/\/projects\/upshot\/$/);
+      await page.getByRole('link', { name: 'Next: Scenerra' }).click();
+      await expect(page).toHaveURL(/\/projects\/scenerra\/$/);
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'About' }).click();
       await expect(page).toHaveURL(/\/about\/$/);
 

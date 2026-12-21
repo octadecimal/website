@@ -1,5 +1,5 @@
 ---
-index: "02"
+index: "01"
 name: "Upshot"
 repo: "octadecimal/upshot"
 defaultBranch: "main"
