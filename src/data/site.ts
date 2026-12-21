@@ -17,7 +17,7 @@ export const PROFILE = {
   headline: 'I build game platforms, engines, and the tools around them.',
   headlineAside: 'Off the clock: more code, woodworking, and pizza from scratch.',
   homeBio:
-    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games and the platforms behind them. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the game platform that replaced the legacy stack across four studios: a custom engine with a rich, interactive visual authoring environment, now behind 100+ games. I've never stopped building for fun, either: lately that's community apps, AI developer tools, and woodworking projects designed in code.",
+    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the platform that replaced the legacy stack across four studios: a custom engine and visual authoring environment, now behind 100+ games.",
   availability: 'Open to principal and architect roles, remote or in Las Vegas',
   aboutHeadline: 'Game platforms by trade.',
   aboutHeadlineAside: 'Apps, dev tools, and woodworking for the love of it.',

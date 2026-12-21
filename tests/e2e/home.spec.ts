@@ -54,7 +54,7 @@ test('introduces Dylan and separates career length from project statistics', asy
   );
   await expect(page.locator('.kicker')).toHaveText('Principal Software Architect · Las Vegas');
   await expect(page.locator('.intro')).toHaveText(
-    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games and the platforms behind them. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the game platform that replaced the legacy stack across four studios: a custom engine with a rich, interactive visual authoring environment, now behind 100+ games. I've never stopped building for fun, either: lately that's community apps, AI developer tools, and woodworking projects designed in code.",
+    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the platform that replaced the legacy stack across four studios: a custom engine and visual authoring environment, now behind 100+ games.",
   );
   await expect(page.locator('.cta a')).toHaveText(['Get in touch', 'Résumé ↗', 'GitHub ↗', 'LinkedIn ↗']);
   expect(
