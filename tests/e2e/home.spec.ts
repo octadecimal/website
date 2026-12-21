@@ -54,7 +54,7 @@ test('introduces Dylan and separates career length from project statistics', asy
   );
   await expect(page.locator('.kicker')).toHaveText('Principal Software Architect · Las Vegas');
   await expect(page.locator('.intro')).toHaveText(
-    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games and the platforms behind them. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the game platform that replaced the legacy stack across four studios: a custom engine with a rich, interactive visual authoring environment, now behind 100+ games. I've never stopped building for fun, either: lately that's community apps, AI developer tools and woodworking projects designed in code.",
+    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games and the platforms behind them. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the game platform that replaced the legacy stack across four studios: a custom engine with a rich, interactive visual authoring environment, now behind 100+ games. I've never stopped building for fun, either: lately that's community apps, AI developer tools, and woodworking projects designed in code.",
   );
   await expect(page.locator('.cta a')).toHaveText(['Get in touch', 'Résumé ↗', 'GitHub ↗', 'LinkedIn ↗']);
   expect(
@@ -73,7 +73,8 @@ test('introduces Dylan and separates career length from project statistics', asy
     'personal projects in this index',
   ]);
   await expect(page.locator('.availability')).toHaveText('Open to principal and architect roles, remote or in Las Vegas');
-  await expect(page.locator('.hero a', { hasText: 'dheyes@gmail.com' })).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
+  await expect(page.locator('.hero').getByRole('link', { name: 'dheyes@gmail.com', exact: true })).toHaveCount(0);
+  await expect(page.locator('.hero').getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
   for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
     await expect(page.locator(selector)).toHaveAttribute('content', await page.locator('.intro').innerText());
   }
@@ -96,17 +97,17 @@ test('Now building and the chronological index work without JavaScript', async (
     const panel = page.getByRole('complementary', { name: 'Now building' });
     const picks = panel.locator('.nrow');
     await expect(panel.locator('small')).toHaveText('Updated Dec 2026');
-    await expect(picks.locator('b')).toHaveText(['Emotiona', 'Upshot', 'Folkstead', 'Medspread', 'Virtue Crew']);
+    await expect(picks.locator('b')).toHaveText(['Upshot', 'Folkstead', 'Emotiona', 'Medspread', 'Virtue Crew']);
     await expect(picks.locator('div span')).toHaveText([
-      'A studio for exploring slot math.',
       'A workflow plugin for coding agents.',
       'A home for independent communities.',
+      'A studio for exploring slot math.',
       'Medication scheduling across web and Android.',
       'An invite-only meetup planner with group chat and RSVP proposals.',
     ]);
-    await expect(picks.locator('.st')).toHaveText(['active', 'v4', 'pre-release', 'active', 'active']);
+    await expect(picks.locator('.st')).toHaveText(['v4', 'pre-release', 'active', 'active', 'active']);
     expect(await picks.evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.pathname)))
-      .toEqual(['emotiona', 'upshot', 'folkstead', 'medspread', 'virtue-crew'].map(path));
+      .toEqual(['upshot', 'folkstead', 'emotiona', 'medspread', 'virtue-crew'].map(path));
     await expect(picks.nth(3).locator('img')).toHaveAttribute('src', /medspread-dashboard/);
     await expect(panel.getByRole('link', { name: 'All 31 projects' })).toHaveAttribute('href', '#index');
     await expect(page.locator('.row')).toHaveCount(31);
@@ -138,7 +139,7 @@ test('Now building and the chronological index work without JavaScript', async (
       (links: HTMLAnchorElement[]) => links.map((link) => link.pathname),
     )).toEqual(years[2026].slice(0, 8).map(path));
     for (const [slug, letter, summary] of [
-      ['mesh', 'M', 'Run, watch and steer local coding-agent sessions across your repositories.'],
+      ['mesh', 'M', 'Run, watch, and steer local coding-agent sessions across your repositories.'],
       ['chisel', 'C', 'A hex-grid strategy prototype with pathfinding and generated terrain.'],
       ['rust-slotsim', 'R', 'An early Rust slot-math simulator and reel-strip generator.'],
     ] as const) {
@@ -312,10 +313,6 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.locator('.cta a').last().focus();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'dheyes@gmail.com', exact: true }).first()).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Copy', exact: true }).first()).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator('.nrow').first()).toBeFocused();
     await expect(page.locator('.card .frame').first()).toHaveCSS('transition-duration', '0s');

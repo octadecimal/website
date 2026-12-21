@@ -12,7 +12,7 @@ homeTagline: "Interactive Flash site with a draggable multi-world camera."
 summary: "A 2013 ActionScript 3 interactive personal website built around a continuous 2D draggable world, smooth CameraProxy viewport transitions between Home, Work, and About environments, and progressive AssetGroupProxy loading."
 story:
   why: "Voyage explores a personal site as one continuous world you can drag between sections."
-  work: "Built the camera, routing and progressive loading so Home, Work and About behave as parts of one Flash scene."
+  work: "Built the camera, routing, and progressive loading so Home, Work, and About behave as parts of one Flash scene."
   now: "The 2013 Flash site is preserved as an archived ActionScript project."
 homeSummary: "Interactive ActionScript 3 website featuring a continuous draggable 2D world, smooth CameraProxy transitions between Home/Work/About environments, and PureMVC routing."
 peekCaption: "Draggable 2D world, CameraProxy & section routing"
@@ -33,7 +33,7 @@ homeStack:
   - "PureMVC"
 highlights:
   - "Drag the camera through one continuous world"
-  - "Keep Home, Work and About synchronized with navigation"
+  - "Keep Home, Work, and About synchronized with navigation"
   - "Load each environment's artwork progressively"
 layers:
   - name: "World & Camera"

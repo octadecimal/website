@@ -11,8 +11,8 @@ tagline: "ActionScript 3 bitmap sprite engine (138 AS3 files) with MVC, tileshee
 homeTagline: "An AS3 bitmap sprite engine with tilesheet rendering and GUI controls."
 summary: "A 2009 ActionScript 3 bitmap sprite game engine (138 AS3 files) featuring a PureMVC junction-mediator shell, color+alpha Tilesheet blitting, CollisionNode AABB hit-testing, and a custom bitmap GUI toolkit."
 story:
-  why: "Bitmap games in Flash need sprite rendering, hit testing and controls that work together."
-  work: "Built an ActionScript bitmap engine that combines color and alpha tilesheets, tests collisions and draws its own GUI widgets."
+  why: "Bitmap games in Flash need sprite rendering, hit testing, and controls that work together."
+  work: "Built an ActionScript bitmap engine that combines color and alpha tilesheets, tests collisions, and draws its own GUI widgets."
   now: "Breeze is archived. The original engine page is available through the Wayback Machine."
 homeSummary: "High-performance ActionScript 3 bitmap sprite game engine (138 AS3 files) featuring a modular MVC/junction-mediator framework, tilesheet rendering, world entities, collision nodes, and custom GUI widgets."
 peekCaption: "BitmapData engine, PureMVC shell & custom GUI widgets"

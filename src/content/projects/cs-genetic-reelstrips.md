@@ -32,7 +32,7 @@ homeStack:
   - "Slot Math"
 highlights:
   - "Represent a five-reel layout as one candidate"
-  - "Evolve layouts through selection, crossover and mutation"
+  - "Evolve layouts through selection, crossover, and mutation"
   - "Configure a target return and compare candidate layouts against it"
 layers:
   - name: "Genome"

@@ -9,12 +9,6 @@ test('copy feedback has clean rendered text and accessible names', async ({ page
   await clone.click();
   await expect(clone).toHaveAccessibleName(/^✓ copied$/);
   await expect(page.locator('#copy-clone-status')).toHaveText('Clone command copied');
-
-  const footer = page.locator('footer');
-  const email = footer.getByRole('button', { name: 'Copy', exact: true });
-  await email.click();
-  await expect(footer.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
-  await expect(footer.getByRole('status')).toHaveText('Copied email address.');
 });
 
 test('search announcements and no-match suggestions have clean punctuation', async ({ page }) => {

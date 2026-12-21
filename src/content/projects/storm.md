@@ -12,7 +12,7 @@ homeTagline: "A Unity prototype with hex-grid geometry and starfields."
 summary: "A 2025 Unity/C# space-game and simulation testbed featuring axial HexCoord geometry, custom ShaderLab/HLSL starfield forward-lit shaders, Unity Input System ship movement, and an embedded XStateNet state machine interpreter."
 story:
   why: "Storm explores the pieces of a Unity space game, from drawing a starfield to steering a ship over a hex grid."
-  work: "Implemented axial hex geometry, a layered starfield shader and ship controls, and wired a state machine into the testbed."
+  work: "Implemented axial hex geometry, a layered starfield shader, and ship controls, and wired a state machine into the testbed."
   now: "Storm is an archived Unity experiment."
 homeSummary: "Unity/C# space-game and simulation testbed featuring axial HexCoord geometry, custom ShaderLab/HLSL starfield shaders, Input System ship controls, and XStateNet state machines."
 peekCaption: "HexCoord axial grid, HLSL starfields & XStateNet runtime"

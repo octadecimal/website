@@ -1,6 +1,5 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import EmailContact from '../EmailContact.astro';
 import { EMAIL_URL, PROFILE } from '../../data/site';
 import HomeStats from './HomeStats.astro';
 import NowBuilding from './NowBuilding.astro';
@@ -28,7 +27,6 @@ const { projects } = Astro.props;
             </a>
           ))}
         </div>
-        <EmailContact />
       </div>
       <NowBuilding {projects} />
     </div>

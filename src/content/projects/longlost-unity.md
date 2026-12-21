@@ -11,7 +11,7 @@ tagline: "Unity tile-world prototype driven by declarative ScriptableObject Tile
 homeTagline: "A Unity tile world driven by reusable TileRuleSet assets."
 summary: "A 2019 Unity prototype exploring declarative procedural tile worlds. It matches 8-neighbor bitmask adjacency rules (HillField_* and RoadField_*) against authored ScriptableObject TileRuleSets and palettes."
 story:
-  why: "Procedural tile maps need a way to join roads, fields and hills without hand-placing every tile."
+  why: "Procedural tile maps need a way to join roads, fields, and hills without hand-placing every tile."
   work: "Built adjacency rules that read the eight neighboring tiles and select artwork from an interchangeable palette."
   now: "Longlost Unity is an archived tile-world prototype with its rule assets and palettes."
 homeSummary: "Unity tile-world prototype driven by declarative ScriptableObject TileRuleSet authoring."
@@ -32,7 +32,7 @@ homeStack:
   - "TileRuleSet"
 highlights:
   - "Match neighboring tiles in all eight directions"
-  - "Compose fields, hills and roads from reusable rules"
+  - "Compose fields, hills, and roads from reusable rules"
   - "Swap between the Grassland and Debug tile palettes"
 layers:
   - name: "Rule Engine"

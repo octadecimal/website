@@ -2,7 +2,6 @@
 import '@fontsource-variable/inter';
 import '../styles/tokens.css';
 import { getCollection } from 'astro:content';
-import EmailContact from '../components/EmailContact.astro';
 import UpshotBadge from '../components/UpshotBadge.astro';
 import ProjectSearch from '../components/ProjectSearch.astro';
 import { DEFAULT_THEME, EMAIL_URL, PROFILE, SITE_URL, SOURCE_REPO_URL, THEME_STORAGE_KEY } from '../data/site';
@@ -144,7 +143,7 @@ const projects = inIndexOrder(await getCollection('projects'));
         <div class="foot-top">
           <h2>
             Thanks for looking around.
-            <span>My résumé has the full work history, patents and downloads. Or just say hello.</span>
+            <span>My résumé has the full work history, patents, and downloads. Or just say hello.</span>
           </h2>
           <div class="foot-links">
             <a class="btn solid" href={EMAIL_URL}>Get in touch</a>
@@ -164,10 +163,7 @@ const projects = inIndexOrder(await getCollection('projects'));
           </div>
         </div>
         <div class="foot-bot">
-          <div class="foot-contact">
-            <span>© 2026 Dylan Heyes · Las Vegas, NV <span aria-hidden="true">·</span></span>
-            <EmailContact footer />
-          </div>
+          <span>© 2026 Dylan Heyes · Las Vegas, NV</span>
           <a href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer">
             Source on GitHub<span class="arr" aria-hidden="true">↗</span>
           </a>
@@ -372,13 +368,6 @@ const projects = inIndexOrder(await getCollection('projects'));
     font-size: 11px;
     opacity: .7;
     color: inherit;
-  }
-
-  .foot-contact {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 3px;
   }
 
   .foot-bot > a {
