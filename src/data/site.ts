@@ -24,7 +24,7 @@ export const PROFILE = {
   extendedBio: [
     "I started programming in 1998 because I loved it, and I still do. I've built software professionally for 18 years, 16 of them in regulated casino gaming: building a casino engine from scratch at Genesis Gaming, leading the Flash-to-HTML5 engine migration at Gamesys, and most recently serving as Lead Game Developer and then Principal Architect at MahiGaming (Games Global).",
     "At MahiGaming I designed the game platform that replaced the legacy stack across four studios: a custom game engine with a rich, interactive visual authoring environment, now behind 100+ games. I also led a generative-AI initiative for slot development, and I'm a co-inventor on a 2026 U.S. patent for seed-based reel features.",
-    "Most evenings and weekends I'm still writing code for fun. Lately that's community apps, multi-agent coding tools, a Rust slot-math studio, and woodworking projects designed in code.",
+    "Most evenings and weekends I'm still writing code for fun. Lately that's meant community apps, multi-agent coding tools, and a Rust slot-math studio. I also enjoy woodworking and making pizza from scratch.",
   ],
   location: 'Las Vegas, NV',
   programmingSince: '1998, self-taught',
