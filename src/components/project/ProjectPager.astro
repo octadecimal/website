@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  prev: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+  compact?: boolean;
+}
+
+const { prev, next, compact } = Astro.props;
+---
+
+<nav class:list={['pgr', { compact }]} aria-label={compact ? 'Adjacent projects (compact)' : 'Adjacent projects'}>
+  <a href={`/projects/${prev.id}/`} aria-label={`Previous: ${prev.data.name}`}>
+    <span aria-hidden="true">←</span> <span class="name">{prev.data.name}</span>
+  </a>
+  <a href={`/projects/${next.id}/`} aria-label={`Next: ${next.data.name}`}>
+    <span class="name">{next.data.name}</span> <span aria-hidden="true">→</span>
+  </a>
+</nav>
+
+<style>
+  .pgr {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--strong);
+  }
+  /* The study's border sits inside the 44px hit area. */
+  a::before {
+    content: '';
+    position: absolute;
+    inset: 4px 0;
+    border: 1px solid var(--line-2);
+    border-radius: 9px;
+    pointer-events: none;
+  }
+  a:hover::before {
+    border-color: var(--muted);
+  }
+  .compact a {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .compact a::before {
+    inset-block: 6px;
+  }
+  @media (max-width: 700px) {
+    .name {
+      display: none;
+    }
+  }
+</style>

@@ -10,6 +10,10 @@ year: "2014"
 tagline: "ActionScript 3 PureMVC game client paired with a Haxe server and subsystem initialization pipeline."
 homeTagline: "An AS3 game client with a Haxe server."
 summary: "A 2014 multi-target game architecture pairing a PureMVC ActionScript 3 / Adobe AIR client (graphics, input, resources, UI, and world subsystems) with a Haxe server runtime and shell build tooling."
+story:
+  why: "Alchemical explores how a game can bring its client subsystems online in order and keep the server separate."
+  work: "Built an ActionScript client with a staged startup for graphics, input, resources, UI and world systems, alongside a Haxe server."
+  now: "Alchemical is an archived game architecture experiment."
 homeSummary: "Multi-target game architecture pairing a PureMVC ActionScript 3 / AIR client with isolated Graphics, Input, Resources, UI, and World subsystems alongside a Haxe server."
 peekCaption: "PureMVC subsystem pipeline, AS3 client & Haxe server"
 primaryLanguage: "ActionScript"
@@ -35,9 +39,9 @@ homeStack:
   - "PureMVC"
   - "AIR"
 highlights:
-  - "Ordered MStartup → MCreateSubsystems → MInitializeSubsystems PureMVC macro pipeline"
-  - "Isolated Graphics, Input, Resources, UI, and World client subsystems"
-  - "Multi-target client/ (AS3), server/ (Haxe), and tools/ workspace layout"
+  - "Start the client subsystems in a defined order"
+  - "Keep graphics, input, resources, UI and world responsibilities separate"
+  - "Run the Haxe server alongside the ActionScript client"
 layers:
   - name: "PureMVC Startup"
     detail: "ApplicationFacade, MStartup, MCreateSubsystems & CNotifySystemReady"

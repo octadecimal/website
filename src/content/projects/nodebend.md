@@ -10,6 +10,10 @@ year: "2010"
 tagline: "ActionScript 3 node-based visual editor for authoring styled DOM structures with full undo/redo."
 homeTagline: "An AS3 node editor for styled DOM structures."
 summary: "A 2010 ActionScript 3 visual authoring tool (100 AS3 files) built on the Mocha PureMVC MultiCore framework, featuring node-based styled DOM construction, typed Parameters/Format models, junction-mediator pipes, and command-pattern undo/redo."
+story:
+  why: "Nodebend explores how to build and style a DOM structure visually with a graph."
+  work: "Built a node workspace with typed style settings and reversible commands for undo and redo."
+  now: "The ActionScript editor is archived."
 homeSummary: "ActionScript 3 visual authoring tool (100 AS3 files) built on Mocha PureMVC MultiCore with node-based DOM styling, junction pipes, and command-pattern undo/redo."
 peekCaption: "Mocha MultiCore node graph, pipes & undo/redo stack"
 primaryLanguage: "ActionScript"
@@ -27,9 +31,9 @@ homeStack:
   - "PureMVC"
   - "Node Graph"
 highlights:
-  - "100-file ActionScript 3 Mocha framework with typed Parameters and Format theme models"
-  - "Reversible CUndoable, CUndo, and CRedo command history for non-destructive editing"
-  - "MochaJunctionMediator and ManagedJunctionMediator pipe routing across modules"
+  - "Create and style a DOM structure through nodes"
+  - "Edit styles through typed parameters"
+  - "Undo and redo changes through a reversible command history"
 layers:
   - name: "Node & Style Model"
     detail: "Parameters.as, Format.as, WidgetVO.as & ParametersProxy.as"

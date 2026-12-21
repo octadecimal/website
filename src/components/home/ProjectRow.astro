@@ -19,7 +19,7 @@ const showThumbnail = shot && !initials.includes(id);
 const status = data.status === 'archive prototype' ? 'archived · prototype' : data.status;
 ---
 
-<a class="row" href={`/projects/${id}/`} data-category={data.category}>
+<a class="row" href={`/projects/${id}/`} data-category={data.categorySlug}>
   <span class:list={['th', { initial: !showThumbnail }]} aria-hidden="true">
     {showThumbnail ? (
       <Image

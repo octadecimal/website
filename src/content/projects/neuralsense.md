@@ -10,6 +10,10 @@ year: "2010"
 tagline: "Pure ActionScript 3 neural network framework with Hopfield associative memory, feedforward layers, and matrix math."
 homeTagline: "An AS3 neural network library with matrix operations."
 summary: "A 2010 ActionScript 3 neural network framework (18 files, zero external dependencies) implementing custom NMatrix/NVector linear algebra, chained FeedforwardLayer topologies with sigmoid activation, and a Hopfield associative-memory network with an interactive Flash grid pattern-recall demo."
+story:
+  why: "NeuralSense explores implementing neural networks and their matrix operations directly in ActionScript."
+  work: "Built the matrix and vector operations, feedforward layers and a Hopfield network that recalls patterns from a grid."
+  now: "The library is archived with its interactive Flash grid demo in source."
 homeSummary: "Zero-dependency ActionScript 3 neural network framework implementing NMatrix/NVector math, FeedforwardNetwork layers, and a Hopfield associative-memory pattern-recall grid."
 peekCaption: "Hopfield associative memory, feedforward layers & NMatrix core"
 primaryLanguage: "ActionScript"
@@ -28,9 +32,9 @@ homeStack:
   - "Hopfield NN"
   - "NMatrix"
 highlights:
-  - "HopfieldNetwork.as Hebbian weight matrix training (W += Pᵀ·P − I) and bipolar dot-product recall"
-  - "Chained FeedforwardNetwork / FeedforwardLayer topology with pluggable IActivationFunction & ActivationSigmoid"
-  - "Custom NMatrix/NVector math core paired with TestHopfieldGrid.as and original hopfieldgrid.fla"
+  - "Train a Hopfield network to recall patterns from noisy inputs"
+  - "Compose feedforward layers with pluggable activation functions"
+  - "Draw and recall patterns in an interactive Flash grid"
 layers:
   - name: "Networks & Layers"
     detail: "HopfieldNetwork.as, FeedforwardNetwork.as, FeedforwardLayer.as & ActivationSigmoid.as"

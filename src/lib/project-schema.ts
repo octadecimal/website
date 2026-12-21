@@ -34,6 +34,8 @@ export const projectLayerSchema = z.object({
   detail: z.string().min(1),
 });
 
+const storyText = z.string().trim().min(1);
+
 export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TImage) {
   return z
     .object({
@@ -49,6 +51,7 @@ export function createProjectSchema<TImage extends z.ZodTypeAny>(imageSchema: TI
       tagline: z.string().min(1),
       homeTagline: z.string().min(1),
       summary: z.string().min(1),
+      story: z.object({ why: storyText, work: storyText, now: storyText }),
       homeSummary: z.string().min(1),
       peekCaption: z.string().min(1),
       primaryLanguage: z.string().min(1),

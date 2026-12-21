@@ -10,6 +10,10 @@ year: "2016"
 tagline: "Historical Haxe casino-game framework with action queues, models, views, and operator hooks."
 homeTagline: "A Haxe casino game framework with action queues."
 summary: "A 2016 Haxe casino-game framework (330 files, 65 image assets) implementing sequential action queues, context-isolated Base/Bonus/Poker/Loading views, and typed platform integration interfaces."
+story:
+  why: "Casino games need to sequence actions such as reel stops and win presentation while keeping different game views separate."
+  work: "Built the framework around sequential action queues and separate game contexts, with typed interfaces for operator data."
+  now: "The Haxe framework is archived as the Neato Casino core."
 homeSummary: "Historical Haxe casino-game framework with action queues, game models, views, loading, and integration interfaces."
 peekCaption: "Base & bonus contexts, symbol atlas & MVC action queues"
 primaryLanguage: "Haxe"
@@ -27,9 +31,9 @@ homeStack:
   - "Action Queues"
   - "Casino Framework"
 highlights:
-  - "Context-isolated Base, Bonus, Loading, and Poker game views with 65 real assets"
-  - "Sequential action queues decoupling spin steps, reel stops, and win celebrations"
-  - "Typed operator integration interfaces for balance, bets, and outcome hydration"
+  - "Keep Base, Bonus, Loading and Poker views isolated"
+  - "Sequence spin steps, reel stops and win presentation"
+  - "Connect operator data for balances, bets and outcomes"
 layers:
   - name: "Contexts"
     detail: "Base, Bonus, Loading & Poker views and sprite manifests"

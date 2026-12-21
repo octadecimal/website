@@ -3,54 +3,41 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { getImage, Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectMediaViewer from '../../components/project/ProjectMediaViewer.astro';
+import ProjectPager from '../../components/project/ProjectPager.astro';
 import ProjectSpecCard from '../../components/project/ProjectSpecCard.astro';
-import { centeredArtworkStyle, frameLabel, inIndexOrder, publicSite, statusKind } from '../../lib/projects';
+import { centeredArtworkStyle, DESIGN_STATUS, projectNeighbors, publicSite, statusKind } from '../../lib/projects';
 import { PROFILE } from '../../data/site';
 
 export async function getStaticPaths() {
-  const entries = inIndexOrder(await getCollection('projects'));
+  const entries = await getCollection('projects');
 
-  return entries.map((project, index) => {
-    const prev = entries[(index - 1 + entries.length) % entries.length]!;
-    const next = entries[(index + 1) % entries.length]!;
-    return {
-      params: { slug: project.id },
-      props: {
-        project,
-        prev,
-        next,
-        totalCount: String(entries.length).padStart(2, '0'),
-      },
-    };
-  });
+  return [...projectNeighbors(entries)].map(([project, { prev, next }]) => ({
+    params: { slug: project.id },
+    props: { project, prev, next },
+  }));
 }
 
 export interface Props {
   project: CollectionEntry<'projects'>;
   prev: CollectionEntry<'projects'>;
   next: CollectionEntry<'projects'>;
-  totalCount: string;
 }
 
-const { project, prev, next, totalCount } = Astro.props;
+const { project, prev, next } = Astro.props;
 const { data } = project;
-
 const heroMedia = data.media[0];
 const ogImage = heroMedia
-  ? (
-      await getImage({
-        src: heroMedia.src,
-        width: 1200,
-        format: 'webp',
-      })
-    ).src
+  ? (await getImage({ src: heroMedia.src, width: 1200, format: 'webp' })).src
   : undefined;
-
 const nextShot = next.data.media[0];
 const nextShotPosition = centeredArtworkStyle(nextShot?.objectPosition);
 const live = publicSite(data.liveUrl);
-
-const cloneCommand = `git clone https://github.com/${data.repo}.git`;
+const builtWith = (data.status === DESIGN_STATUS ? data.designFocus : data.stack.slice(0, 2))?.join(' · ');
+const story = [
+  { heading: 'Why I built it', text: data.story.why },
+  { heading: 'What I did', text: data.story.work },
+  { heading: 'Where it is now', text: data.story.now },
+];
 ---
 
 <BaseLayout
@@ -60,67 +47,74 @@ const cloneCommand = `git clone https://github.com/${data.repo}.git`;
   ogImage={ogImage}
   ogType="article"
 >
+  <div class="compact-anchor">
+    <div id="project-compact" class="compact-bar" inert aria-hidden="true">
+      <div class="wrap">
+        <div class="compact-title">
+          <b>{data.name}</b><small>{data.tagline}</small>
+        </div>
+        <ProjectPager {prev} {next} compact />
+      </div>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="crumb">
       <nav class="path" aria-label="Breadcrumb">
-        <a href="/">Work</a><span>/</span><span>{data.category}</span><span>/</span>
+        <a href="/">Work</a> <span aria-hidden="true">/</span>
+        <a href={`/?domain=${data.categorySlug}#index`}>{data.category}</a> <span aria-hidden="true">/</span>
         <b aria-current="page">{data.name}</b>
       </nav>
-      <nav class="pgr" aria-label="Adjacent projects">
-        <span>{data.index}&nbsp;/ {totalCount}</span>
-        <a href={`/projects/${prev.id}/`} aria-label={`Previous: ${prev.data.name}`}>←</a>
-        <a href={`/projects/${next.id}/`} aria-label={`Next: ${next.data.name}`}>→</a>
-      </nav>
+      <ProjectPager {prev} {next} />
     </div>
 
     <header class="phead">
       <div>
-        <h1>{data.name}</h1>
+        <h1 id="project-title" tabindex="-1">{data.name}</h1>
         <p class="tag">{data.tagline}</p>
       </div>
       <div class="pacts">
         {live && (
           <a class="btn solid" href={live.href} target="_blank" rel="noopener noreferrer">
-            Visit {live.label} <span class="arr">↗</span>
+            Visit {live.label} <span class="arr" aria-hidden="true">↗</span>
           </a>
         )}
-        <a class:list={['btn', {solid: !live}]} href={data.githubUrl} target="_blank" rel="noopener noreferrer">
-          GitHub <span class="arr">↗</span>
+        <a class:list={['btn', { solid: !live }]} href={data.githubUrl} target="_blank" rel="noopener noreferrer">
+          GitHub <span class="arr" aria-hidden="true">↗</span>
         </a>
-        <button class="btn ghost" type="button" id="copy-clone">Copy clone command</button>
-      </div>
-      <div class="feedback">
-        <span role="status" id="copy-clone-status"></span>
-        <input readonly hidden aria-label="Clone command" id="clone-command" value={cloneCommand} />
       </div>
     </header>
 
     <dl class="facts">
-      <div class="fact">
+      <div>
         <dt class="label">Status</dt>
-        <dd><span class:list={['st', statusKind(data.status)]}><i></i>{data.status}</span></dd>
+        <dd><span class:list={['st', statusKind(data.status)]}><i aria-hidden="true"></i>{data.status}</span></dd>
       </div>
-      <div class="fact"><dt class="label">Year</dt><dd>{data.year}</dd></div>
-      <div class="fact"><dt class="label">Domain</dt><dd>{data.category}</dd></div>
-      <div class="fact"><dt class="label">Repository</dt><dd class="mono">{data.repo}</dd></div>
+      <div><dt class="label">Year</dt><dd>{data.year}</dd></div>
+      <div><dt class="label">Built with</dt><dd>{builtWith}</dd></div>
     </dl>
 
     <ProjectMediaViewer project={project} />
 
     <div class="pbody">
       <div class="pmain">
-        <section>
-          <h2>Overview</h2>
+        <div class="story">
+          {story.map(({ heading, text }) => (
+            <section><h2>{heading}</h2><p>{text}</p></section>
+          ))}
+        </div>
+        <section class="detail">
+          <h2 class="label">Overview</h2>
           <p class="prose">{data.summary}</p>
         </section>
-        <section>
-          <h2>Architecture</h2>
-          <ol class="layers">
+        <section class="detail">
+          <h2 class="label">Architecture</h2>
+          <ul class="layers">
             {data.layers.map(layer => <li><b>{layer.name}</b><span>{layer.detail}</span></li>)}
-          </ol>
+          </ul>
         </section>
-        <section>
-          <h2>Highlights</h2>
+        <section class="detail">
+          <h2 class="label">Highlights</h2>
           <ul class="hi">
             {data.highlights.map(highlight => <li>{highlight}</li>)}
           </ul>
@@ -129,373 +123,391 @@ const cloneCommand = `git clone https://github.com/${data.repo}.git`;
       <ProjectSpecCard project={data} />
     </div>
 
-    <article class="next" style={{'--a': next.data.accentHex}}>
-      <div class="nb">
-        <span class="label">Next project · {next.data.index} / {totalCount}</span>
-        <h3><a href={`/projects/${next.id}/`}>{next.data.name} <span class="arr">→</span></a></h3>
+    <a class="next" href={`/projects/${next.id}/`}>
+      <div>
+        <small>Next project</small>
+        <h2>{next.data.name} <span aria-hidden="true">→</span></h2>
         <p>{next.data.homeTagline}</p>
       </div>
-      <div class="stage" aria-hidden="true">
-        <div class="frame">
-          <div class="chrome"><i></i><i></i><i></i><span>{frameLabel(next.data)}</span></div>
-          {nextShot && (
-            <Image
-              src={nextShot.src}
-              alt=""
-              widths={[360, 720, 1080]}
-              sizes="(max-width: 820px) 90vw, 350px"
-              format="webp"
-              style={nextShotPosition ? `${nextShotPosition}; object-fit: contain` : undefined}
-            />
-          )}
-        </div>
-      </div>
-    </article>
+      {nextShot && (
+        <Image
+          src={nextShot.src}
+          alt=""
+          widths={[260, 520, 780]}
+          sizes="(max-width: 700px) 90vw, 260px"
+          format="webp"
+          style={nextShotPosition ? `${nextShotPosition}; object-fit: contain` : undefined}
+        />
+      )}
+    </a>
   </div>
   <script>
     import '../../scripts/project-dossier';
+    import '../../scripts/project-compact';
   </script>
 </BaseLayout>
 
 <style>
+  .compact-anchor {
+    --compact-height: 52px;
+    position: sticky;
+    top: var(--project-header-edge, 0px);
+    z-index: 39;
+    height: 0;
+  }
+  .compact-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    overflow-x: clip;
+    background: var(--hdr);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .compact-bar .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: calc(var(--compact-height) - 1px);
+  }
+  .compact-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    transform-origin: left center;
+    transform: scale(1.9) translateY(14px);
+    opacity: 0;
+    transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+  }
+  .compact-title b {
+    font-size: 17px;
+    font-weight: 650;
+    color: var(--strong);
+    letter-spacing: -.01em;
+  }
+  .compact-title small {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .compact-title b,
+  .compact-title small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .compact-title b {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  .compact-bar[data-active] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .compact-bar[data-active] .compact-title {
+    opacity: 1;
+    transform: none;
+  }
   .crumb {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 22px 0 0;
-    font: 400 12.5px/1 var(--mono);
-    color: var(--dim);
-  }
-  .crumb a {
+    padding: 18px 0;
+    font-size: 13px;
     color: var(--muted);
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
-  .crumb a:hover {
-    color: var(--strong);
-  }
-  .crumb .path {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .crumb .path b {
-    color: var(--strong);
-    font-weight: 500;
-  }
-  .pgr {
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
   .path a {
-    padding-inline: 7px;
-    margin-inline: -7px;
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 4px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--line-2);
   }
-  /* Keep the study's 36px border inside a full 44px link. */
-  .pgr a {
-    position: relative;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: -4px;
-    justify-content: center;
+  .path a:first-child {
+    margin-left: -4px;
   }
-  .pgr a::before {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-  }
-  .pgr a:hover::before {
-    border-color: var(--line-2);
-  }
-  .phead {
-    padding: 36px 0 40px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 28px 48px;
-    align-items: end;
-  }
-  .phead h1 {
-    font-weight: 600;
-    font-size: clamp(44px, 7vw, 88px);
-    letter-spacing: -0.05em;
-    line-height: 0.98;
+  .path a:hover,
+  .path b {
     color: var(--strong);
   }
+  .path b {
+    font-weight: 600;
+  }
+  .phead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    padding: 24px 0 32px;
+  }
+  .phead h1 {
+    font-size: 76px;
+    line-height: 1;
+    letter-spacing: -.045em;
+    color: var(--strong);
+    font-weight: 680;
+    overflow-wrap: anywhere;
+    transition: opacity .2s ease;
+  }
+  .phead h1[data-past-header] {
+    opacity: 0;
+  }
   .phead .tag {
-    margin-top: 20px;
-    font-size: clamp(18px, 2vw, 23px);
-    line-height: 1.4;
-    color: var(--text);
-    max-width: 30em;
-    text-wrap: pretty;
+    font-size: 20px;
+    color: var(--strong);
+    margin-top: 14px;
   }
   .pacts {
     display: flex;
-    flex-wrap: wrap;
     gap: 10px;
-    align-items: center;
+    flex: none;
+  }
+  .pacts .btn {
+    padding-inline: 16px;
+  }
+  .pacts .arr {
+    font-size: 11px;
+    opacity: .7;
   }
   .facts {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--line);
   }
-  .fact {
-    padding: 18px 20px 18px 0;
-    min-width: 0;
-  }
-  .fact + .fact {
-    padding-left: 20px;
+  .facts > div {
+    padding: 16px 20px;
     border-left: 1px solid var(--line);
   }
-  .fact dd {
-    margin-top: 10px;
-    font-size: 15.5px;
-    font-weight: 500;
+  .facts > div:first-of-type {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .facts .label {
+    letter-spacing: .12em;
+  }
+  .facts dd {
+    margin-top: 8px;
     color: var(--strong);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-weight: 500;
   }
   .pbody {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 3.6fr);
+    grid-template-columns: minmax(0, 1fr) 340px;
     gap: 72px;
-    padding-top: 64px;
-    align-items: start;
+    margin-top: 64px;
   }
-  .pmain {
-    display: flex;
-    flex-direction: column;
-    gap: 56px;
+  .story {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
   }
-  .pmain h2 {
-    font: 600 11px/1 var(--sans);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-bottom: 18px;
-  }
-  .prose {
-    font-size: 21px;
-    line-height: 1.55;
-    color: var(--strong);
-    letter-spacing: -0.012em;
-    text-wrap: pretty;
-  }
-  .layers {
-    counter-reset: l;
+  .story section {
     border: 1px solid var(--line);
-    border-radius: var(--r);
-    overflow: hidden;
+    border-radius: 14px;
+    padding: 20px;
     background: var(--surface);
   }
-  .layers li {
-    counter-increment: l;
-    display: grid;
-    grid-template-columns: 44px 12.5em minmax(0, 1fr);
-    gap: 4px 16px;
-    align-items: baseline;
-    padding: 20px 22px;
-  }
-  .layers li + li {
-    border-top: 1px solid var(--line);
-  }
-  .layers li::before {
-    content: 'L' counter(l);
-    font: 400 12px/1 var(--mono);
-    color: var(--dim);
-  }
-  .layers b {
-    font-weight: 600;
-    font-size: 16px;
+  .story h2 {
+    font-size: 15px;
     color: var(--strong);
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    margin-bottom: 8px;
   }
-  .layers span {
-    font-size: 15.5px;
-    color: var(--text);
-    line-height: 1.5;
+  .story p {
+    font-size: 15px;
+    line-height: 1.6;
   }
-  .hi li {
+  .detail {
+    margin-top: 52px;
+  }
+  .detail .label {
+    margin-bottom: 16px;
+    letter-spacing: .12em;
+  }
+  .prose {
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--strong);
+    max-width: 62ch;
+  }
+  .layers li {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 20px;
     padding: 16px 0;
     border-top: 1px solid var(--line);
-    font-size: 16.5px;
-    line-height: 1.55;
-    color: var(--text);
   }
-  .hi li:last-child {
-    border-bottom: 1px solid var(--line);
+  .layers b {
+    color: var(--strong);
+    font-weight: 600;
+  }
+  .hi li {
+    padding: 12px 0 12px 22px;
+    border-top: 1px solid var(--line);
+    position: relative;
   }
   .hi li::before {
     content: '';
-    width: 8px;
-    height: 8px;
-    margin-top: 9px;
+    position: absolute;
+    left: 2px;
+    top: 22px;
+    width: 7px;
+    height: 7px;
     border-radius: 2px;
     background: var(--brand);
   }
   .next {
-    margin-top: 96px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
+    margin-top: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
     border: 1px solid var(--line);
-    border-radius: var(--r);
-    overflow: hidden;
+    border-radius: 16px;
+    padding: 28px 32px;
     background: var(--surface);
-    position: relative;
+    overflow-wrap: anywhere;
   }
   .next:hover {
     border-color: var(--line-2);
   }
-  .next:hover .frame {
-    transform: translateY(-6px);
+  .next small {
+    color: var(--dim);
   }
-  .next .nb {
-    padding: 36px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    justify-content: center;
-  }
-  .next h3 {
-    font-weight: 600;
-    font-size: clamp(28px, 3.4vw, 40px);
-    letter-spacing: -0.04em;
-    line-height: 1.05;
+  .next h2 {
+    font-size: 30px;
     color: var(--strong);
-  }
-  .next h3 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+    letter-spacing: -.02em;
+    margin-top: 6px;
   }
   .next p {
     color: var(--muted);
-    font-size: 16px;
   }
-  .next .stage {
-    pointer-events: none;
-    aspect-ratio: auto;
-    height: 200px;
-    border-bottom: 0;
-    border-left: 1px solid var(--line);
-    padding: 28px 0 0 28px;
-  }
-  .next .frame {
-    border-radius: 8px 0 0 0;
-    border-right: 0;
-  }
-  .phead h1,
-  .pmain,
-  .next {
-    overflow-wrap: anywhere;
-  }
-  .fact .st {
-    font-size: 13.5px;
-  }
-  .next:focus-within {
-    outline: 2px solid var(--brand);
-    outline-offset: 3px;
-  }
-  .feedback {
-    grid-column: 1/-1;
-  }
-  .feedback:has(input[hidden]) {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .feedback input {
-    display: block;
-    width: 100%;
-    margin-top: 8px;
-    padding: 10px;
-    background: var(--surface);
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-sm);
-  }
-  .feedback input[hidden] {
-    display: none;
+  .next img {
+    width: 260px;
+    height: auto;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--frame-line);
   }
   @media (max-width: 1080px) {
     .pbody {
-      gap: 48px;
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 28%);
+      gap: 36px;
+    }
+    .story {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (max-width: 820px) {
-    .phead {
-      grid-template-columns: minmax(0, 1fr);
-      padding: 20px 0 28px;
-    }
-    .pacts .btn {
-      flex: 1 1 auto;
-      justify-content: center;
-    }
-    .facts {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .facts .fact:nth-child(3) {
-      border-left: 0;
-      padding-left: 0;
-    }
-    .fact:nth-child(n + 3) {
-      border-top: 1px solid var(--line);
-    }
     .pbody {
       grid-template-columns: minmax(0, 1fr);
-      padding-top: 44px;
+      gap: 48px;
+      margin-top: 44px;
     }
-    .pmain {
-      gap: 44px;
-    }
-    .prose {
-      font-size: 18.5px;
-    }
-    .layers li {
-      grid-template-columns: 36px minmax(0, 1fr);
-      padding: 16px;
-    }
-    .layers span {
-      grid-column: 2;
-    }
-    .next {
-      grid-template-columns: minmax(0, 1fr);
-      margin-top: 64px;
-    }
-    .next .stage {
-      order: -1;
-      border-left: 0;
-      border-bottom: 1px solid var(--line);
-      height: 160px;
-      padding: 20px 20px 0;
-    }
-    .next .frame {
-      border-radius: 8px 8px 0 0;
-      border-right: 1px solid var(--frame-line);
-    }
-    .next .nb {
-      padding: 22px 20px 24px;
+    .phead h1 {
+      font-size: 60px;
     }
   }
-  @media (max-width: 380px) {
-    .crumb {
-      flex-wrap: wrap;
-      gap: 4px;
+  @media (max-width: 700px) {
+    .wrap {
+      --gutter: 16px;
     }
-    .pgr {
-      margin-left: auto;
+    .compact-anchor {
+      --compact-height: 48px;
+    }
+    .compact-title {
+      transform: scale(2.6) translateY(12px);
+    }
+    .compact-title b {
+      font-size: 16px;
+    }
+    .compact-title small {
+      display: none;
+    }
+    .crumb {
+      padding: 10px 0;
+    }
+    .path a {
+      min-height: 44px;
+      vertical-align: middle;
+    }
+    .phead {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 20px;
+      padding: 14px 0 24px;
+    }
+    .phead h1 {
+      font-size: 46px;
+    }
+    .phead .tag {
+      font-size: 18px;
+    }
+    .pacts {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .pacts .btn {
+      justify-content: center;
+      padding-inline: 8px;
+      white-space: nowrap;
+    }
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .facts > div {
+      padding: 16px;
+    }
+    .facts > div:nth-of-type(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .facts > div:nth-of-type(n+3) {
+      border-top: 1px solid var(--line);
+    }
+    .facts > div:nth-of-type(3) {
+      grid-column: 1 / -1;
+    }
+    .prose {
+      font-size: 18px;
+    }
+    .layers li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+    .next {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px;
+    }
+    .next img {
+      width: 100%;
+    }
+  }
+  @media (max-width: 375px) {
+    .pacts {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .pacts .btn {
+      flex: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phead h1, .compact-bar, .compact-title {
+      transform: none;
+      transition: opacity .15s linear;
     }
   }
 </style>

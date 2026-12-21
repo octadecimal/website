@@ -8,8 +8,34 @@ export function centeredArtworkStyle(objectPosition?: string) {
   return objectPosition === '50% 50%' ? 'object-position: 50% 50%' : undefined;
 }
 
-export function inIndexOrder(entries: readonly Project[]): Project[] {
+type IndexEntry = { data: Pick<Project['data'], 'index' | 'year'> };
+
+export function inIndexOrder<T extends IndexEntry>(entries: readonly T[]): T[] {
   return [...entries].sort((a, b) => a.data.index.localeCompare(b.data.index));
+}
+
+export function inFullIndexOrder<T extends IndexEntry>(entries: readonly T[]): T[] {
+  return [...entries].sort((a, b) =>
+    b.data.year.localeCompare(a.data.year) || a.data.index.localeCompare(b.data.index),
+  );
+}
+
+export function selectedProjects<T extends IndexEntry>(entries: readonly T[]): T[] {
+  return inIndexOrder(entries).slice(0, 8);
+}
+
+export function projectNeighbors<T extends IndexEntry>(entries: readonly T[]) {
+  const selected = selectedProjects(entries);
+  const full = inFullIndexOrder(entries);
+  const selectedSet = new Set(selected);
+  return new Map(entries.map(project => {
+    const order = selectedSet.has(project) ? selected : full;
+    const index = order.indexOf(project);
+    return [project, {
+      prev: order[(index - 1 + order.length) % order.length]!,
+      next: order[(index + 1) % order.length]!,
+    }];
+  }));
 }
 
 export function projectStats(entries: readonly { data: Pick<Project['data'], 'year' | 'primaryLanguage' | 'languages'> }[]) {

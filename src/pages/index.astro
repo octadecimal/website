@@ -5,19 +5,23 @@ import ProjectCard from '../components/home/ProjectCard.astro';
 import ProjectRow from '../components/home/ProjectRow.astro';
 import { PROFILE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { PROJECT_CATEGORIES } from '../lib/project-schema';
-import { inIndexOrder } from '../lib/projects';
+import { PROJECT_CATEGORIES, PROJECT_CATEGORY_SLUGS } from '../lib/project-schema';
+import { inFullIndexOrder, inIndexOrder, selectedProjects } from '../lib/projects';
 import '../styles/index-rows.css';
 
 const projects = inIndexOrder(await getCollection('projects'));
-const selected = projects.slice(0, 8);
+const selected = selectedProjects(projects);
 const selectedIds = new Set(selected.map(({ id }) => id));
-const years = [...new Set(projects.map(({ data }) => Number(data.year)))].sort((a, b) => b - a);
+const fullIndex = inFullIndexOrder(projects);
+const years = [...new Set(fullIndex.map(({ data }) => data.year))];
 const groups = years.map(year => ({
   year,
-  entries: projects.filter(({ data }) => Number(data.year) === year),
+  entries: fullIndex.filter(({ data }) => data.year === year),
 }));
-const filters = ['All', ...PROJECT_CATEGORIES];
+const filters = [
+  { category: 'All', slug: '' },
+  ...PROJECT_CATEGORIES.map((category, index) => ({ category, slug: PROJECT_CATEGORY_SLUGS[index] })),
+];
 ---
 
 <BaseLayout title={`${PROFILE.name} (@${PROFILE.handle})`} description={PROFILE.homeBio} activeNav="projects">
@@ -48,8 +52,8 @@ const filters = ['All', ...PROJECT_CATEGORIES];
           <p>Everything, newest first.</p>
         </div>
         <div class="filters" role="group" aria-label="Filter by domain" hidden>
-          {filters.map(category => (
-            <button class="chip" type="button" data-filter={category} aria-pressed={category === 'All'}>
+          {filters.map(({ category, slug }) => (
+            <button class="chip" type="button" data-filter={slug} aria-pressed={slug === ''}>
               <span>
                 {category}
                 <small>{category === 'All' ? projects.length : projects.filter(p => p.data.category === category).length}</small>

@@ -19,15 +19,18 @@ function initCloneButton() {
   const button = document.querySelector<HTMLButtonElement>('#copy-clone')!;
   const command = document.querySelector<HTMLInputElement>('#clone-command')!;
   const status = document.querySelector<HTMLElement>('#copy-clone-status')!;
-  const label = button.textContent;
+  const label = button.querySelector<HTMLElement>('[data-copy-label]')!;
+  const initialLabel = label.textContent;
   let timer: number | undefined;
   let copying = false;
+  button.hidden = false;
 
   button.addEventListener('click', async () => {
     if (copying) return;
     copying = true;
     window.clearTimeout(timer);
-    button.textContent = label;
+    label.textContent = initialLabel;
+    delete label.dataset['copied'];
     status.textContent = '';
     const copied = await copyCommand(command);
     copying = false;
@@ -38,10 +41,12 @@ function initCloneButton() {
 
     if (document.activeElement === command) button.focus();
     command.hidden = true;
-    button.textContent = '✓ copied';
+    label.textContent = '✓ copied';
+    label.dataset['copied'] = '';
     status.textContent = 'Clone command copied';
     timer = window.setTimeout(() => {
-      button.textContent = label;
+      label.textContent = initialLabel;
+      delete label.dataset['copied'];
       status.textContent = '';
     }, 1400);
   });

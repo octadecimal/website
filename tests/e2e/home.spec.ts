@@ -383,7 +383,7 @@ for (const width of [1440, 390]) {
         await expect(chips.locator('small')).toHaveText(totals);
         await expect(page.locator('.row:visible')).toHaveCount(count);
         if (name !== 'All')
-          await expect(page.locator(`.row:visible[data-category="${name}"]`)).toHaveCount(count);
+          await expect(page.locator(`.row:visible[data-category="${await chip.getAttribute('data-filter')}"]`)).toHaveCount(count);
         await expect(page.locator('.yr:visible:not(:has(.row:visible))')).toHaveCount(0);
         await expect(page.locator('.nrow:visible')).toHaveCount(5);
         await expect(page.locator('.card:visible')).toHaveCount(8);
@@ -393,3 +393,43 @@ for (const width of [1440, 390]) {
     await expect(page.locator('.yr:visible')).toHaveCount(12);
   });
 }
+
+test('restores valid index filters on reload and Back and Forward', async ({ page }) => {
+  await page.goto('/?domain=games-math#index');
+  const filters = page.getByRole('group', { name: 'Filter by domain' });
+  const games = filters.getByRole('button', { name: /^Games & Math / });
+  const craft = filters.getByRole('button', { name: /^Physical Craft / });
+  const all = filters.getByRole('button', { name: /^All / });
+  const rows = page.locator('#index .row:visible');
+  await expect(games).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(domains.find(([name]) => name === 'Games & Math')![1]);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://octadecimal.com/');
+
+  await craft.click();
+  await expect(page).toHaveURL(/\/\?domain=craft#index$/);
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator('#index .yr:visible')).toHaveCount(1);
+  await page.reload();
+  await expect(craft).toHaveAttribute('aria-pressed', 'true');
+  await all.click();
+  await expect(page).toHaveURL(/\/#index$/);
+  await expect(rows).toHaveCount(31);
+  await page.goBack();
+  await expect(craft).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(1);
+  await page.goBack();
+  await expect(games).toHaveAttribute('aria-pressed', 'true');
+  await page.goForward();
+  await expect(craft).toHaveAttribute('aria-pressed', 'true');
+  await page.goForward();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(31);
+});
+
+test('falls back to All for an unknown, empty or duplicate domain', async ({ page }) => {
+  for (const query of ['domain=unknown', 'domain=', 'domain=craft&domain=craft', 'domain=craft&domain=platforms']) {
+    await page.goto(`/?${query}#index`);
+    await expect(page.getByRole('button', { name: /^All / })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#index .row:visible')).toHaveCount(31);
+  }
+});
