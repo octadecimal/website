@@ -210,7 +210,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(cards.locator('.sum')).toHaveText(
     'Plan, build, test, and review with Claude Code, Codex, and Antigravity. Follow agent work in the integrated dashboard.',
   );
-  await expect(cards.locator('li')).toHaveText(['JavaScript', 'Python', 'Multi-Agent', 'TDD', 'Dashboard']);
+  await expect(cards.locator('li')).toHaveText(['TypeScript', 'Python', 'Multi-Agent', 'TDD', 'Dashboard']);
   await expect(cards.first().locator('img')).toHaveAttribute('src', /upshot-workflow/);
   const images = await page.locator('main img').evaluateAll(async (images) =>
     Promise.all(

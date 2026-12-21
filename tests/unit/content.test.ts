@@ -309,7 +309,7 @@ describe('project content & site data invariants', () => {
     ]);
     expect(ordered[7]?.data.status).toBe('v4 model');
     expect(ordered.at(-1)?.slug).toBe('bloom');
-    expect(projectStats(ordered)).toEqual({ count: 31, firstYear: 2009, lastYear: 2026, languages: 7 });
+    expect(projectStats(ordered)).toEqual({ count: 31, firstYear: 2009, lastYear: 2026, languages: 6 });
   });
 
   it('verifies site profile and strict exclusions across site data', () => {

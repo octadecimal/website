@@ -16,12 +16,12 @@ story:
   now: "Upshot is available for Claude Code, Codex, and Antigravity CLI. The repository has installation instructions for each host."
 homeSummary: "Plan, build, test, and review with Claude Code, Codex, and Antigravity. Follow agent work in the integrated dashboard."
 peekCaption: "Upshot’s workflow plugin for Claude Code, Codex, and Antigravity"
-primaryLanguage: "JavaScript"
-languageColor: "#f1e05a"
+primaryLanguage: "TypeScript"
+languageColor: "#3178c6"
 languages:
-  - name: "JavaScript"
+  - name: "TypeScript"
     percent: 76
-    color: "#f1e05a"
+    color: "#3178c6"
   - name: "Python"
     percent: 15
     color: "#38bdf8"
@@ -32,13 +32,13 @@ languages:
     percent: 4
     color: "#fb923c"
 stack:
-  - "JavaScript"
+  - "TypeScript"
   - "Python"
   - "Multi-Agent Orchestration"
   - "TDD"
   - "Upshot Dashboard"
 homeStack:
-  - "JavaScript"
+  - "TypeScript"
   - "Python"
   - "Multi-Agent"
   - "TDD"
