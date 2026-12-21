@@ -12,7 +12,7 @@ homeTagline: "A Unity prototype for procedural hex grids and star systems."
 summary: "A Unity 2023.3 URP prototype implementing axial/cube hex-grid geometry, procedural grid mesh rendering, parallax starfield layers, and ScriptableObject data models for suns, planets, and environments."
 story:
   why: "A space map needs a hex grid it can generate in code and reusable data for the objects in each system."
-  work: "Built a procedural grid mesh and parallax starfields in Unity, with reusable definitions for suns, planets and environments."
+  work: "Built a procedural grid mesh and parallax starfields in Unity, with reusable definitions for suns, planets, and environments."
   now: "Bloom Unity is a Unity URP rendering prototype."
 homeSummary: "Unity 2023.3 procedural hex-grid renderer and ScriptableObject star-system data models."
 peekCaption: "Procedural hex star map, axial math & ScriptableObject models"
@@ -34,7 +34,7 @@ homeStack:
 highlights:
   - "Lay out a procedural hex grid with axial and cube coordinates"
   - "Layer a moving starfield behind the map"
-  - "Reuse sun, planet and environment definitions across systems"
+  - "Reuse sun, planet, and environment definitions across systems"
 layers:
   - name: "Hex Engine"
     detail: "Hex.cs, HexLayout.cs & procedural HexRenderer.cs"

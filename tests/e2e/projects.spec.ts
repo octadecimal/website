@@ -4,9 +4,9 @@ import { parse } from 'yaml';
 import type { ProjectFrontmatter } from '../../src/lib/project-schema';
 
 const slugs = [
-  'emotiona',
   'upshot',
   'folkstead',
+  'emotiona',
   'scenerra',
   'medspread',
   'virtue-crew',
@@ -76,15 +76,18 @@ test('centers Folkstead artwork in gallery thumbnails and the next-project previ
     const thumbnail = page.getByRole('tab', { name }).locator('img');
     await expect.soft(thumbnail).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   }
+
+  await page.goto('/projects/emotiona/');
   const preview = page.locator('.next img');
   await expect(preview).toHaveAttribute('src', /scenerra-scene/);
   await expect(preview).toHaveCSS('object-fit', 'contain');
 
   await page.goto('/projects/breeze/');
-  await expect(page.locator('a.next')).toHaveAttribute('href', '/projects/emotiona/');
+  await expect(page.locator('a.next')).toHaveAttribute('href', '/projects/upshot/');
   await expect(preview).toHaveCSS('object-fit', 'contain');
 
   await page.goto('/projects/upshot/');
+  await expect(page.locator('a.next')).toHaveAttribute('href', '/projects/folkstead/');
   await expect.soft(preview).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   await expect.soft(preview).toHaveCSS('object-fit', 'contain', { timeout: 1000 });
 
@@ -905,7 +908,7 @@ test('switches to the selected cycle when a chronological neighbor is selected',
   await page.getByRole('link', { name: 'Previous: Bay Window Daybed' }).click();
   await expect(page).toHaveURL(/\/projects\/ww-daybed\/$/);
   await page.locator('a.next').click();
-  await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+  await expect(page).toHaveURL(/\/projects\/upshot\/$/);
   await page.getByRole('link', { name: 'Previous: Bay Window Daybed' }).click();
   await expect(page).toHaveURL(/\/projects\/ww-daybed\/$/);
 });
@@ -928,7 +931,7 @@ for (const theme of ['ink', 'paper']) {
       window.scrollBy({ top: el.getBoundingClientRect().bottom - headerBottom + 12, behavior: 'instant' });
     });
     await scrollPastHeading();
-    await expect(compact.getByRole('link', { name: 'Next: Upshot' })).toBeVisible();
+    await expect(compact.getByRole('link', { name: 'Next: Scenerra' })).toBeVisible();
     await expect(heading).toHaveCSS('opacity', '0');
     const bounds = () => bar.evaluate(el => {
       const box = el.getBoundingClientRect();

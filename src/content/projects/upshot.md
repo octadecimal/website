@@ -1,5 +1,5 @@
 ---
-index: "02"
+index: "01"
 name: "Upshot"
 repo: "octadecimal/upshot"
 defaultBranch: "main"
@@ -12,8 +12,8 @@ homeTagline: "A workflow plugin for coding agents."
 summary: "An agentic AI workflow plugin for Claude Code, Codex, and Antigravity. Compare designs, split features into reviewable pull requests, run independent TDD workers in parallel, and route models automatically. Track work and answer questions in the integrated dashboard."
 story:
   why: "A coding agent can take a feature from design through review, but that work needs a plan and a clear way to follow progress."
-  work: "Built a plugin with design comparisons, slice planning, model selection and parallel build workflows. The dashboard collects progress and questions across agents."
-  now: "Upshot is available for Claude Code, Codex and Antigravity CLI. The repository has installation instructions for each host."
+  work: "Built a plugin with design comparisons, slice planning, model selection, and parallel build workflows. The dashboard collects progress and questions across agents."
+  now: "Upshot is available for Claude Code, Codex, and Antigravity CLI. The repository has installation instructions for each host."
 homeSummary: "Plan, build, test, and review with Claude Code, Codex, and Antigravity. Follow agent work in the integrated dashboard."
 peekCaption: "Upshot’s workflow plugin for Claude Code, Codex, and Antigravity"
 primaryLanguage: "JavaScript"

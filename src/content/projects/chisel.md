@@ -11,8 +11,8 @@ tagline: "Unity/C# hex-grid simulation featuring A* pathfinding, Simplex terrain
 homeTagline: "A hex-grid strategy prototype with pathfinding and generated terrain."
 summary: "A 56-file Unity/C# hex-grid simulation combining Simplex-noise terrain generation, A* pathfinding between Keep and Farm buildings, polymorphic task scheduling, and pooled UI menus."
 story:
-  why: "Chisel explores how workers, terrain and resource tasks fit together on a hex map."
-  work: "Built generated terrain, A* routes between buildings and a task system that schedules work and displays its status."
+  why: "Chisel explores how workers, terrain, and resource tasks fit together on a hex map."
+  work: "Built generated terrain, A* routes between buildings, and a task system that schedules work and displays its status."
   now: "Chisel is an archived Unity prototype. Its repository includes the original tile art."
 homeSummary: "Unity/C# hex-grid simulation (56 C# files) featuring A* pathfinding, Simplex terrain, polymorphic task scheduling, and UI pooling."
 peekCaption: "Simplex hex terrain, A* pathfinding & TaskStatus HUD"
@@ -32,7 +32,7 @@ homeStack:
   - "Unity"
   - "A* Pathfinding"
 highlights:
-  - "Explore generated water, plains, mountain and snow terrain on a hex grid"
+  - "Explore generated water, plains, mountain, and snow terrain on a hex grid"
   - "Route workers between keeps and farms"
   - "Schedule tasks and see their status in the interface"
 layers:

@@ -12,7 +12,7 @@ homeTagline: "An Adobe AIR tool for packing sprite tilesheets."
 summary: "A 2009 Adobe AIR desktop utility (20 source files) created as a companion asset tool for Breeze, combining an MXML desktop form, native AIR filesystem traversal, BMP/PNG decoding, and automated sprite tilesheet packing."
 story:
   why: "The Breeze engine needs tilesheets assembled from separate sprite files."
-  work: "Built an Adobe AIR desktop utility that reads image directories, packs sprites into a tilesheet and previews the result."
+  work: "Built an Adobe AIR desktop utility that reads image directories, packs sprites into a tilesheet, and previews the result."
   now: "TileBreeze is archived. The original project page is available through the Wayback Machine."
 homeSummary: "Adobe AIR desktop utility combining an MXML interface, native filesystem traversal, BMP/PNG decoding, and automated sprite tilesheet packing."
 peekCaption: "Adobe AIR tilesheet packer, MXML UI & BMPDecoder"

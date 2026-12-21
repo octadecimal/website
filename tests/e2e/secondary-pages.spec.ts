@@ -37,10 +37,10 @@ test.describe('/about/ page', () => {
       'Based in', 'Programming since', 'Professional', 'Casino iGaming', 'Status',
     ]);
     await expect(main.locator('dd').filter({ hasNot: page.getByRole('link') })).toHaveText([
-      'Las Vegas, NV', '1998, self-taught', '18 years', '16 years', 'Open to work',
+      'Las Vegas, NV', '1998', '18 years', '16 years', 'Open to work',
     ]);
     await expect(main.locator('.big')).toHaveText(
-      'Game platforms by trade. Apps, dev tools and woodworking for the love of it.',
+      'Game platforms by trade. Apps, dev tools, and woodworking for the love of it.',
     );
     await expect(main.locator('.bio p')).toHaveText([
       "I started programming in 1998 because I loved it, and I still do. I've built software professionally for 18 years, 16 of them in regulated casino gaming: building a casino engine from scratch at Genesis Gaming, leading the Flash-to-HTML5 engine migration at Gamesys, and most recently serving as Lead Game Developer and then Principal Architect at MahiGaming (Games Global).",
@@ -53,7 +53,7 @@ test.describe('/about/ page', () => {
     ]);
     await expect(main.locator('.focus .detail')).toHaveText([
       'Independent social spaces, meetup coordination, and self-hostable TypeScript systems.',
-      'Tools that let coding agents plan, test and review work the way a careful team would.',
+      'Tools that let coding agents plan, test, and review work the way a careful team would.',
       'Game math that gives the same answer every time, from the design tool to the live server.',
       'Python and Blender generators that turn room measurements into 3D models and shop cut lists.',
     ]);

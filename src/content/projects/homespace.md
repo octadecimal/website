@@ -11,8 +11,8 @@ tagline: "Three-tier Unity C# space-game client, ASP.NET Core API, and shared do
 homeTagline: "A Unity client with an ASP.NET Core API."
 summary: "A 2017 space-game architecture prototype spanning 76 first-party C# files across a Unity client, an ASP.NET Core backend using Repository/UnitOfWork and Entity Framework Core persistence, and a shared contract library for mining, crafting, exploration, and remote-task tracking."
 story:
-  why: "Homespace explores how a space-game client and server can share rules for timed work, inventory and crafting."
-  work: "Built a Unity client and an ASP.NET Core API with shared models. The client tracks remote tasks, while the server resolves timed exploration, mining and recipe-based crafting."
+  why: "Homespace explores how a space-game client and server can share rules for timed work, inventory, and crafting."
+  work: "Built a Unity client and an ASP.NET Core API with shared models. The client tracks remote tasks, while the server resolves timed exploration, mining, and recipe-based crafting."
   now: "The 2017 prototype is preserved with its three source projects and original artwork."
 homeSummary: "2017 Unity/C# architecture showcase spanning 76 C# files across a Unity client, ASP.NET Core Repository/UnitOfWork API, and shared domain models."
 peekCaption: "Vector schematic: Homespace.Client → Homespace.Server → Homespace.Shared"

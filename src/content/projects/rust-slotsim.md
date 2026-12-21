@@ -12,7 +12,7 @@ homeTagline: "An early Rust slot-math simulator and reel-strip generator."
 summary: "An early Rust slot-math simulator and genetic reel-strip generator using Serde JSON configs, PaylineEvaluator and ScatterEvaluator traits, and threadpool-backed spin evaluation."
 story:
   why: "Slot reel experiments need a repeatable way to run many spins and compare generated reel strips."
-  work: "Built a Rust simulator with payline and scatter evaluation, parallel spin processing and genetic reel-strip generation."
+  work: "Built a Rust simulator with payline and scatter evaluation, parallel spin processing, and genetic reel-strip generation."
   now: "The Rust prototype is archived with its command-line interface and sample configuration."
 homeSummary: "Early Rust slot-math simulator and reel-strip generator."
 peekCaption: "Live Cargo CLI run, evaluators & JSON config"

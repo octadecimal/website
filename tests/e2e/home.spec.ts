@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const years = {
   2026: [
-    'emotiona',
     'upshot',
     'folkstead',
+    'emotiona',
     'scenerra',
     'medspread',
     'virtue-crew',
@@ -35,6 +35,7 @@ test('centers opted-in artwork in selected cards and index thumbnails', async ({
   for (const [slug, position] of [
     ['folkstead', '50% 50%'],
     ['upshot', '50% 50%'],
+    ['emotiona', '50% 50%'],
     ['scenerra', '50% 50%'],
     ['ww-daybed', '0% 0%'],
   ] as const) {
@@ -54,7 +55,7 @@ test('introduces Dylan and separates career length from project statistics', asy
   );
   await expect(page.locator('.kicker')).toHaveText('Principal Software Architect · Las Vegas');
   await expect(page.locator('.intro')).toHaveText(
-    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games and the platforms behind them. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the game platform that replaced the legacy stack across four studios: a custom engine with a rich, interactive visual authoring environment, now behind 100+ games. I've never stopped building for fun, either: lately that's community apps, AI developer tools and woodworking projects designed in code.",
+    "I've been programming for fun since 1998 and professionally for 18 years, 16 of them on regulated casino games. Most recently, as Principal Architect at MahiGaming (Games Global), I designed the platform that replaced the legacy stack across four studios: a custom engine and visual authoring environment, now behind 100+ games.",
   );
   await expect(page.locator('.cta a')).toHaveText(['Get in touch', 'Résumé ↗', 'GitHub ↗', 'LinkedIn ↗']);
   expect(
@@ -73,7 +74,8 @@ test('introduces Dylan and separates career length from project statistics', asy
     'personal projects in this index',
   ]);
   await expect(page.locator('.availability')).toHaveText('Open to principal and architect roles, remote or in Las Vegas');
-  await expect(page.locator('.hero a', { hasText: 'dheyes@gmail.com' })).toHaveAttribute('href', 'mailto:dheyes@gmail.com');
+  await expect(page.locator('.hero').getByRole('link', { name: 'dheyes@gmail.com', exact: true })).toHaveCount(0);
+  await expect(page.locator('.hero').getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
   for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
     await expect(page.locator(selector)).toHaveAttribute('content', await page.locator('.intro').innerText());
   }
@@ -96,17 +98,17 @@ test('Now building and the chronological index work without JavaScript', async (
     const panel = page.getByRole('complementary', { name: 'Now building' });
     const picks = panel.locator('.nrow');
     await expect(panel.locator('small')).toHaveText('Updated Dec 2026');
-    await expect(picks.locator('b')).toHaveText(['Emotiona', 'Upshot', 'Folkstead', 'Medspread', 'Virtue Crew']);
+    await expect(picks.locator('b')).toHaveText(['Upshot', 'Folkstead', 'Emotiona', 'Medspread', 'Virtue Crew']);
     await expect(picks.locator('div span')).toHaveText([
-      'A studio for exploring slot math.',
       'A workflow plugin for coding agents.',
       'A home for independent communities.',
+      'A studio for exploring slot math.',
       'Medication scheduling across web and Android.',
       'An invite-only meetup planner with group chat and RSVP proposals.',
     ]);
-    await expect(picks.locator('.st')).toHaveText(['active', 'v4', 'pre-release', 'active', 'active']);
+    await expect(picks.locator('.st')).toHaveText(['v4', 'pre-release', 'active', 'active', 'active']);
     expect(await picks.evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.pathname)))
-      .toEqual(['emotiona', 'upshot', 'folkstead', 'medspread', 'virtue-crew'].map(path));
+      .toEqual(['upshot', 'folkstead', 'emotiona', 'medspread', 'virtue-crew'].map(path));
     await expect(picks.nth(3).locator('img')).toHaveAttribute('src', /medspread-dashboard/);
     await expect(panel.getByRole('link', { name: 'All 31 projects' })).toHaveAttribute('href', '#index');
     await expect(page.locator('.row')).toHaveCount(31);
@@ -138,7 +140,7 @@ test('Now building and the chronological index work without JavaScript', async (
       (links: HTMLAnchorElement[]) => links.map((link) => link.pathname),
     )).toEqual(years[2026].slice(0, 8).map(path));
     for (const [slug, letter, summary] of [
-      ['mesh', 'M', 'Run, watch and steer local coding-agent sessions across your repositories.'],
+      ['mesh', 'M', 'Run, watch, and steer local coding-agent sessions across your repositories.'],
       ['chisel', 'C', 'A hex-grid strategy prototype with pathfinding and generated terrain.'],
       ['rust-slotsim', 'R', 'An early Rust slot-math simulator and reel-strip generator.'],
     ] as const) {
@@ -169,9 +171,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await page.goto('/');
   const cards = page.locator('.card');
   await expect(cards.locator('h3')).toHaveText([
-    'Emotiona',
     'Upshot',
     'Folkstead',
+    'Emotiona',
     'Scenerra',
     'Medspread',
     'Virtue Crew',
@@ -186,9 +188,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(cards.locator('.go')).toHaveText(Array(8).fill('View project →'));
   await expect(page.locator('#work .sec-head p')).toHaveText("A few I'd show you first.");
   await expect(cards.locator('.cmeta .category')).toHaveText([
-    'Games & Math',
     'Developer Tools',
     'Platforms',
+    'Games & Math',
     'Games & Math',
     'Platforms',
     'Platforms',
@@ -196,9 +198,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
     'Physical Craft',
   ]);
   await expect(cards.locator('.st')).toHaveText([
-    'active',
     'active · v4',
     'pre-release',
+    'active',
     'in design',
     'active',
     'active',
@@ -206,10 +208,10 @@ test('selected work uses local screenshots, independent site links and keyboard 
     'v4 model',
   ]);
   await expect(cards.locator('.sum')).toHaveText(
-    'Interactive workbench pairing a TypeScript studio with a compiled Rust core to simulate paytables, volatility profiles, and payout distributions.',
+    'Plan, build, test, and review with Claude Code, Codex, and Antigravity. Follow agent work in the integrated dashboard.',
   );
-  await expect(cards.locator('li')).toHaveText(['TypeScript', 'Rust', 'Simulation']);
-  await expect(cards.first().locator('img')).toHaveAttribute('src', /emotiona-overview/);
+  await expect(cards.locator('li')).toHaveText(['JavaScript', 'Python', 'Multi-Agent', 'TDD', 'Dashboard']);
+  await expect(cards.first().locator('img')).toHaveAttribute('src', /upshot-workflow/);
   const images = await page.locator('main img').evaluateAll(async (images) =>
     Promise.all(
       images.map(async (img) => {
@@ -222,9 +224,9 @@ test('selected work uses local screenshots, independent site links and keyboard 
   );
   expect(images).toEqual(Array(32).fill(true));
   const sites = [
-    'https://www.emotiona.app',
     'https://www.upshot-plugin.com',
     'https://www.folkstead.app',
+    'https://www.emotiona.app',
     'https://github.com/octadecimal/scenerra',
     'https://medspread.io',
     'https://www.virtue-crew.com',
@@ -252,14 +254,15 @@ test('selected work uses local screenshots, independent site links and keyboard 
   await expect(page.locator('.chip').first()).toBeFocused();
   expect(errors).toEqual([]);
   await cards.first().click({ position: { x: 60, y: 80 } });
-  await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+  await expect(page).toHaveURL(/\/projects\/upshot\/$/);
 });
 
-test('fits Emotiona lead artwork to its frame across the mobile breakpoint', async ({ page }) => {
+test('fits Upshot lead artwork to its frame across the mobile breakpoint', async ({ page }) => {
   await page.setViewportSize({ width: 821, height: 900 });
   await page.goto('/');
   const frame = page.locator('.card.lead .frame');
   const image = frame.locator('img');
+  await expect(image).toHaveAttribute('src', /upshot-workflow/);
   await expect(image).toBeVisible();
   expect(await image.evaluate(async (img: HTMLImageElement) => {
     await img.decode();
@@ -312,10 +315,6 @@ for (const width of [1440, 390]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.locator('.cta a').last().focus();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'dheyes@gmail.com', exact: true }).first()).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Copy', exact: true }).first()).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator('.nrow').first()).toBeFocused();
     await expect(page.locator('.card .frame').first()).toHaveCSS('transition-duration', '0s');

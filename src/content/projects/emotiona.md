@@ -1,5 +1,5 @@
 ---
-index: "01"
+index: "03"
 name: "Emotiona"
 repo: "octadecimal/emotiona"
 defaultBranch: "main"
@@ -43,7 +43,7 @@ homeStack:
   - "Rust"
   - "Simulation"
 highlights:
-  - "A genetic optimizer that compares candidate settings, fitness and population across generations"
+  - "A genetic optimizer that compares candidate settings, fitness, and population across generations"
   - "Spin-by-spin playtest that traces each winning line and its effect on the session"
   - "Payout-distribution view that shows where a game's average return actually comes from"
 layers:
@@ -60,7 +60,7 @@ media:
     objectPosition: "50% 50%"
   - label: "optimizer.png"
     src: "../../assets/projects/emotiona-optimizer.png"
-    caption: "Genetic algorithm optimizer. Compare candidate settings, fitness and population across generations."
+    caption: "Genetic algorithm optimizer. Compare candidate settings, fitness, and population across generations."
     objectPosition: "50% 50%"
   - label: "reels.png"
     src: "../../assets/projects/emotiona-playback.png"

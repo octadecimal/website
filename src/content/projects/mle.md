@@ -12,7 +12,7 @@ homeTagline: "An LLM evaluation platform with shadow diffing and deterministic r
 summary: "A six-package Python 3.13 and uv workspace for developing, evaluating, and promoting LLM features safely. It combines versioned prompt/pipeline registries, offline policy and format gates, online shadow diffing, and a deterministic full/shadow/canary rollout control plane."
 story:
   why: "An LLM change needs evaluation against a baseline and a way to observe its effects before it takes all traffic."
-  work: "Built offline policy and format gates, online shadow diffing and deterministic full, shadow and canary routing. The packages also support feature scaffolding and promotion."
+  work: "Built offline policy and format gates, online shadow diffing, and deterministic full, shadow, and canary routing. The packages also support feature scaffolding and promotion."
   now: "MLE Platform is active. The repository documents evaluation and rollout workflows."
 homeSummary: "Six-package Python 3.13 / uv LLM engineering platform unifying offline eval gates, online shadow diffing, and deterministic canary/shadow/full rollouts."
 peekCaption: "Vector schematic: Registry & Eval → Rollout Control → Runtime & CLI"

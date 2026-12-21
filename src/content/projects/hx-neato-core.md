@@ -31,9 +31,9 @@ homeStack:
   - "Action Queues"
   - "Casino Framework"
 highlights:
-  - "Keep Base, Bonus, Loading and Poker views isolated"
-  - "Sequence spin steps, reel stops and win presentation"
-  - "Connect operator data for balances, bets and outcomes"
+  - "Keep Base, Bonus, Loading, and Poker views isolated"
+  - "Sequence spin steps, reel stops, and win presentation"
+  - "Connect operator data for balances, bets, and outcomes"
 layers:
   - name: "Contexts"
     detail: "Base, Bonus, Loading & Poker views and sprite manifests"

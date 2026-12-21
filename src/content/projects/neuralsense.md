@@ -12,7 +12,7 @@ homeTagline: "An AS3 neural network library with matrix operations."
 summary: "A 2010 ActionScript 3 neural network framework (18 files, zero external dependencies) implementing custom NMatrix/NVector linear algebra, chained FeedforwardLayer topologies with sigmoid activation, and a Hopfield associative-memory network with an interactive Flash grid pattern-recall demo."
 story:
   why: "NeuralSense explores implementing neural networks and their matrix operations directly in ActionScript."
-  work: "Built the matrix and vector operations, feedforward layers and a Hopfield network that recalls patterns from a grid."
+  work: "Built the matrix and vector operations, feedforward layers, and a Hopfield network that recalls patterns from a grid."
   now: "The library is archived with its interactive Flash grid demo in source."
 homeSummary: "Zero-dependency ActionScript 3 neural network framework implementing NMatrix/NVector math, FeedforwardNetwork layers, and a Hopfield associative-memory pattern-recall grid."
 peekCaption: "Hopfield associative memory, feedforward layers & NMatrix core"

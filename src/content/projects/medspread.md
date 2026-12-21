@@ -12,7 +12,7 @@ homeTagline: "Medication scheduling and dose administration across web and Andro
 summary: "A full-stack TypeScript workspace for planning daily medication schedules, validating clinic dose windows, and recording administration outcomes with shared contracts, SQLite persistence, Capacitor Android packaging, and automated API/web test coverage. Live demo login: demo / demodemo."
 story:
   why: "Planning a medication day requires fitting doses into clinic windows and keeping a record of what was administered."
-  work: "Built a scheduling and administration workflow with clinic time zones, dose outcomes and audited corrections across web and Android."
+  work: "Built a scheduling and administration workflow with clinic time zones, dose outcomes, and audited corrections across web and Android."
   now: "Medspread is an active prototype with a public web demo."
 homeSummary: "Full-stack medication scheduling and dose administration platform pairing a React web & Capacitor Android client with a TypeScript API, shared contracts, and SQLite (demo login: demo / demodemo)."
 peekCaption: "My Day shows the next medication and today’s schedule"
@@ -57,7 +57,7 @@ media:
     objectPosition: "50% 50%"
   - label: "dashboard.png"
     src: "../../assets/projects/medspread-dashboard.png"
-    caption: "The clinic at a glance. See overdue doses, the next round and open requests on one dashboard."
+    caption: "The clinic at a glance. See overdue doses, the next round, and open requests on one dashboard."
     objectPosition: "50% 50%"
   - label: "medication-rounds.png"
     src: "../../assets/projects/medspread-patients.png"

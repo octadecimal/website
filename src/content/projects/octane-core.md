@@ -12,7 +12,7 @@ homeTagline: "A Haxe and Pixi game framework for graphics and assets."
 summary: "A 2017 Haxe and PixiJS game-framework experiment (121 files) exploring cross-target application lifecycles, typed display scene-graph wrappers, async asset loading, and MUnit test fixtures."
 story:
   why: "Octane Core explores how a game framework can share scene and asset concepts across targets."
-  work: "Built typed display wrappers, asynchronous asset loading and application lifecycle hooks, with MUnit fixtures for the framework."
+  work: "Built typed display wrappers, asynchronous asset loading, and application lifecycle hooks, with MUnit fixtures for the framework."
   now: "The Haxe and PixiJS experiment is archived."
 homeSummary: "Haxe/Pixi game-framework experiments covering application structure, display abstractions, asset loading, and platform integration."
 peekCaption: "MUnit sprite assets, core subsystems & module boundaries"
@@ -31,7 +31,7 @@ homeStack:
   - "PixiJS"
   - "MUnit"
 highlights:
-  - "Compose scenes from containers, sprites and bitmap fonts"
+  - "Compose scenes from containers, sprites, and bitmap fonts"
   - "Load asset manifests and textures asynchronously"
   - "Run the game loop through interchangeable platform renderers"
 layers:

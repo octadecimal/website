@@ -5,9 +5,9 @@ type ProjectStatus = Pick<CollectionEntry<'projects'>['data'], 'status'>;
 export const NOW_BUILDING = {
   reviewed: 'Dec 2026',
   picks: [
-    { slug: 'emotiona' },
     { slug: 'upshot' },
     { slug: 'folkstead', description: 'A home for independent communities.' },
+    { slug: 'emotiona' },
     { slug: 'medspread', description: 'Medication scheduling across web and Android.' },
     { slug: 'virtue-crew' },
   ],
