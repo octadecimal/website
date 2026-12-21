@@ -1,10 +1,9 @@
 # Site Polish
 
-**Status:** proposed
+**Status:** complete
 
 The owner approved the Home, About, Project and zoom study `site-polish@1`
-on Dec 20, 2026. All six slices are proposed. Design approval alone
-does not authorize implementation.
+on Dec 20, 2026. All six slices have merged.
 
 [Planning index](../plans.md)
 
@@ -31,8 +30,10 @@ The owner confirmed the following on Dec 20, 2026.
    hero, on About and in the footer. The owner clarified on Dec 20, 2026
    that the footer must add Copy beside the email, matching Home and About,
    overriding the study's omission.
-3. The owner requested a recommendation on numbering. The approved study
-   confirms examples only. The full policy below remains a proposal.
+3. Apply the numbering and ordering rule below. Use one known category slug
+   in `/?domain=<slug>#index`. Invalid or duplicate values show All. Keep
+   canonical URLs query-free and all index rows available without scripts.
+   [#50](https://github.com/octadecimal/website/pull/50)
 4. Keep auto-advance, a progress line and Pause/Play. Pause for hover and
    focus. Stop on deliberate interaction until explicit Play. Lock the
    pressed image at `pointerdown`. Open fitted zoom with its own navigation.
@@ -40,7 +41,9 @@ The owner confirmed the following on Dec 20, 2026.
    the [résumé](https://www.dylanheyes.com/). Leave out collaborator claims,
    solo wording and role fields.
 6. Keep the current Bay Window Daybed and MLE Platform images. Dylan will
-   provide replacements for a later asset-only swap.
+   provide replacements for a later asset-only swap. Use browser labels only
+   for eligible live domains. Keep dossier and Next project previews plain.
+   [#51](https://github.com/octadecimal/website/pull/51)
 7. Dylan left MahiGaming in May 2026. Describe that work in the past tense.
    The hero availability line reads “Open to principal and architect roles,
    remote or in Las Vegas” with no final period.
@@ -51,12 +54,13 @@ The owner confirmed the following on Dec 20, 2026.
    it. Omit “shared runtime” from all MahiGaming copy.
 9. Use “woodworking”. Keep programming for fun in the off-hours copy.
 10. Use the approved study's copy verbatim, including punctuation. Remove
-    em dashes everywhere on the site and enforce this on the built pages.
+    em dashes everywhere on the site. Recursively check the generated HTML
+    after the Astro build with a dedicated `postbuild` suite, separate from
+    pre-build unit tests. [#51](https://github.com/octadecimal/website/pull/51)
 11. When the project H1 scrolls behind the header, show a compact project
     bar immediately below it. Use an IntersectionObserver.
 
-**Proposed numbering and ordering rule** Merging this plan approves the
-entire recommendation for Decision 3. Show numbers only on the eight
+**Numbering and ordering rule** Show numbers only on the eight
 Selected work cards. Use a Selected tag in the index and named neighbours
 on project pages. Keep two-digit numbers as internal keys. Search and Selected
 work use ascending number. Selected projects cycle within 01–08. For any
