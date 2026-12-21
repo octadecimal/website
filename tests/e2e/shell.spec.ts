@@ -314,17 +314,29 @@ test.describe('shared shell invariants', () => {
       } else {
         await expect(brand.getByText('Dylan Heyes', { exact: true })).toBeVisible();
       }
-      const metrics = await page
-        .locator('.hdr a,.hdr button')
-        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-      let end = 0;
-      for (const box of metrics) {
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        expect(box.height).toBeGreaterThanOrEqual(44);
-        expect(box.x).toBeGreaterThanOrEqual(end);
-        end = box.right;
+      for (const theme of width <= 700 ? ['ink', 'paper'] : ['ink']) {
+        if (theme === 'paper') await page.getByRole('button', { name: 'Switch theme' }).click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        const metrics = await page
+          .locator('.hdr a,.hdr button')
+          .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+        let end = 0;
+        for (const box of metrics) {
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.x).toBeGreaterThanOrEqual(end);
+          end = box.right;
+        }
+        expect(end).toBeLessThanOrEqual(width);
+        if (width <= 700) {
+          const [about, search, switcher] = await page
+            .locator('.hdr .nav a:last-child, .hdr .kbtn, .hdr .ibtn')
+            .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+          expect(search!.left - about!.right).toBe(8);
+          expect(switcher!.left - search!.right).toBe(8);
+          expect(width - switcher!.right).toBe(16);
+        }
       }
-      expect(end).toBeLessThanOrEqual(width);
       await page.evaluate(() => window.scrollTo(0, 600));
       expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

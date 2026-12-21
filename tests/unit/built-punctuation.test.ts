@@ -28,7 +28,7 @@ test('reports missing pages even when other HTML exists', () => {
   ]);
 });
 
-test.each(['\u2014', '&mdash;', '&#8212;', '&#x2014;', '&#X002014', '&#0008212'])(
+test.each(['\u2014', '&mdash;', '&#8212;', '&#x2014;', '&#X002014', '&#0008212', '&#151;', '&#x97;'])(
   'finds %s in nested HTML attributes and 404 text',
   (dash) => {
     mkdirSync(join(fixture, 'projects', 'extra'), { recursive: true });
