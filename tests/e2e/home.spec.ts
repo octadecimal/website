@@ -104,7 +104,7 @@ test('Now building and the chronological index work without JavaScript', async (
       'Medication scheduling across web and Android.',
       'An invite-only meetup planner with group chat and RSVP proposals.',
     ]);
-    await expect(picks.locator('.st')).toHaveText(['active', 'v3', 'pre-release', 'active', 'active']);
+    await expect(picks.locator('.st')).toHaveText(['active', 'v4', 'pre-release', 'active', 'active']);
     expect(await picks.evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.pathname)))
       .toEqual(['emotiona', 'upshot', 'folkstead', 'medspread', 'virtue-crew'].map(path));
     await expect(picks.nth(3).locator('img')).toHaveAttribute('src', /medspread-dashboard/);
@@ -123,6 +123,8 @@ test('Now building and the chronological index work without JavaScript', async (
         .map(([year, ids]) => ({ year, links: ids.map(path) })),
     );
     const rows = page.locator('#index .row');
+    await expect(rows.and(page.locator(`[href="${path('upshot')}"]`)).locator('.st'))
+      .toHaveText('active · v4');
     await expect(rows.locator('.no')).toHaveCount(0);
     const tileProjects = await rows.filter({ has: page.locator('.initial') }).evaluateAll(
       (links: HTMLAnchorElement[]) => links.map((link) => link.pathname).sort(),
@@ -195,7 +197,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
   ]);
   await expect(cards.locator('.st')).toHaveText([
     'active',
-    'active · v3',
+    'active · v4',
     'pre-release',
     'in design',
     'active',

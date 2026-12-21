@@ -199,6 +199,9 @@ Rules:
 - Keep project stories grounded in existing dossiers, repositories and the
   résumé. Use a design focus for unbuilt concepts and keep clone controls in
   the Links rail.
+- Use `active · v4` for Upshot in the collection. Now building shows the
+  compact `v4` label. Selected work, the Full index and the dossier show
+  the full status. Keep the story's availability wording version-neutral.
 - Keep the compact bar flush below the sticky header after the H1 passes,
   and remove the compact controls from focus and accessibility navigation when hidden.
 
