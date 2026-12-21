@@ -224,51 +224,23 @@ Rules:
 
 ### Slice 6: Frames, small screens and punctuation
 
-- **Status:** in progress
+- **Status:** merged in #51
 - **Merge:** on green
 
-Picked for a build from merged Plan PR https://github.com/octadecimal/website/pull/44 (202de836420b84625d21c501f6ea05a4f00216b8) on 2026-12-20.
+Desktop, CLI and woodworking previews use plain frames. The compact bar meets
+the phone header, and the About Background includes woodworking and making
+pizza from scratch. The build checks punctuation across all generated pages.
 
-Mockup: [Shell and cards](mockups/site-polish/6.html#home) and [Project](mockups/site-polish/6.html#project)
+Rules:
 
-**Outcome** Frames suit the work, the narrow header fits and each build
-checks the site's punctuation.
-
-**Changes for members** Desktop apps, CLI projects and woodworking previews
-lose misleading URL bars. The phone header keeps every control accessible.
-
-Integrate shared presentation and build checks for Decisions 6 and 10.
-
-- Apply the study's plain frames across `ProjectFrame.astro`, the viewer
-  and Next project. Cover Scenerra, MLE and Daybed explicitly. Preserve
-  artwork positioning, media order and paths. For other marketing slides
-  add useful caption details where the image repeats the headline. Verify
-  legibility in phone zoom. Keep approved captions verbatim.
-- Match the phone header in `BaseLayout.astro`, hiding the visible name but
-  retaining DH and an accessible home label. Use the neutral “Built with
-  Upshot” external link shown in the footer instead of the warning triangle.
-- Sweep templates, project content, metadata, accessible names and UI strings
-  for U+2014. Replace each with appropriate punctuation. Update exact title
-  and label assertions.
-- CI runs `test:unit` before `build`. Use an npm `postbuild` script to run
-  a separate Vitest unit test against fresh output, outside the pre-build
-  `tests/unit` glob, with its own include configuration. Scan every HTML
-  file recursively under `dist/`, including metadata and `404.html`.
-  Fail on literal or entity-encoded em dashes, missing output or missing
-  expected pages. Report offending paths. Keep one build and the existing
-  CI workflow and Upshot pin.
-- Complement the HTML test with Playwright assertions on rendered text
-  and accessible names after interaction. Check email and clone feedback,
-  search announcements and no-match suggestions, zoom titles, captions and
-  control labels for U+2014. Each later slice keeps these assertions current.
-  Scope checks to site output and UI, excluding vendor bundles.
-
-**Verify** Exercise the post-build test with failing fixtures and the real
-33 canonical pages plus 404. Check `workflow.test.ts`, `home.spec.ts`,
-`projects.spec.ts`, `shell.spec.ts`, `secondary-pages.spec.ts` and
-`site-audit.spec.ts` for titles, labels, frames, header, links and overflow.
-Capture web and non-web previews, header and footer. Also check 320px and
-375px targets and wrapping.
+- Keep browser labels limited to eligible web previews and preserve plain
+  frames in the dossier viewer and Next project. Preserve approved media,
+  positioning, order and captions.
+- At phone widths, use 16px header gutters and retain the DH mark and its
+  accessible home name. Keep hit targets at least 44px and non-overlapping.
+- Keep built HTML free of em dashes. Run the dedicated postbuild Vitest
+  suite after Astro renders the site and maintain interaction coverage for
+  dynamic text and accessible names.
 
 ## Deferred
 
