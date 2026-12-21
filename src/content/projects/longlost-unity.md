@@ -9,7 +9,7 @@ status: "archive prototype"
 year: "2019"
 tagline: "Unity tile-world prototype driven by declarative ScriptableObject TileRuleSet authoring."
 homeTagline: "A Unity tile world driven by reusable TileRuleSet assets."
-summary: "A 2019 Unity prototype exploring declarative procedural tile worlds—matching 8-neighbor bitmask adjacency rules (HillField_* and RoadField_*) against authored ScriptableObject TileRuleSets and palettes."
+summary: "A 2019 Unity prototype exploring declarative procedural tile worlds. It matches 8-neighbor bitmask adjacency rules (HillField_* and RoadField_*) against authored ScriptableObject TileRuleSets and palettes."
 story:
   why: "Procedural tile maps need a way to join roads, fields and hills without hand-placing every tile."
   work: "Built adjacency rules that read the eight neighboring tiles and select artwork from an interchangeable palette."

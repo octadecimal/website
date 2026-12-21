@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { centeredArtworkStyle, frameLabel } from '../../lib/projects';
+import { centeredArtworkStyle } from '../../lib/projects';
 import ProjectSchematic from '../ProjectSchematic.astro';
 
 export interface Props {
@@ -46,9 +46,6 @@ const visuals = [...shots, {
           class="stage"
         >
           <div class="frame">
-            <div class="chrome" aria-hidden="true">
-              <i></i><i></i><i></i><span>{'src' in item ? frameLabel(project.data) : 'architecture'}</span>
-            </div>
             {'src' in item ? (
               <button
                 type="button"

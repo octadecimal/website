@@ -15,7 +15,7 @@ story:
   work: "Built a visual studio for scenes and assets, with deterministic Rust game math and an authoritative runtime on the other side of that boundary."
   now: "Bloom is experimental. The repository shows a test room for the authoring workbench."
 homeSummary: "Authoring platform built around a hard trust boundary: AI-assisted React/Pixi studio separated from compiled Rust math and an authoritative runtime."
-peekCaption: "Vector schematic — Studio → Trusted Rust Math → Runtime"
+peekCaption: "Vector schematic: Studio → Trusted Rust Math → Runtime"
 primaryLanguage: "TypeScript"
 languageColor: "#3178c6"
 languages:

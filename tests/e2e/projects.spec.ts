@@ -476,10 +476,23 @@ test.describe('touch zoom', () => {
   test('tapping the stage over each modal control only opens the pressed image', async ({ page }) => {
     await page.clock.install();
     await page.goto('/projects/emotiona/');
-    const stage = page.locator('#media-stage');
     const dialog = page.getByRole('dialog');
-    for (const [x, y] of [[334, 205], [58, 371], [332, 371]] as const) {
-      await stage.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 150));
+    const trigger = page.getByRole('button', { name: 'Zoom Playtest' });
+    await trigger.press('Enter');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('img').evaluate((img: HTMLImageElement) => img.decode());
+    const targets = await Promise.all(['Close', 'Previous screenshot', 'Next screenshot'].map(
+      name => dialog.getByRole('button', { name, exact: true }).evaluate(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x + width / 2, y + height / 2] as const;
+      }),
+    ));
+    await page.reload();
+    for (const [x, y] of targets) {
+      await trigger.evaluate((el, targetY) => {
+        const { top, height } = el.getBoundingClientRect();
+        window.scrollBy({ top: top + height / 2 - targetY, behavior: 'instant' });
+      }, y);
       await page.touchscreen.tap(x, y);
       await expect(dialog).toHaveAccessibleName('Emotiona · Playtest');
       await page.clock.runFor(6200);
@@ -708,7 +721,7 @@ for (const [index, slug] of slugs.entries()) {
     const path = `/projects/${slug}/`;
     expect((await page.goto(path))?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(project.name);
-    expect(await page.title()).toContain(`${project.name} —`);
+    expect(await page.title()).toContain(`${project.name} |`);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://octadecimal.com' + path,
@@ -778,9 +791,7 @@ for (const [index, slug] of slugs.entries()) {
       project.githubUrl,
     );
     await expect(page.locator('.pacts a', { hasText: 'Visit' })).toHaveCount(live ? 1 : 0);
-    await expect(page.locator('.pstage .chrome:visible span')).toHaveText(
-      live ? new URL(live).hostname.replace(/^www\./, '') : 'github.com/' + project.repo,
-    );
+    await expect(page.locator('.pstage .chrome')).toHaveCount(0);
     expect(
       await page
         .locator('a[href^="http"]')
@@ -934,6 +945,21 @@ for (const theme of ['ink', 'paper']) {
     await expect.poll(bounds).toEqual({ gap: 0, height: 48 });
     await expect(bar).toHaveAttribute('aria-hidden', 'false');
     await expect(bar.locator('small')).toBeHidden();
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await scrollPastHeading();
+      await expect.poll(bounds).toEqual({ gap: 0, height: 48 });
+      const targets = await compact.getByRole('link').evaluateAll(links =>
+        links.map(link => link.getBoundingClientRect().toJSON()),
+      );
+      expect(targets).toHaveLength(2);
+      for (const target of targets) {
+        expect(target.width).toBeGreaterThanOrEqual(44);
+        expect(target.height).toBeGreaterThanOrEqual(44);
+      }
+      expect(targets[0]!.right).toBeLessThanOrEqual(targets[1]!.left);
+      expect(targets[1]!.right).toBe(width - 16);
+    }
     const facts = await page.locator('.facts').evaluate(el => {
       const [first, second, third] = Array.from(el.children, cell => cell.getBoundingClientRect());
       return first!.left === third!.left && first!.width + second!.width === third!.width &&

@@ -15,7 +15,7 @@ story:
   work: "Built a Unity client and an ASP.NET Core API with shared models. The client tracks remote tasks, while the server resolves timed exploration, mining and recipe-based crafting."
   now: "The 2017 prototype is preserved with its three source projects and original artwork."
 homeSummary: "2017 Unity/C# architecture showcase spanning 76 C# files across a Unity client, ASP.NET Core Repository/UnitOfWork API, and shared domain models."
-peekCaption: "Vector schematic — Homespace.Client → Homespace.Server → Homespace.Shared"
+peekCaption: "Vector schematic: Homespace.Client → Homespace.Server → Homespace.Shared"
 primaryLanguage: "C#"
 languageColor: "#7355dd"
 languages:

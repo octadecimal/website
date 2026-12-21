@@ -9,7 +9,7 @@ status: "archive"
 year: "2022"
 tagline: "Custom slot-math DSL compiler using Nearley/Moo with a slotrc CLI, Monaco IDE, and GraphQL."
 homeTagline: "A slot-math DSL compiler with a slotrc CLI and web IDE."
-summary: "A domain-specific language and compiler toolchain for slot-math authoring—combining a Nearley/Moo grammar, slotrc CLI compiler, Monaco web IDE, and an Apollo GraphQL + Socket.IO execution server."
+summary: "A domain-specific language and compiler toolchain for slot-math authoring. It combines a Nearley/Moo grammar, slotrc CLI compiler, Monaco web IDE, and an Apollo GraphQL + Socket.IO execution server."
 story:
   why: "Slot math rules need a structured way to be authored and turned into an executable model."
   work: "Built a domain-specific language and compiler, the slotrc CLI and a browser IDE, with a server for running compiled models."

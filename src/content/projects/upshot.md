@@ -57,7 +57,7 @@ layers:
 media:
   - label: "workflow.png"
     src: "../../assets/projects/upshot-workflow.png"
-    caption: "An agentic AI workflow plugin for Claude Code, Codex, and Antigravity. Plan, build, test, and review software."
+    caption: "The workflow starts with a plan, branches into build and test, and brings both results together for review."
     objectPosition: "50% 50%"
   - label: "timeline.png"
     src: "../../assets/projects/upshot-timeline.png"

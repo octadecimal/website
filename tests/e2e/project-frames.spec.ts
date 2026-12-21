@@ -20,3 +20,18 @@ for (const [slug, name] of [
     await expect(panel.locator('.chrome')).toBeHidden({ timeout: 1000 });
   });
 }
+
+test('web cards can show the live domain while Next project uses a plain preview', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('#work article').filter({
+    has: page.getByRole('link', { name: 'Folkstead', exact: true }),
+  });
+  await expect(card.locator('.frame img')).toBeVisible();
+  await expect(card.locator('.chrome')).toBeVisible();
+  await expect(card.locator('.chrome')).toHaveText('folkstead.app');
+
+  await page.goto('/projects/emotiona/');
+  const next = page.getByRole('link', { name: /Next project Upshot/ });
+  await expect(next.locator('img')).toBeVisible();
+  await expect(next.locator('.chrome')).toBeHidden();
+});

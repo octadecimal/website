@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { frameLabel, inFullIndexOrder, projectNeighbors, projectStats, publicSite, selectedProjects, statusKind } from '../../src/lib/projects';
+import { inFullIndexOrder, projectNeighbors, projectStats, publicSite, selectedProjects, statusKind } from '../../src/lib/projects';
 import { selectNowBuilding } from '../../src/components/home/now-building';
 import { matchesQuery, searchText } from '../../src/lib/search';
 import { PROFILE } from '../../src/data/site';
@@ -188,10 +188,6 @@ describe('project content & site data invariants', () => {
     }
     const quietly = parsedProjects.find(({ slug }) => slug === 'quietly')!.data;
     expect(quietly.liveUrl).toBeUndefined();
-    expect(frameLabel(quietly)).toBe('github.com/' + quietly.repo);
-    expect(frameLabel(parsedProjects.find(({ slug }) => slug === 'emotiona')!.data)).toBe(
-      'emotiona.app',
-    );
     for (const field of ['githubUrl', 'archiveUrl', 'demoUrl']) {
       expect(
         projectFrontmatterSchema.safeParse({ ...quietly, [field]: 'javascript:alert(1)' }).success,
