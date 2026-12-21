@@ -10,6 +10,10 @@ year: "2017"
 tagline: "C# genetic-algorithm experiment for evolving slot reel strips toward target paytables."
 homeTagline: "A genetic algorithm for evolving slot reel strips."
 summary: "A 2017 C#/.NET genetic-algorithm experiment (41 files) that encodes 5-reel symbol sequences as chromosomes and evolves populations toward target RTP and hit-frequency paytables."
+story:
+  why: "This experiment explores how to find reel layouts that approach target return and hit frequency."
+  work: "Represented five reels as a chromosome and evolved candidate layouts toward a target paytable."
+  now: "The C# experiment is archived. It comes from the independent reel-layout research documented on my résumé."
 homeSummary: "C# genetic-algorithm experiment for evolving slot reel strips and target paytables."
 peekCaption: "Genetic breeding loop, DNA chromosomes & RTP convergence"
 primaryLanguage: "C#"
@@ -27,9 +31,9 @@ homeStack:
   - "Genetic Algorithms"
   - "Slot Math"
 highlights:
-  - "Encodes 5-reel strip sequences as evolvable SlotMachineDNA chromosomes"
-  - "Breeder.cs tournament selection, crossover, and weighted mutation"
-  - "XML-driven Settings.xml & Environment.xml target RTP definitions"
+  - "Represent a five-reel layout as one candidate"
+  - "Evolve layouts through selection, crossover and mutation"
+  - "Configure a target return and compare candidate layouts against it"
 layers:
   - name: "Genome"
     detail: "SlotMachineDNA, Chromosome & ReelSet symbol sequences"

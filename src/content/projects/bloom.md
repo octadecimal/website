@@ -10,6 +10,10 @@ year: "2026"
 tagline: "AI-assisted casino game authoring with deterministic math and an authoritative runtime."
 homeTagline: "AI-assisted casino game creation with deterministic math."
 summary: "An experimental authoring platform built around a hard architectural trust boundary: creative iteration happens in a React/Pixi visual studio, while game outcomes stay strictly inside verified Rust math and an authoritative server."
+story:
+  why: "AI-assisted casino game authoring needs a boundary between creative iteration and the code that decides outcomes."
+  work: "Built a visual studio for scenes and assets, with deterministic Rust game math and an authoritative runtime on the other side of that boundary."
+  now: "Bloom is experimental. The repository shows a test room for the authoring workbench."
 homeSummary: "Authoring platform built around a hard trust boundary: AI-assisted React/Pixi studio separated from compiled Rust math and an authoritative runtime."
 peekCaption: "Vector schematic — Studio → Trusted Rust Math → Runtime"
 primaryLanguage: "TypeScript"
@@ -39,9 +43,9 @@ homeStack:
   - "Python"
   - "PixiJS"
 highlights:
-  - "Strict separation between AI-assisted creative authoring and outcome-deciding code"
-  - "Shared Rust deterministic slot math and signed game-package format"
-  - "Visual Pixi scene inspection, design docs, asset workflows, and audit records"
+  - "Explore creative directions in a visual studio behind a boundary that keeps game outcomes deterministic"
+  - "Inspect scenes and iterate on artwork and design documents"
+  - "Package game content for use by the authoritative runtime"
 layers:
   - name: "Studio"
     detail: "React/TS workbench, chat, design docs & Pixi scene inspector"

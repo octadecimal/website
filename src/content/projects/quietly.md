@@ -10,6 +10,10 @@ year: "2026"
 tagline: "Consumer prototype for introvert dating built with React 18, NestJS, SQLite, and WebSocket chat."
 homeTagline: "A dating app prototype designed for introverts."
 summary: "A calm, low-pressure dating prototype designed for introverts, pairing a React 18 + Tailwind client with a NestJS + SQLite API, real-time WebSocket match messaging, seeded demo profiles, and Playwright E2E coverage."
+story:
+  why: "Quietly explores a slower way for introverts to meet people and start talking."
+  work: "Built mobile-friendly discovery, mutual matches and persistent real-time chat, with block and report controls."
+  now: "Quietly is a prototype with seeded profiles for local testing."
 homeSummary: "Consumer prototype for introvert dating built with React 18, NestJS, SQLite, WebSocket chat, and Playwright E2E coverage."
 peekCaption: "Discover grid, match chat & profile onboarding"
 primaryLanguage: "TypeScript"
@@ -33,9 +37,9 @@ homeStack:
   - "NestJS"
   - "SQLite"
 highlights:
-  - "Calm Discover feed with seeded demo profiles and zero swipe fatigue"
-  - "Real-time Socket.IO match conversations with block/report safety controls"
-  - "Full-stack SQLite persistence with sharp image processing and E2E tests"
+  - "Browse a discovery feed with seeded demo profiles"
+  - "Talk to mutual matches in live conversations"
+  - "Block or report accounts from the app"
 layers:
   - name: "Web Client"
     detail: "React 18 Discover feed, Matches chat & profile onboarding"

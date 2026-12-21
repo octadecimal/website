@@ -10,6 +10,10 @@ year: "2010"
 tagline: "Flash/ActionScript 3 tool for creating and animating non-linear parametric curves."
 homeTagline: "A Flash editor for designing non-linear parametric curves."
 summary: "A 2010 ActionScript 3 curve-authoring application (39 AS3 files) for building and animating non-linear parametric curves in Flash, structured with PureMVC curve/point commands, CurveProxy state, and a modular Canvas/UI workspace."
+story:
+  why: "Flash animations need custom motion curves when simple easing functions aren't enough."
+  work: "Built a visual editor for creating and animating nonlinear parametric curves, with commands for managing curves and points."
+  now: "Curvebend is an archived Flash authoring tool."
 homeSummary: "ActionScript 3 application (39 AS3 files) for authoring and animating non-linear parametric curves in Flash with PureMVC curve commands and a modular canvas UI."
 peekCaption: "Parametric spline editor, CurveProxy & canvas workspace"
 primaryLanguage: "ActionScript"
@@ -27,9 +31,9 @@ homeStack:
   - "Flash"
   - "Parametric Curves"
 highlights:
-  - "Interactive CurveView and CurveMediator spline editor for non-linear motion curves"
-  - "PureMVC curve authoring commands (CCreateCurve, CAddCurve, CAddPoint, CSelectCanvas)"
-  - "Separated com.curvebend.ui.core canvas parameters from curve evaluation models"
+  - "Shape a nonlinear motion curve by editing its control points"
+  - "Animate the resulting curve within Flash"
+  - "Work with multiple curves and canvases through the editor"
 layers:
   - name: "Curve Engine"
     detail: "CurveProxy.as, CurveVO.as, CurveParameters.as & CurveView.as"

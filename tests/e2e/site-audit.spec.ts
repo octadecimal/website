@@ -207,6 +207,12 @@ test.describe('site-wide 33-route integration audit', () => {
       await index.getByRole('link', { name: /Emotiona/ }).click();
       await checkArrival('/projects/emotiona/');
 
+      await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Games & Math' }).click();
+      await checkArrival('/?domain=games-math#index');
+      await expect(filter).toHaveAttribute('aria-pressed', 'true');
+      await index.getByRole('link', { name: /Emotiona/ }).click();
+      await checkArrival('/projects/emotiona/');
+
       const pager = page.getByRole('navigation', { name: 'Adjacent projects' });
       await pager.getByRole('link', { name: 'Next: Upshot' }).click();
       await checkArrival('/projects/upshot/');
@@ -246,6 +252,10 @@ test.describe('site-wide 33-route integration audit', () => {
       await expect(index.getByRole('group', { name: 'Filter by domain' })).toBeHidden();
       await index.getByRole('link', { name: /Emotiona/ }).click();
       await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+      await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Games & Math' }).click();
+      await expect(page).toHaveURL(/\/\?domain=games-math#index$/);
+      await expect(index.getByRole('link')).toHaveCount(31);
+      await index.getByRole('link', { name: /Emotiona/ }).click();
       await page.getByRole('link', { name: 'Next: Upshot' }).click();
       await expect(page).toHaveURL(/\/projects\/upshot\/$/);
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'About' }).click();
@@ -316,7 +326,11 @@ test.describe('site-wide 33-route integration audit', () => {
         if (target.origin !== SITE_ORIGIN) continue;
 
         expect(href, message).toMatch(/^(?:[\/#]|https:\/\/)/);
-        expect(target.search, message).toBe('');
+        if (target.search) {
+          expect(target.pathname, message).toBe('/');
+          expect(target.hash, message).toBe('#index');
+          expect(target.search, message).toMatch(/^\?domain=(platforms|devtools|games-math|craft)$/);
+        }
         expect(target.pathname, message).not.toMatch(/^\/archive(?:\/|$)/);
         expect(target.pathname, message).toMatch(/\/$/);
         const targetPage = pages.get(target.pathname);
@@ -464,7 +478,7 @@ test.describe('site-wide 33-route integration audit', () => {
             [main.locator('.zoom:visible'), dossier ? 1 : 0],
             [main.getByRole('group', { name: 'Filter by domain' }).getByRole('button'), route === '/' ? 5 : 0],
             [main.getByRole('navigation', { name: 'Adjacent projects' }).getByRole('link'), dossier ? 2 : 0],
-            [main.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'), dossier ? 1 : 0],
+            [main.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'), dossier ? 2 : 0],
             [main.locator('.nf-btn'), route === '/404.html' ? 2 : 0],
           ] as const;
 

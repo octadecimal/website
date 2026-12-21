@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { frameLabel, projectStats, publicSite, statusKind } from '../../src/lib/projects';
+import { frameLabel, inFullIndexOrder, projectNeighbors, projectStats, publicSite, selectedProjects, statusKind } from '../../src/lib/projects';
 import { selectNowBuilding } from '../../src/components/home/now-building';
 import { matchesQuery, searchText } from '../../src/lib/search';
 import { PROFILE } from '../../src/data/site';
@@ -50,12 +50,71 @@ describe('project content & site data invariants', () => {
     return { slug, filePath, data };
   });
 
+  it.each(['why', 'work', 'now'])('requires meaningful story text for %s', (field) => {
+    const project = parsedProjects[0]!.data;
+    for (const value of [undefined, '', ' \n\t ']) {
+      const result = projectFrontmatterSchema.safeParse({
+        ...project,
+        story: { ...project.story, [field]: value },
+      });
+      expect(result.success).toBe(false);
+    }
+  });
+
+  it('trims and requires a complete story for every dossier', () => {
+    const project = parsedProjects[0]!.data;
+    expect(projectFrontmatterSchema.safeParse({ ...project, story: undefined }).success).toBe(false);
+    const withPadding = { ...project.story, now: `  ${project.story.now}\n` };
+    expect(projectFrontmatterSchema.parse({ ...project, story: withPadding }).story).toEqual(project.story);
+
+    for (const { slug, data } of parsedProjects) {
+      for (const field of Object.values(data.story)) {
+        expect(field, slug).toMatch(/\S/);
+        expect(field, slug).not.toMatch(/—|\b(?:TBD|TODO)\b/);
+      }
+    }
+  });
+
+  it('rejects a known domain slug assigned to a different category', () => {
+    const project = parsedProjects.find(({ slug }) => slug === 'mesh')!.data;
+    const result = projectFrontmatterSchema.safeParse({ ...project, categorySlug: 'craft' });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map(issue => issue.path)).toEqual([['categorySlug']]);
+    }
+  });
+
+  it('uses the selected cycle and the unfiltered chronological neighbors with wraps', () => {
+    const neighbors = projectNeighbors(parsedProjects);
+    const bySlug = (slug: string) => parsedProjects.find(project => project.slug === slug)!;
+    expect(selectedProjects(parsedProjects).map(({ slug }) => slug)).toEqual([
+      'emotiona', 'upshot', 'folkstead', 'scenerra', 'medspread', 'virtue-crew', 'mle', 'ww-daybed',
+    ]);
+    expect(inFullIndexOrder(parsedProjects).slice(7, 14).map(({ slug }) => slug)).toEqual([
+      'ww-daybed', 'mesh', 'quietly', 'bloom', 'spacer', 'storm', 'bloom-unity',
+    ]);
+    const expected = {
+      emotiona: ['ww-daybed', 'upshot'],
+      'ww-daybed': ['mle', 'emotiona'],
+      mesh: ['ww-daybed', 'quietly'],
+      breeze: ['tilebreeze', 'emotiona'],
+    };
+    for (const [slug, pair] of Object.entries(expected)) {
+      const { prev, next } = neighbors.get(bySlug(slug))!;
+      expect([prev.slug, next.slug]).toEqual(pair);
+    }
+  });
+
   it('keeps technical search terms when shortening Home taglines', () => {
     const queries = {
-      'mle': ['LLM', 'shadow', 'diffing'],
-      'slotr': ['DSL', 'compiler'],
+      'mle': ['LLM', 'shadow', 'diffing', 'deterministic'],
+      'mesh': ['coding-agent', 'WebSocket'],
+      'slotr': ['DSL', 'compiler', 'slotrc', 'CLI', 'IDE'],
       'alchemical': ['AS3'],
-      'breeze': ['AS3'],
+      'breeze': ['AS3', 'sprite', 'GUI', 'tilesheet'],
+      'tilebreeze': ['tilesheet', 'sprite'],
+      'bloom-unity': ['Unity', 'procedural'],
+      'storm': ['geometry'],
       'neuralsense': ['AS3'],
       'nodebend': ['AS3', 'DOM'],
       'curvebend': ['parametric'],

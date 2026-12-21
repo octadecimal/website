@@ -10,6 +10,10 @@ year: "2019"
 tagline: "Unity tile-world prototype driven by declarative ScriptableObject TileRuleSet authoring."
 homeTagline: "A Unity tile world driven by reusable TileRuleSet assets."
 summary: "A 2019 Unity prototype exploring declarative procedural tile worlds—matching 8-neighbor bitmask adjacency rules (HillField_* and RoadField_*) against authored ScriptableObject TileRuleSets and palettes."
+story:
+  why: "Procedural tile maps need a way to join roads, fields and hills without hand-placing every tile."
+  work: "Built adjacency rules that read the eight neighboring tiles and select artwork from an interchangeable palette."
+  now: "Longlost Unity is an archived tile-world prototype with its rule assets and palettes."
 homeSummary: "Unity tile-world prototype driven by declarative ScriptableObject TileRuleSet authoring."
 peekCaption: "Rule-resolved tile map, 8-neighbor bitmasks & palettes"
 primaryLanguage: "C#"
@@ -27,9 +31,9 @@ homeStack:
   - "Unity"
   - "TileRuleSet"
 highlights:
-  - "8-neighbor bitmask matching (N/NE/E/SE/S/SW/W/NW) via TileRule & TileRuleSet"
-  - "Declarative Field, Hill, and Road ScriptableObject rule assets"
-  - "Decoupled Grassland and Debug tile palettes for procedural generation"
+  - "Match neighboring tiles in all eight directions"
+  - "Compose fields, hills and roads from reusable rules"
+  - "Swap between the Grassland and Debug tile palettes"
 layers:
   - name: "Rule Engine"
     detail: "TileRule.cs, TileRuleSet.cs & TileMapGenerator.cs"

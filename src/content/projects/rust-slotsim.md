@@ -10,6 +10,10 @@ year: "2017"
 tagline: "Early Rust slot-math simulator and genetic reel-strip generator with Clap CLI."
 homeTagline: "An early Rust slot-math simulator and reel-strip generator."
 summary: "An early Rust slot-math simulator and genetic reel-strip generator using Serde JSON configs, PaylineEvaluator and ScatterEvaluator traits, and threadpool-backed spin evaluation."
+story:
+  why: "Slot reel experiments need a repeatable way to run many spins and compare generated reel strips."
+  work: "Built a Rust simulator with payline and scatter evaluation, parallel spin processing and genetic reel-strip generation."
+  now: "The Rust prototype is archived with its command-line interface and sample configuration."
 homeSummary: "Early Rust slot-math simulator and reel-strip generator."
 peekCaption: "Live Cargo CLI run, evaluators & JSON config"
 primaryLanguage: "Rust"
@@ -28,9 +32,9 @@ homeStack:
   - "Serde"
   - "Slot Math"
 highlights:
-  - "PaylineEvaluator and ScatterEvaluator traits evaluating WinScenarios"
-  - "Genetic reel-strip chromosome representation (src/genetics/gene.rs)"
-  - "Multi-threaded spin simulation configured via data/default.json"
+  - "Evaluate line and scatter wins separately"
+  - "Generate reel-strip candidates with a genetic representation"
+  - "Simulate many spins in parallel from a saved configuration"
 layers:
   - name: "Evaluators"
     detail: "PaylineEvaluator & ScatterEvaluator over Machine rounds"

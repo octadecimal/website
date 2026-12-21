@@ -10,6 +10,10 @@ year: "2026"
 tagline: "Local AI coding-session platform with Fastify, React, SQLite event replay, and approval controls."
 homeTagline: "Run, watch and steer local coding-agent sessions across your repositories."
 summary: "A local TypeScript platform for running, observing, and steering Claude coding sessions across Git repositories—pairing Fastify, React, SQLite event replay, isolated worktrees, and explicit human approval controls."
+story:
+  why: "Local AI coding sessions across several Git repositories need a place to follow progress and make approval decisions."
+  work: "Built a session cockpit with isolated worktrees, an SQLite event log and WebSocket replay so the UI can recover its session history."
+  now: "Mesh is active. Its repository includes an example session captured with a test driver."
 homeSummary: "Local AI coding-session platform combining Fastify, React, SQLite event replay, and explicit human tool-approval controls."
 peekCaption: "Durable session panel, planning & workspace controls"
 primaryLanguage: "TypeScript"
@@ -33,9 +37,9 @@ homeStack:
   - "React"
   - "SQLite"
 highlights:
-  - "Durable SQLite event log with WebSocket replay and resynchronization"
-  - "Explicit permission modes and human plan approval before task execution"
-  - "135 automated tests covering session lifecycle, replay, and acceptance flows"
+  - "Replay durable session events after a client reconnects"
+  - "Choose permission modes and approve plans before work begins"
+  - "Run sessions across repositories while keeping each session's worktree separate"
 layers:
   - name: "Cockpit UI"
     detail: "React session stream, Plan/Board views & permission prompts"

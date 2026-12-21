@@ -10,6 +10,10 @@ year: "2014"
 tagline: "Unity 4 toroidal terrain streaming engine supporting 16-bit RAW heightmaps and 4-channel RGBA splatmaps."
 homeTagline: "A Unity terrain streamer driven by heightmaps and splatmaps."
 summary: "A 2014 Unity 4 C# terrain streaming architecture designed for massive seamless worlds: recycles an odd-sized grid of runtime TerrainGridCells around a floating-origin player, reads 16-bit unsigned RAW elevation tiles, and unpacks 4-channel RGBA splatmaps into live Unity TerrainData."
+story:
+  why: "A large Unity landscape needs to stream terrain around the player without keeping the entire world loaded."
+  work: "Built a wrapped grid that reuses terrain cells as the player moves, loading 16-bit elevations and four texture channels for each tile."
+  now: "The Unity 4 prototype is archived, with a terrain demo linked below."
 homeSummary: "Unity 4 C# terrain streaming system recycling an odd-sized grid of runtime Terrain cells with 16-bit RAW heightmaps, 4-channel RGBA splatmaps, and floating-origin recentering."
 peekCaption: "Toroidal TerrainGrid streaming, 16-bit RAW & RGBA splatmaps"
 primaryLanguage: "C#"
@@ -28,9 +32,9 @@ homeStack:
   - "C#"
   - "Terrain Streaming"
 highlights:
-  - "Toroidal TerrainGrid wrapping (WrapTerrainGridUp/Down/Left/Right) with floating-origin player recentering"
-  - "BinaryReader 16-bit little-endian RAW elevation loader (513×513 tiles, 65,535 height levels)"
-  - "Runtime TerrainGridCell factory unpacking 4-channel RGBA splat textures into SplatPrototype[4] alphamaps"
+  - "Reuse terrain cells as the player travels across a seamless landscape"
+  - "Read 16-bit elevation tiles as they are needed"
+  - "Use four texture channels to paint the generated terrain"
 layers:
   - name: "Grid Streaming"
     detail: "TerrainGrid.cs floating-origin player tracking & 4-way cell wrap"

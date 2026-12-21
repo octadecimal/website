@@ -37,6 +37,13 @@ const slugs = [
   'bloom',
 ];
 
+const chronological = [
+  ...slugs.slice(0, 8), 'mesh', 'quietly', 'bloom', 'spacer', 'storm', 'bloom-unity',
+  'o8', 'slotr', 'longlost-unity', 'homespace', 'chisel', 'rust-slotsim', 'cs-genetic-reelstrips',
+  'octane-core', 'hx-neato-core', 'alchemical', 'unity-terrain-gen', 'voyage', 'nodebend',
+  'curvebend', 'neuralsense', 'tilebreeze', 'breeze',
+];
+
 function source(slug: string): ProjectFrontmatter {
   const markdown = readFileSync(`src/content/projects/${slug}.md`, 'utf8');
   return parse(markdown.split(/^---\s*$/m)[1]!);
@@ -69,13 +76,13 @@ test('centers Folkstead artwork in gallery thumbnails and the next-project previ
     const thumbnail = page.getByRole('tab', { name }).locator('img');
     await expect.soft(thumbnail).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
   }
-  const preview = page.locator('.next .frame img');
+  const preview = page.locator('.next img');
   await expect(preview).toHaveAttribute('src', /scenerra-scene/);
   await expect(preview).toHaveCSS('object-fit', 'contain');
 
   await page.goto('/projects/breeze/');
-  await expect(page.locator('.next a')).toHaveAttribute('href', '/projects/bloom/');
-  await expect(preview).toHaveCSS('object-fit', 'cover');
+  await expect(page.locator('a.next')).toHaveAttribute('href', '/projects/emotiona/');
+  await expect(preview).toHaveCSS('object-fit', 'contain');
 
   await page.goto('/projects/upshot/');
   await expect.soft(preview).toHaveCSS('object-position', '50% 50%', { timeout: 1000 });
@@ -224,7 +231,11 @@ test('a hidden tab freezes the six-second timer and its progress line', async ({
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden);
   await setHidden(true);
-  const before = await progress.evaluate((line) => line.getAnimations()[0]!.currentTime);
+  const before = await progress.evaluate(async (line) => {
+    const animation = line.getAnimations()[0]!;
+    await animation.ready;
+    return animation.currentTime;
+  });
   await page.clock.runFor(8000);
   expect(await progress.evaluate((line) => line.getAnimations()[0]!.currentTime)).toBe(before);
   const selected = page.getByRole('tab', { selected: true });
@@ -618,7 +629,7 @@ test('copies the actual repository command, announces success and resets', async
   await page.goto('/projects/upshot/');
   const button = page.getByRole('button', { name: 'Copy clone command' });
   await button.click();
-  await expect(page.locator('#copy-clone')).toHaveText('✓ copied');
+  await expect(page.locator('#copy-clone')).toHaveAccessibleName('✓ copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
   await expect(page.locator('#copy-clone-status')).toHaveText('Clone command copied');
   await expect(button).toBeVisible();
@@ -634,7 +645,7 @@ test('fallback copy succeeds when the clipboard API is unavailable', async ({ pa
     });
   });
   await page.locator('#copy-clone').click();
-  await expect(page.locator('#copy-clone')).toHaveText('✓ copied');
+  await expect(page.locator('#copy-clone')).toHaveAccessibleName('✓ copied');
   await expect(page.locator('body')).toHaveAttribute(
     'data-copied',
     'git clone https://github.com/folkstead/folkstead.git',
@@ -680,8 +691,10 @@ test('keyboard zoom isolates search and theme shortcuts and restores focus on ev
 for (const [index, slug] of slugs.entries()) {
   test(`${slug} presents its dossier, gallery and exact cyclic destinations`, async ({ page }) => {
     const project = source(slug);
-    const prev = slugs[(index - 1 + slugs.length) % slugs.length]!;
-    const next = slugs[(index + 1) % slugs.length]!;
+    const order = index < 8 ? slugs.slice(0, 8) : chronological;
+    const position = order.indexOf(slug);
+    const prev = order[(position - 1 + order.length) % order.length]!;
+    const next = order[(position + 1) % order.length]!;
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('console', (msg) => {
@@ -708,30 +721,32 @@ for (const [index, slug] of slugs.entries()) {
     expect(og).toMatch(/^https:\/\/octadecimal\.com\/_astro\/.+\.webp$/);
     expect((await page.request.get(new URL(og!).pathname)).status()).toBe(200);
 
-    await expect(page.locator('.path a')).toHaveAttribute('href', '/');
-    await expect(page.locator('.path b')).toHaveText(project.name);
-    await expect(page.locator('.pgr span')).toHaveText(
-      `${String(index + 1).padStart(2, '0')} / ${slugs.length}`,
+    await expect(page.locator('.path a').first()).toHaveAttribute('href', '/');
+    await expect(page.getByRole('link', { name: project.category, exact: true })).toHaveAttribute(
+      'href', `/?domain=${project.categorySlug}#index`,
     );
+    await expect(page.locator('.path b')).toHaveText(project.name);
     await expect(
       page.getByRole('link', { name: `Previous: ${source(prev).name}`, exact: true }),
     ).toHaveAttribute('href', `/projects/${prev}/`);
     await expect(
       page.getByRole('link', { name: `Next: ${source(next).name}`, exact: true }),
     ).toHaveAttribute('href', `/projects/${next}/`);
-    await expect(page.locator('.next a')).toHaveAttribute('href', `/projects/${next}/`);
-    await expect(page.locator('.next .label')).toHaveText(
-      `Next project · ${source(next).index} / ${slugs.length}`,
-    );
+    await expect(page.locator('#project-compact a').first()).toHaveAttribute('href', `/projects/${prev}/`);
+    await expect(page.locator('#project-compact a').last()).toHaveAttribute('href', `/projects/${next}/`);
+    await expect(page.locator('a.next')).toHaveAttribute('href', `/projects/${next}/`);
+    await expect(page.locator('.next small')).toHaveText('Next project');
     await expect(page.locator('.next p')).toHaveText(source(next).homeTagline);
     await expect(page.locator('.tag')).toHaveText(project.tagline);
-    await expect(page.locator('.facts dt')).toHaveText(['Status', 'Year', 'Domain', 'Repository']);
+    await expect(page.locator('.facts dt')).toHaveText(['Status', 'Year', 'Built with']);
     await expect(page.locator('.facts dd')).toHaveText([
       project.status,
       project.year,
-      project.category,
-      project.repo,
+      (project.designFocus ?? project.stack.slice(0, 2)).join(' · '),
     ]);
+    await expect(page.locator('.story h2')).toHaveText(['Why I built it', 'What I did', 'Where it is now']);
+    await expect(page.locator('.story p')).toHaveText(Object.values(project.story));
+    await expect(page.locator('.pmain h2').nth(3)).toHaveText('Overview');
     await expect(page.locator('.prose')).toHaveText(project.summary);
     await expect(page.locator('.layers b')).toHaveText(project.layers.map((l) => l.name));
     await expect(page.locator('.hi li')).toHaveText(project.highlights);
@@ -739,6 +754,8 @@ for (const [index, slug] of slugs.entries()) {
       project.languages.map((l) => l.percent + '%'),
     );
     const rail = page.locator('.rail');
+    await expect(rail.getByRole('button', { name: 'Copy clone command' })).toBeVisible();
+    await expect(page.locator('.pacts button')).toHaveCount(0);
     if (slug === 'scenerra') {
       await expect(rail.getByRole('heading', { name: 'Languages' })).toHaveCount(0);
       await expect(rail.getByRole('heading', { name: 'Stack' })).toHaveCount(0);
@@ -813,19 +830,16 @@ for (const [index, slug] of slugs.entries()) {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('.rail')).toHaveCSS('position', 'static');
     await page.evaluate(() => document.fonts.ready);
-    const pager = await page.locator('.pgr').evaluate((el) => {
-      const count = el.querySelector('span')!;
+    const pager = await page.locator('.crumb .pgr').evaluate((el) => {
       const [prev, next] = Array.from(el.querySelectorAll('a'), (link) =>
         link.getBoundingClientRect(),
       );
       return {
-        lines:
-          count.getBoundingClientRect().height / parseFloat(getComputedStyle(count).lineHeight),
         gap: next!.left - prev!.right,
         end: next!.right,
       };
     });
-    expect(pager.lines).toBeLessThanOrEqual(2);
+    await expect(page.locator('.crumb .pgr .name').first()).toBeHidden();
     expect(pager.gap).toBeGreaterThanOrEqual(0);
     expect(pager.end).toBeLessThanOrEqual(390);
     expect(
@@ -841,22 +855,22 @@ for (const [index, slug] of slugs.entries()) {
     ).toBeLessThanOrEqual(1);
     expect(await page.locator('.pstage').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     expect(
-      await page.locator('.path a').evaluate((el) => {
+      await page.locator('.path a').first().evaluate((el) => {
         const text = document.createRange();
         text.selectNodeContents(el);
         return text.getClientRects().length;
       }),
     ).toBe(1);
-    expect(
-      await page
-        .locator('.path a, .pgr a, .pacts .btn, .thumbs button, .rlinks a')
+    // The compact pager can still be translating after the viewport resize.
+    await expect.poll(() =>
+      page.locator('.path a, .pgr a, .pacts .btn, .thumbs button, .rlinks a')
         .evaluateAll((els) =>
-          els.every(
-            (el) =>
-              Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width) >= 44,
-          ),
+          els.flatMap(el => {
+            const { width, height } = el.getBoundingClientRect();
+            return Math.min(height, width) < 44 ? [{ text: el.textContent, width, height }] : [];
+          }),
         ),
-    ).toBe(true);
+    ).toEqual([]);
     await page.locator('.next').scrollIntoViewIfNeeded();
     expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -875,13 +889,66 @@ for (const [index, slug] of slugs.entries()) {
   });
 }
 
-test('cyclic links cross the Bloom and Emotiona boundary in both directions', async ({ page }) => {
-  await page.goto('/projects/emotiona/');
-  await page.getByRole('link', { name: 'Previous: Bloom' }).click();
-  await expect(page).toHaveURL(/\/projects\/bloom\/$/);
-  await page.locator('.next a').click();
+test('switches to the selected cycle when a chronological neighbor is selected', async ({ page }) => {
+  await page.goto('/projects/mesh/');
+  await page.getByRole('link', { name: 'Previous: Bay Window Daybed' }).click();
+  await expect(page).toHaveURL(/\/projects\/ww-daybed\/$/);
+  await page.locator('a.next').click();
   await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
+  await page.getByRole('link', { name: 'Previous: Bay Window Daybed' }).click();
+  await expect(page).toHaveURL(/\/projects\/ww-daybed\/$/);
 });
+
+for (const theme of ['ink', 'paper']) {
+  test(`compact navigation activates, resizes and reverses in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/projects/emotiona/');
+    if (theme === 'paper') await page.locator('#theme').click();
+    const bar = page.locator('#project-compact');
+    const heading = page.getByRole('heading', { level: 1 });
+    const compact = page.getByRole('navigation', { name: 'Adjacent projects (compact)' });
+    const previous = bar.locator('a').first();
+    await expect(compact).toHaveCount(0);
+    await previous.evaluate(link => link.focus());
+    await expect(previous).not.toBeFocused();
+    const scrollPastHeading = () => heading.evaluate(el => {
+      const headerBottom = document.querySelector('.hdr')!.getBoundingClientRect().bottom;
+      window.scrollBy({ top: el.getBoundingClientRect().bottom - headerBottom + 12, behavior: 'instant' });
+    });
+    await scrollPastHeading();
+    await expect(compact.getByRole('link', { name: 'Next: Upshot' })).toBeVisible();
+    await expect(heading).toHaveCSS('opacity', '0');
+    const bounds = () => bar.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return {
+        gap: box.top - document.querySelector('.hdr')!.getBoundingClientRect().bottom,
+        height: box.height,
+      };
+    });
+    await expect.poll(bounds).toEqual({ gap: 0, height: 52 });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.locator('.hdr').evaluate(el => el.getBoundingClientRect().bottom))
+      .toBeLessThan(61);
+    await scrollPastHeading();
+    await expect.poll(bounds).toEqual({ gap: 0, height: 48 });
+    await expect(bar).toHaveAttribute('aria-hidden', 'false');
+    await expect(bar.locator('small')).toBeHidden();
+    const facts = await page.locator('.facts').evaluate(el => {
+      const [first, second, third] = Array.from(el.children, cell => cell.getBoundingClientRect());
+      return first!.left === third!.left && first!.width + second!.width === third!.width &&
+        second!.bottom === third!.top && getComputedStyle(el.children[2]!).borderLeftWidth === '0px';
+    });
+    expect(facts).toBe(true);
+    await previous.evaluate(link => link.focus({ preventScroll: true }));
+    await expect(previous).toBeFocused();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(compact).toHaveCount(0);
+    await expect(heading).toBeFocused();
+    await expect(heading).toHaveCSS('opacity', '1');
+    await expect(page.locator('.crumb .pgr')).toBeVisible();
+  });
+}
 
 for (const theme of ['ink', 'paper']) {
   test(`thumbnail labels remain readable in every state in ${theme}`, async ({ page }) => {

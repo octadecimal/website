@@ -14,7 +14,7 @@
   - `src/components/` — page-scoped (`home/`, `project/`) and shared search, frame, diagram and badge components. `src/layouts/BaseLayout.astro` owns the header, footer and theme initialization.
   - `src/content/projects/` and `src/lib/project-schema.ts` — project dossiers and frontmatter validation schema.
   - `src/assets/projects/` — local bundled project images.
-  - `src/scripts/` — `shell.ts` for search and theme shortcuts (`/` and `t`), `home-index.ts` for domain filtering, and `project-dossier.ts` for gallery, zoom and copy controls.
+  - `src/scripts/` — `shell.ts` for search and theme shortcuts (`/` and `t`), `home-index.ts` for shareable domain filters, `project-compact.ts` for the sticky project pager, and `project-dossier.ts` for gallery, zoom and clone controls.
   - `src/styles/` — design tokens (`tokens.css`) and Full index row styles (`index-rows.css`).
   - `src/data/site.ts`, `src/lib/projects.ts` and `src/lib/search.ts` — site metadata, ordered project data and search matching.
   - `public/_headers` and `public/_redirects` — Cloudflare Pages edge caching/security/`noindex` headers and HTTP 301 redirects from both `/archive` and `/archive/` to `/`.
@@ -26,7 +26,7 @@
 - Use [tokens.css](src/styles/tokens.css) for colors, spacing, and typography, and keep variable Inter bundled locally (`@fontsource-variable/inter`).
 - Preserve accessibility and keyboard UX across the shared shell, index and dossiers: use semantic landmarks/controls, maintain keyboard navigation and visible focus states, respect color contrast, and honor `prefers-reduced-motion`.
 - Keep project dossier copy, tech stacks, metrics, and links in `src/content/projects/*.md` and `src/data/site.ts` grounded in the actual repositories—never invent claims.
-- Use two-digit project numbers to order Selected work (01–08), search and cyclic dossier neighbors. Group the Full index by descending year and order entries within each year by ascending number.
+- Keep two-digit project numbers as internal keys and display them only on the eight Selected work cards. Order Selected work and search by ascending number. Group the Full index by descending year and ascending number within each year. Selected dossiers cycle within 01–08. Other dossiers cycle through the entire unfiltered Full index, regardless of how visitors reached them.
 - Never introduce runtime image hotlinks to `raw.githubusercontent.com`; bundle local assets under `src/assets/projects/` and optimize them at build time with Astro `<Image />`. Dossiers render screenshots in content order followed by an architecture tab. Upshot has six screenshots, Medspread has five, Emotiona has four, and each other dossier has three.
 - Identify the constraints the change must satisfy. Choose the simplest design that makes the required behavior easy to predict. Within the scope of the change, keep or add complexity only when you can explain which constraint it serves.
 - Clean as you go. When you touch a file and spot a small improvement to readability, correctness, or maintainability, make it if it fits the scope of the task and you can verify it alongside the main change.

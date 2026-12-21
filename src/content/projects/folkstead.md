@@ -10,6 +10,10 @@ year: "2026"
 tagline: "A home for independent communities, online and in person."
 homeTagline: "A home for independent communities, online and in person."
 summary: "A shared platform where each independent community owns its members, identity, meetups, and conversations—built in a strict TypeScript Nx monorepo with React, NestJS, and Playwright E2E coverage."
+story:
+  why: "An independent community needs its own identity and a place to organize both online conversations and in-person meetups."
+  work: "Built community spaces with separate memberships, meetup planning and conversations on a shared platform."
+  now: "Folkstead is in pre-release."
 homeSummary: "Shared platform where each community owns its members, identity, meetups, and conversations in a strict TypeScript Nx monorepo."
 peekCaption: "Weekly agenda across Folkstead communities"
 primaryLanguage: "TypeScript"
@@ -37,9 +41,9 @@ homeStack:
   - "Nx"
   - "Playwright"
 highlights:
-  - "Multi-community identity, membership spaces, and independent branding"
-  - "In-person meetups paired with ongoing real-time conversations"
-  - "End-to-end verified Nx monorepo with strict TypeScript and CI"
+  - "Give each community its own identity, membership and branding"
+  - "Organize in-person meetups alongside ongoing conversations"
+  - "Keep chat and meetup activity inside the relevant community"
 layers:
   - name: "Web Client"
     detail: "React + strict TypeScript responsive community workspace"

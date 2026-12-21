@@ -470,7 +470,7 @@ const visuals = [...shots, {
     cursor: zoom-in;
   }
   @media (max-width: 820px) {
-    .pstage { margin-inline: -20px; }
+    .pstage { margin-inline: calc(-1 * var(--gutter)); }
     .media-stage, .pstage figcaption {
       border-inline: 0;
       border-radius: 0;
