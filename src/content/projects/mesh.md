@@ -9,7 +9,7 @@ status: "active"
 year: "2026"
 tagline: "Local AI coding-session platform with Fastify, React, SQLite event replay, and approval controls."
 homeTagline: "Run, watch and steer local coding-agent sessions across your repositories."
-summary: "A local TypeScript platform for running, observing, and steering Claude coding sessions across Git repositories—pairing Fastify, React, SQLite event replay, isolated worktrees, and explicit human approval controls."
+summary: "A local TypeScript platform for running, observing, and steering Claude coding sessions across Git repositories. It pairs Fastify, React, SQLite event replay, isolated worktrees, and explicit human approval controls."
 story:
   why: "Local AI coding sessions across several Git repositories need a place to follow progress and make approval decisions."
   work: "Built a session cockpit with isolated worktrees, an SQLite event log and WebSocket replay so the UI can recover its session history."

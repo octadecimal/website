@@ -74,7 +74,7 @@ const projects = inIndexOrder(await getCollection('projects'));
           <span class="mark" aria-hidden="true">
             DH
           </span>
-          Dylan Heyes
+          <span class="brand-name">Dylan Heyes</span>
         </a>
         <nav class="nav" aria-label="Sections">
           <a href="/" aria-current={activeNav === 'projects' ? 'page' : undefined}>
@@ -482,38 +482,30 @@ const projects = inIndexOrder(await getCollection('projects'));
       margin-inline: 0;
     }
   }
-  @media (max-width: 410px) {
+  @media (max-width: 700px) {
     .hdr .wrap {
-      gap: 4px;
+      gap: 8px;
+      padding-inline: 16px;
     }
-  }
-  @media (max-width: 387px) {
     .brand {
-      font-size: 14px;
-      gap: 6px;
-    }
-    .nav {
-      gap: 0;
-    }
-    .nav a {
-      padding-inline: 7px;
       min-width: 44px;
     }
-  }
-  @media (max-width: 360px) {
-    .brand {
-      white-space: normal;
-      max-width: 84px;
-    }
-    .mark {
-      flex: none;
+    .brand-name {
+      display: none;
     }
     .nav a {
-      padding-inline: 4px;
-      justify-content: center;
+      padding-inline: 8px;
+      min-width: 44px;
     }
-    .hdr .wrap {
-      gap: 2px;
+    .search-trigger,
+    .theme-trigger {
+      margin-inline: -4px;
+    }
+    .kbtn,
+    .ibtn {
+      width: 36px;
+      height: 36px;
+      border-color: var(--line-2);
     }
   }
 </style>

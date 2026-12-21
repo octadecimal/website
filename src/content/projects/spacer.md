@@ -9,7 +9,7 @@ status: "prototype"
 year: "2025"
 tagline: "Space-mining prototype using React, NestJS, Socket.IO, and Capacitor for timed tasks."
 homeTagline: "A real-time space-mining game prototype built with React."
-summary: "A full-stack space-mining prototype built in an Nx monorepo with React, Tailwind, NestJS, Socket.IO, and Capacitor—synchronizing timed mining tasks, player inventory, and live event logs across web and mobile."
+summary: "A full-stack space-mining prototype built in an Nx monorepo with React, Tailwind, NestJS, Socket.IO, and Capacitor. It synchronizes timed mining tasks, player inventory, and live event logs across web and mobile."
 story:
   why: "Spacer explores incremental space mining where timed work and inventory stay in sync across clients."
   work: "Built mining tasks, inventory and live event logs, with a web client and a Capacitor mobile build sharing the same server."

@@ -9,7 +9,7 @@ status: "pre-release"
 year: "2026"
 tagline: "A home for independent communities, online and in person."
 homeTagline: "A home for independent communities, online and in person."
-summary: "A shared platform where each independent community owns its members, identity, meetups, and conversations—built in a strict TypeScript Nx monorepo with React, NestJS, and Playwright E2E coverage."
+summary: "A shared platform where each independent community owns its members, identity, meetups, and conversations. It uses a strict TypeScript Nx monorepo with React, NestJS, and Playwright E2E coverage."
 story:
   why: "An independent community needs its own identity and a place to organize both online conversations and in-person meetups."
   work: "Built community spaces with separate memberships, meetup planning and conversations on a shared platform."

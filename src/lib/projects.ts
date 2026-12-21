@@ -69,7 +69,3 @@ export function publicSite(raw?: string) {
     return;
   }
 }
-
-export function frameLabel(data: Pick<Project['data'], 'repo' | 'liveUrl'>) {
-  return publicSite(data.liveUrl)?.label ?? `github.com/${data.repo}`;
-}

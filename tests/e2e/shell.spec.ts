@@ -288,7 +288,7 @@ test.describe('shared shell invariants', () => {
     }
   });
 
-  for (const width of [1440, 820, 390, 388, 361, 320]) {
+  for (const width of [1440, 820, 390, 388, 375, 361, 320]) {
     test(`keeps full-width main, aligned gutters and sticky controls at ${width}px`, async ({
       page,
     }) => {
@@ -300,23 +300,43 @@ test.describe('shared shell invariants', () => {
       await expect(page.locator('main')).toHaveCSS('width', width + 'px');
       for (const selector of ['.brand', 'main .wrap > :first-child']) {
         const box = await page.locator(selector).first().boundingBox();
-        const gutter = selector === '.brand' ? 20 : 16;
+        const gutter = selector === '.brand' && width > 700 ? 20 : 16;
         expect(box?.x).toBe(Math.max(0, (width - 1240) / 2) + (width > 820 ? 40 : gutter));
       }
       expect((await page.locator('.foot-top').boundingBox())?.x).toBe(
         width > 820 ? Math.max(0, (width - 1240) / 2) + 40 : 16,
       );
-      const metrics = await page
-        .locator('.hdr a,.hdr button')
-        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-      let end = 0;
-      for (const box of metrics) {
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        expect(box.height).toBeGreaterThanOrEqual(44);
-        expect(box.x).toBeGreaterThanOrEqual(end);
-        end = box.right;
+      const brand = page.getByRole('link', { name: 'Dylan Heyes home', exact: true });
+      await expect(brand).toBeVisible();
+      await expect(brand.getByText('DH', { exact: true })).toBeVisible();
+      if (width <= 700) {
+        await expect(brand.getByText('Dylan Heyes', { exact: true })).toBeHidden();
+      } else {
+        await expect(brand.getByText('Dylan Heyes', { exact: true })).toBeVisible();
       }
-      expect(end).toBeLessThanOrEqual(width);
+      for (const theme of width <= 700 ? ['ink', 'paper'] : ['ink']) {
+        if (theme === 'paper') await page.getByRole('button', { name: 'Switch theme' }).click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        const metrics = await page
+          .locator('.hdr a,.hdr button')
+          .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+        let end = 0;
+        for (const box of metrics) {
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.x).toBeGreaterThanOrEqual(end);
+          end = box.right;
+        }
+        expect(end).toBeLessThanOrEqual(width);
+        if (width <= 700) {
+          const [about, search, switcher] = await page
+            .locator('.hdr .nav a:last-child, .hdr .kbtn, .hdr .ibtn')
+            .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+          expect(search!.left - about!.right).toBe(8);
+          expect(switcher!.left - search!.right).toBe(8);
+          expect(width - switcher!.right).toBe(16);
+        }
+      }
       await page.evaluate(() => window.scrollTo(0, 600));
       expect((await page.locator('.hdr').boundingBox())?.y).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
