@@ -17,8 +17,8 @@ test('search announcements and no-match suggestions have clean punctuation', asy
   const search = page.getByRole('dialog');
   const input = search.getByRole('textbox');
   const status = search.getByRole('status');
-  await input.fill('scenerra');
-  await expect(status).toHaveText(/Scenerra, \d+ of \d+/);
+  await input.fill('scenaria');
+  await expect(status).toHaveText(/Scenaria, \d+ of \d+/);
   await expect(status).not.toContainText(EM_DASH);
 
   await input.fill('impossible query');

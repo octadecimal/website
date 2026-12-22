@@ -17,7 +17,7 @@
   - `src/scripts/` — `shell.ts` for search and theme shortcuts (`/` and `t`), `home-index.ts` for shareable domain filters, `project-compact.ts` for the sticky project pager, and `project-dossier.ts` for gallery, zoom and clone controls.
   - `src/styles/` — design tokens (`tokens.css`) and Full index row styles (`index-rows.css`).
   - `src/data/site.ts`, `src/lib/projects.ts` and `src/lib/search.ts` — site metadata, ordered project data and search matching.
-  - `public/_headers` and `public/_redirects` — Cloudflare Pages edge caching/security/`noindex` headers and HTTP 301 redirects from both `/archive` and `/archive/` to `/`.
+  - `public/_headers` and `public/_redirects` — Cloudflare Pages edge caching/security/`noindex` headers and HTTP 301 redirects from `/archive` and `/archive/` to `/` and from `/projects/scenerra` and `/projects/scenerra/` to `/projects/scenaria/`.
 
 ## Implementation
 

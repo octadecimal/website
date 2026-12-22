@@ -155,7 +155,7 @@ test.describe('shared shell invariants', () => {
     const links = dialog.getByRole('link');
     await expect(input).toBeFocused();
     await expect(links).toHaveCount(31);
-    for (const [index, slug] of ['upshot', 'folkstead', 'emotiona', 'scenerra'].entries()) {
+    for (const [index, slug] of ['upshot', 'folkstead', 'emotiona', 'scenaria'].entries()) {
       await expect(links.nth(index)).toHaveAttribute('href', `/projects/${slug}/`);
     }
     await expect(links.last()).toHaveAttribute('href', '/projects/bloom/');

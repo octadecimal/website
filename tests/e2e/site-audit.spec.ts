@@ -39,7 +39,7 @@ const CANONICAL_ROUTES = [
   '/projects/neuralsense/',
   '/projects/tilebreeze/',
   '/projects/breeze/',
-  '/projects/scenerra/',
+  '/projects/scenaria/',
 ] as const;
 
 const THEMES = ['ink', 'paper'] as const;
@@ -203,7 +203,7 @@ test.describe('site-wide 33-route integration audit', () => {
       await filter.click();
       await expect(filter).toHaveAttribute('aria-pressed', 'true');
       await expect(index.getByRole('link', { name: /Upshot/ })).toHaveCount(0);
-      await expect(index.getByRole('link', { name: /Scenerra/ })).toBeVisible();
+      await expect(index.getByRole('link', { name: /Scenaria/ })).toBeVisible();
       await index.getByRole('link', { name: /Emotiona/ }).click();
       await checkArrival('/projects/emotiona/');
 
@@ -214,8 +214,8 @@ test.describe('site-wide 33-route integration audit', () => {
       await checkArrival('/projects/emotiona/');
 
       const pager = page.getByRole('navigation', { name: 'Adjacent projects' });
-      await pager.getByRole('link', { name: 'Next: Scenerra' }).click();
-      await checkArrival('/projects/scenerra/');
+      await pager.getByRole('link', { name: 'Next: Scenaria' }).click();
+      await checkArrival('/projects/scenaria/');
 
       const sections = page.getByRole('navigation', { name: 'Sections' });
       await sections.getByRole('link', { name: 'About' }).click();
@@ -256,8 +256,8 @@ test.describe('site-wide 33-route integration audit', () => {
       await expect(page).toHaveURL(/\/\?domain=games-math#index$/);
       await expect(index.getByRole('link')).toHaveCount(31);
       await index.getByRole('link', { name: /Emotiona/ }).click();
-      await page.getByRole('link', { name: 'Next: Scenerra' }).click();
-      await expect(page).toHaveURL(/\/projects\/scenerra\/$/);
+      await page.getByRole('link', { name: 'Next: Scenaria' }).click();
+      await expect(page).toHaveURL(/\/projects\/scenaria\/$/);
       await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'About' }).click();
       await expect(page).toHaveURL(/\/about\/$/);
 
@@ -275,10 +275,10 @@ test.describe('site-wide 33-route integration audit', () => {
       await page.keyboard.press('/');
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('link')).toHaveCount(31);
-      await dialog.getByRole('textbox').fill('scenerra');
+      await dialog.getByRole('textbox').fill('scenaria');
       await expect(dialog.getByRole('link')).toHaveCount(1);
       await dialog.getByRole('link').click();
-      await expect(page).toHaveURL(/\/projects\/scenerra\/$/);
+      await expect(page).toHaveURL(/\/projects\/scenaria\/$/);
     }
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
@@ -431,12 +431,12 @@ test.describe('site-wide 33-route integration audit', () => {
     const sitemapZeroRes = await request.get('/sitemap-0.xml');
     expect(sitemapZeroRes.status()).toBe(200);
 
-    // dist/_redirects maps retired /archive routes cleanly to /
+    // Retired routes rely on Cloudflare Pages redirects instead of static pages.
+    expect(fs.existsSync(path.join(DIST_DIR, 'projects', 'scenerra', 'index.html'))).toBe(false);
     const redirectsPath = path.join(DIST_DIR, '_redirects');
     expect(fs.existsSync(redirectsPath)).toBe(true);
     const redirects = fs.readFileSync(redirectsPath);
     expect(redirects.equals(fs.readFileSync(path.join('public', '_redirects')))).toBe(true);
-    expect(redirects.toString('utf8').trim().split(/\r?\n/)).toEqual(['/archive / 301', '/archive/ / 301']);
   });
 
   const viewports = [

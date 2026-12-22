@@ -88,7 +88,7 @@ describe('project content & site data invariants', () => {
     const neighbors = projectNeighbors(parsedProjects);
     const bySlug = (slug: string) => parsedProjects.find(project => project.slug === slug)!;
     expect(selectedProjects(parsedProjects).map(({ slug }) => slug)).toEqual([
-      'upshot', 'folkstead', 'emotiona', 'scenerra', 'medspread', 'virtue-crew', 'mle', 'ww-daybed',
+      'upshot', 'folkstead', 'emotiona', 'scenaria', 'medspread', 'virtue-crew', 'mle', 'ww-daybed',
     ]);
     expect(inFullIndexOrder(parsedProjects).slice(7, 14).map(({ slug }) => slug)).toEqual([
       'ww-daybed', 'mesh', 'quietly', 'bloom', 'spacer', 'storm', 'bloom-unity',
@@ -96,7 +96,7 @@ describe('project content & site data invariants', () => {
     const expected = {
       upshot: ['ww-daybed', 'folkstead'],
       folkstead: ['upshot', 'emotiona'],
-      emotiona: ['folkstead', 'scenerra'],
+      emotiona: ['folkstead', 'scenaria'],
       'ww-daybed': ['mle', 'upshot'],
       mesh: ['ww-daybed', 'quietly'],
       breeze: ['tilebreeze', 'upshot'],
@@ -273,24 +273,26 @@ describe('project content & site data invariants', () => {
     }
   });
 
-  it('publishes Scenerra as a design dossier with three centered studies', () => {
-    const scenerra = parsedProjects.find(({ slug }) => slug === 'scenerra')!.data;
-    expect(scenerra).toMatchObject({
+  it('publishes Scenaria as a design dossier with three centered studies', () => {
+    const scenaria = parsedProjects.find(({ slug }) => slug === 'scenaria')?.data;
+    expect(scenaria).toMatchObject({
       index: '04',
+      name: 'Scenaria',
       year: '2026',
       categorySlug: 'games-math',
       status: 'in design',
       primaryLanguage: 'Design',
       languages: [],
+      repo: 'octadecimal/scenerra',
       githubUrl: 'https://github.com/octadecimal/scenerra',
     });
-    expect(scenerra.liveUrl).toBeUndefined();
-    expect(scenerra.media.map(({ label, src, objectPosition }) =>
+    expect(scenaria?.liveUrl).toBeUndefined();
+    expect(scenaria?.media.map(({ label, src, objectPosition }) =>
       [label, path.basename(src), objectPosition],
     )).toEqual([
-      ['scene.png', 'scenerra-scene.png', '50% 50%'],
-      ['direction.png', 'scenerra-direction.png', '50% 50%'],
-      ['assets.png', 'scenerra-assets.png', '50% 50%'],
+      ['scene.png', 'scenaria-scene.png', '50% 50%'],
+      ['direction.png', 'scenaria-direction.png', '50% 50%'],
+      ['assets.png', 'scenaria-assets.png', '50% 50%'],
     ]);
   });
 
@@ -300,7 +302,7 @@ describe('project content & site data invariants', () => {
       'upshot',
       'folkstead',
       'emotiona',
-      'scenerra',
+      'scenaria',
       'medspread',
       'virtue-crew',
       'mle',
@@ -378,7 +380,7 @@ describe('project content & site data invariants', () => {
 describe('Now building selection', () => {
   const picks = ['emotiona', 'upshot', 'folkstead', 'medspread', 'virtue-crew'];
   const projects = [
-    { id: 'scenerra', data: { status: 'in design' } },
+    { id: 'scenaria', data: { status: 'in design' } },
     ...picks.map((id, i) => ({
       id,
       data: { status: ['active', 'active · v3', 'pre-release', 'active', 'active'][i]! },
@@ -392,7 +394,7 @@ describe('Now building selection', () => {
   it.each([
     ['missing', [...picks.slice(0, 4), 'missing'], /missing.*missing/i],
     ['duplicate', [...picks.slice(0, 4), 'emotiona'], /duplicate.*emotiona/i],
-    ['ineligible', [...picks.slice(0, 4), 'scenerra'], /ineligible.*scenerra/i],
+    ['ineligible', [...picks.slice(0, 4), 'scenaria'], /ineligible.*scenaria/i],
     ['incomplete', picks.slice(0, 4), /five/i],
   ] as const)('rejects a %s selection', (_name, slugs, error) => {
     expect(() => selectNowBuilding(projects, slugs)).toThrow(error);
