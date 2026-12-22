@@ -13,7 +13,7 @@ interface Props {
 
 const { project: { id, data }, lead, small, last } = Astro.props;
 const site = publicSite(data.liveUrl);
-const design = id === 'scenerra';
+const design = id === 'scenaria';
 const preview = lead || design || id === 'upshot';
 const external = site ?? (design ? { href: data.githubUrl, label: 'GitHub' } : undefined);
 const shot = data.media[0];

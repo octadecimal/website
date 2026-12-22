@@ -5,7 +5,7 @@ const years = {
     'upshot',
     'folkstead',
     'emotiona',
-    'scenerra',
+    'scenaria',
     'medspread',
     'virtue-crew',
     'mle',
@@ -36,7 +36,7 @@ test('centers opted-in artwork in selected cards and index thumbnails', async ({
     ['folkstead', '50% 50%'],
     ['upshot', '50% 50%'],
     ['emotiona', '50% 50%'],
-    ['scenerra', '50% 50%'],
+    ['scenaria', '50% 50%'],
     ['ww-daybed', '0% 0%'],
   ] as const) {
     const href = `[href="${path(slug)}"]`;
@@ -174,7 +174,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
     'Upshot',
     'Folkstead',
     'Emotiona',
-    'Scenerra',
+    'Scenaria',
     'Medspread',
     'Virtue Crew',
     'MLE Platform',

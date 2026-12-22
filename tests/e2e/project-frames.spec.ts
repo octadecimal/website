@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const [slug, name] of [
-  ['scenerra', 'Scenerra'],
+  ['scenaria', 'Scenaria'],
   ['mle', 'MLE Platform'],
   ['ww-daybed', 'Bay Window Daybed'],
 ] as const) {

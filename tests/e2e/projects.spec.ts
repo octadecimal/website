@@ -7,7 +7,7 @@ const slugs = [
   'upshot',
   'folkstead',
   'emotiona',
-  'scenerra',
+  'scenaria',
   'medspread',
   'virtue-crew',
   'mle',
@@ -79,7 +79,7 @@ test('centers Folkstead artwork in gallery thumbnails and the next-project previ
 
   await page.goto('/projects/emotiona/');
   const preview = page.locator('.next img');
-  await expect(preview).toHaveAttribute('src', /scenerra-scene/);
+  await expect(preview).toHaveAttribute('src', /scenaria-scene/);
   await expect(preview).toHaveCSS('object-fit', 'contain');
 
   await page.goto('/projects/breeze/');
@@ -772,7 +772,7 @@ for (const [index, slug] of slugs.entries()) {
     const rail = page.locator('.rail');
     await expect(rail.getByRole('button', { name: 'Copy clone command' })).toBeVisible();
     await expect(page.locator('.pacts button')).toHaveCount(0);
-    if (slug === 'scenerra') {
+    if (slug === 'scenaria') {
       await expect(rail.getByRole('heading', { name: 'Languages' })).toHaveCount(0);
       await expect(rail.getByRole('heading', { name: 'Stack' })).toHaveCount(0);
       await expect(rail.getByRole('heading', { name: 'Design focus' })).toBeVisible();
@@ -931,7 +931,7 @@ for (const theme of ['ink', 'paper']) {
       window.scrollBy({ top: el.getBoundingClientRect().bottom - headerBottom + 12, behavior: 'instant' });
     });
     await scrollPastHeading();
-    await expect(compact.getByRole('link', { name: 'Next: Scenerra' })).toBeVisible();
+    await expect(compact.getByRole('link', { name: 'Next: Scenaria' })).toBeVisible();
     await expect(heading).toHaveCSS('opacity', '0');
     const bounds = () => bar.evaluate(el => {
       const box = el.getBoundingClientRect();
