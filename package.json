@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "upshot": "npx --yes github:octadecimal/upshot#4cfdd3251fd2bdcb899889b221eb2a9b5810c4fa",
+    "upshot": "npx --yes github:octadecimal/upshot#f0b00294a800ccd58d5906e6664e5f95c3aef538",
     "postbuild": "vitest run --config vitest.postbuild.config.ts"
   },
   "dependencies": {
