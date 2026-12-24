@@ -226,6 +226,8 @@ describe('project content & site data invariants', () => {
           'timeline.png',
           'requests.png',
         ]);
+      } else if (project.slug === 'tapjob') {
+        expect(project.data.media.length).toBe(5);
       } else {
         expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
       }
@@ -313,10 +315,20 @@ describe('project content & site data invariants', () => {
     });
     expect(tapjob?.liveUrl).toBe('https://tapjob.app');
     expect(tapjob?.license).toBeUndefined();
-    expect(tapjob?.summary).toMatch(/invite-only.*simulated/);
+    for (const line of [tapjob?.tagline, tapjob?.homeTagline]) {
+      expect(line).toMatch(/AI/);
+      expect(line).toMatch(/résumé/);
+    }
+    const summary = tapjob?.summary.toLowerCase() ?? '';
+    const flow = ['résumé', 'find', 'autofill', 'send', 'permission'].map(fact => summary.indexOf(fact));
+    expect(flow).not.toContain(-1);
+    expect(flow).toEqual([...flow].sort((a, b) => a - b));
+    for (const fact of ['invite-only', 'sample', 'simulat']) expect(summary).toContain(fact);
     expect(tapjob?.media.map(({ label, src }) => [label, path.basename(src)])).toEqual([
       ['openings.png', 'tapjob-openings.png'],
+      ['resume.png', 'tapjob-resume.png'],
       ['review.png', 'tapjob-review.png'],
+      ['apply.png', 'tapjob-apply.png'],
       ['applications.png', 'tapjob-applications.png'],
     ]);
   });
