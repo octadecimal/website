@@ -91,7 +91,7 @@ describe('project content & site data invariants', () => {
       'upshot', 'folkstead', 'emotiona', 'scenaria', 'medspread', 'virtue-crew', 'mle', 'ww-daybed',
     ]);
     expect(inFullIndexOrder(parsedProjects).slice(7, 14).map(({ slug }) => slug)).toEqual([
-      'ww-daybed', 'mesh', 'quietly', 'bloom', 'spacer', 'storm', 'bloom-unity',
+      'ww-daybed', 'mesh', 'quietly', 'bloom', 'tapjob', 'spacer', 'storm',
     ]);
     const expected = {
       upshot: ['ww-daybed', 'folkstead'],
@@ -100,6 +100,8 @@ describe('project content & site data invariants', () => {
       'ww-daybed': ['mle', 'upshot'],
       mesh: ['ww-daybed', 'quietly'],
       breeze: ['tilebreeze', 'upshot'],
+      bloom: ['quietly', 'tapjob'],
+      tapjob: ['bloom', 'spacer'],
     };
     for (const [slug, pair] of Object.entries(expected)) {
       const { prev, next } = neighbors.get(bySlug(slug))!;
@@ -131,8 +133,8 @@ describe('project content & site data invariants', () => {
     }
   });
 
-  it('validates all 31 project markdown files against projectFrontmatterSchema', () => {
-    expect(parsedProjects).toHaveLength(31);
+  it('validates all 32 project markdown files against projectFrontmatterSchema', () => {
+    expect(parsedProjects).toHaveLength(32);
 
     const indices = parsedProjects.map((p) => p.data.index).sort();
     expect(indices).toEqual([
@@ -167,6 +169,7 @@ describe('project content & site data invariants', () => {
       '29',
       '30',
       '31',
+      '32',
     ]);
   });
 
@@ -223,6 +226,8 @@ describe('project content & site data invariants', () => {
           'timeline.png',
           'requests.png',
         ]);
+      } else if (project.slug === 'tapjob') {
+        expect(project.data.media.length).toBe(5);
       } else {
         expect(project.data.media.length, `${project.slug} must have 3 screenshots`).toBe(3);
       }
@@ -296,6 +301,38 @@ describe('project content & site data invariants', () => {
     ]);
   });
 
+  it('publishes Tapjob as an invite-only 2026 platform with a live link', () => {
+    const tapjob = parsedProjects.find(({ slug }) => slug === 'tapjob')?.data;
+    expect(tapjob).toMatchObject({
+      index: '32',
+      name: 'Tapjob',
+      year: '2026',
+      categorySlug: 'platforms',
+      status: 'in trial',
+      primaryLanguage: 'TypeScript',
+      defaultBranch: 'master',
+      githubUrl: 'https://github.com/octadecimal/tapjob',
+    });
+    expect(tapjob?.liveUrl).toBe('https://tapjob.app');
+    expect(tapjob?.license).toBeUndefined();
+    for (const line of [tapjob?.tagline, tapjob?.homeTagline]) {
+      expect(line).toMatch(/AI/);
+      expect(line).toMatch(/résumé/);
+    }
+    const summary = tapjob?.summary.toLowerCase() ?? '';
+    const flow = ['résumé', 'find', 'autofill', 'send', 'permission'].map(fact => summary.indexOf(fact));
+    expect(flow).not.toContain(-1);
+    expect(flow).toEqual([...flow].sort((a, b) => a - b));
+    for (const fact of ['invite-only', 'sample', 'simulat']) expect(summary).toContain(fact);
+    expect(tapjob?.media.map(({ label, src }) => [label, path.basename(src)])).toEqual([
+      ['openings.png', 'tapjob-openings.png'],
+      ['resume.png', 'tapjob-resume.png'],
+      ['review.png', 'tapjob-review.png'],
+      ['apply.png', 'tapjob-apply.png'],
+      ['applications.png', 'tapjob-applications.png'],
+    ]);
+  });
+
   it('orders the selected eight and Homespace, with validated collection facts', () => {
     const ordered = [...parsedProjects].sort((a, b) => a.data.index.localeCompare(b.data.index));
     expect(ordered.slice(0, 9).map(({ slug }) => slug)).toEqual([
@@ -310,8 +347,8 @@ describe('project content & site data invariants', () => {
       'homespace',
     ]);
     expect(ordered[7]?.data.status).toBe('v4 model');
-    expect(ordered.at(-1)?.slug).toBe('bloom');
-    expect(projectStats(ordered)).toEqual({ count: 31, firstYear: 2009, lastYear: 2026, languages: 6 });
+    expect(ordered.at(-1)?.slug).toBe('tapjob');
+    expect(projectStats(ordered)).toEqual({ count: 32, firstYear: 2009, lastYear: 2026, languages: 6 });
   });
 
   it('verifies site profile and strict exclusions across site data', () => {
