@@ -51,11 +51,11 @@ How the gate behaves:
 1. Trigger an on-demand verified production deploy without creating an empty commit: open **GitHub → Actions → CI → Run workflow** (`workflow_dispatch`) targeting branch `main`.
 2. Confirm both `Verify site` and `Deploy production` succeed (including `Verify production deployment environment` confirming `pages-environment == 'production'`).
 3. Inspect `https://<project>.pages.dev/` (for example `https://octadecimal-website.pages.dev/`) before touching DNS:
-   - [ ] `/` loads with eight Selected work cards and the 31-project Full index. Change the domain filter, follow a dossier and its Next link, visit About, use `/` to search, then return via Work. Check that Ink or Paper persists between pages.
+   - [ ] `/` loads with eight Selected work cards and the 32-project Full index. Change the domain filter, follow a dossier and its Next link, visit About, use `/` to search, then return via Work. Check that Ink or Paper persists between pages.
    - [ ] `/about/` links to `https://www.dylanheyes.com`.
-   - [ ] All 31 `/projects/<slug>/` routes return HTTP `200`. Spot-check screenshot tabs, zoom, the architecture diagram, Copy clone command and cyclic previous/next navigation.
+   - [ ] All 32 `/projects/<slug>/` routes return HTTP `200`. Spot-check screenshot tabs, zoom, the architecture diagram, Copy clone command and cyclic previous/next navigation.
    - [ ] `/archive/` (and `/archive`) return HTTP `301` redirecting to `/`.
-   - [ ] `/robots.txt`, `/sitemap-index.xml`, and `/sitemap-0.xml` return HTTP `200` with the 33 expected `https://octadecimal.com/` canonical trailing-slash URLs (excluding `/404` and retired `/archive/`).
+   - [ ] `/robots.txt`, `/sitemap-index.xml`, and `/sitemap-0.xml` return HTTP `200` with the 34 expected `https://octadecimal.com/` canonical trailing-slash URLs (excluding `/404` and retired `/archive/`).
    - [ ] An unknown path (for example `/does-not-exist/`) serves the custom `404.html` page with HTTP `404`.
    - [ ] Verify edge headers with `curl -I`:
 
@@ -137,8 +137,8 @@ How the gate behaves:
    - [ ] `http://octadecimal.com/` returns HTTP `301` to `https://octadecimal.com/`.
    - [ ] Both `http://www.octadecimal.com/about/?ref=test` and `https://www.octadecimal.com/about/?ref=test` return HTTP `301` to `https://octadecimal.com/about/?ref=test`.
    - [ ] A built `https://octadecimal.com/_astro/*` asset returns `Cache-Control: public, max-age=31536000, immutable`, and `https://<project>.pages.dev/` still returns `X-Robots-Tag: noindex`.
-   - [ ] `https://octadecimal.com/projects/emotiona/`, `/projects/mle/`, `/about/`, and all 31 `/projects/<slug>/` dossiers return HTTP `200` with canonical trailing-slash URLs, and `/archive/` returns HTTP `301` to `/`.
-   - [ ] `https://octadecimal.com/robots.txt`, `https://octadecimal.com/sitemap-index.xml`, and `https://octadecimal.com/sitemap-0.xml` all return HTTP `200`, `robots.txt` references `https://octadecimal.com/sitemap-index.xml`, and `sitemap-0.xml` lists all 33 canonical routes.
+   - [ ] `https://octadecimal.com/projects/emotiona/`, `/projects/mle/`, `/about/`, and all 32 `/projects/<slug>/` dossiers return HTTP `200` with canonical trailing-slash URLs, and `/archive/` returns HTTP `301` to `/`.
+   - [ ] `https://octadecimal.com/robots.txt`, `https://octadecimal.com/sitemap-index.xml`, and `https://octadecimal.com/sitemap-0.xml` all return HTTP `200`, `robots.txt` references `https://octadecimal.com/sitemap-index.xml`, and `sitemap-0.xml` lists all 34 canonical routes.
    - [ ] `https://octadecimal.com/og-default.png` and a project WebP `og:image` return HTTP `200`.
    - [ ] `https://octadecimal.com/nonexistent-check/` returns HTTP `404` with the custom `404.html` page.
 

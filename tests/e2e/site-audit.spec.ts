@@ -39,6 +39,7 @@ const CANONICAL_ROUTES = [
   '/projects/neuralsense/',
   '/projects/tilebreeze/',
   '/projects/breeze/',
+  '/projects/tapjob/',
   '/projects/scenaria/',
 ] as const;
 
@@ -87,8 +88,8 @@ function attachTrackers(page: Page, expectedMissingPath?: string) {
   return { consoleErrors, pageErrors, rawGithubRequests };
 }
 
-test.describe('site-wide 33-route integration audit', () => {
-  test('all 33 canonical routes return 200 with zero errors, loaded local images, and zero raw.githubusercontent.com requests', async ({
+test.describe('site-wide 34-route integration audit', () => {
+  test('all 34 canonical routes return 200 with zero errors, loaded local images, and zero raw.githubusercontent.com requests', async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -248,13 +249,13 @@ test.describe('site-wide 33-route integration audit', () => {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
       const index = page.getByRole('region', { name: 'Full index' });
-      await expect(index.getByRole('link')).toHaveCount(31);
+      await expect(index.getByRole('link')).toHaveCount(32);
       await expect(index.getByRole('group', { name: 'Filter by domain' })).toBeHidden();
       await index.getByRole('link', { name: /Emotiona/ }).click();
       await expect(page).toHaveURL(/\/projects\/emotiona\/$/);
       await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Games & Math' }).click();
       await expect(page).toHaveURL(/\/\?domain=games-math#index$/);
-      await expect(index.getByRole('link')).toHaveCount(31);
+      await expect(index.getByRole('link')).toHaveCount(32);
       await index.getByRole('link', { name: /Emotiona/ }).click();
       await page.getByRole('link', { name: 'Next: Scenaria' }).click();
       await expect(page).toHaveURL(/\/projects\/scenaria\/$/);
@@ -274,7 +275,7 @@ test.describe('site-wide 33-route integration audit', () => {
       await page.goto(route);
       await page.keyboard.press('/');
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByRole('link')).toHaveCount(31);
+      await expect(dialog.getByRole('link')).toHaveCount(32);
       await dialog.getByRole('textbox').fill('scenaria');
       await expect(dialog.getByRole('link')).toHaveCount(1);
       await dialog.getByRole('link').click();

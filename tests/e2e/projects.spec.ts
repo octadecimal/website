@@ -35,10 +35,11 @@ const slugs = [
   'tilebreeze',
   'breeze',
   'bloom',
+  'tapjob',
 ];
 
 const chronological = [
-  ...slugs.slice(0, 8), 'mesh', 'quietly', 'bloom', 'spacer', 'storm', 'bloom-unity',
+  ...slugs.slice(0, 8), 'mesh', 'quietly', 'bloom', 'tapjob', 'spacer', 'storm', 'bloom-unity',
   'o8', 'slotr', 'longlost-unity', 'homespace', 'chisel', 'rust-slotsim', 'cs-genetic-reelstrips',
   'octane-core', 'hx-neato-core', 'alchemical', 'unity-terrain-gen', 'voyage', 'nodebend',
   'curvebend', 'neuralsense', 'tilebreeze', 'breeze',

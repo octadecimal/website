@@ -13,6 +13,7 @@ const years = {
     'mesh',
     'quietly',
     'bloom',
+    'tapjob',
   ],
   2025: ['spacer', 'storm'],
   2024: ['bloom-unity'],
@@ -66,7 +67,7 @@ test('introduces Dylan and separates career length from project statistics', asy
     'https://github.com/octadecimal',
     'https://www.linkedin.com/in/dylanheyes/',
   ]);
-  await expect(page.locator('.stat b')).toHaveText(['18', '16', '100+', '31']);
+  await expect(page.locator('.stat b')).toHaveText(['18', '16', '100+', '32']);
   await expect(page.locator('.stat span')).toHaveText([
     'years building software professionally',
     'years in regulated casino gaming',
@@ -110,8 +111,8 @@ test('Now building and the chronological index work without JavaScript', async (
     expect(await picks.evaluateAll((links: HTMLAnchorElement[]) => links.map((link) => link.pathname)))
       .toEqual(['upshot', 'folkstead', 'emotiona', 'medspread', 'virtue-crew'].map(path));
     await expect(picks.nth(3).locator('img')).toHaveAttribute('src', /medspread-dashboard/);
-    await expect(panel.getByRole('link', { name: 'All 31 projects' })).toHaveAttribute('href', '#index');
-    await expect(page.locator('.row')).toHaveCount(31);
+    await expect(panel.getByRole('link', { name: 'All 32 projects' })).toHaveAttribute('href', '#index');
+    await expect(page.locator('.row')).toHaveCount(32);
     await expect(page.locator('.filters')).toBeHidden();
     const groups = await page.locator('.yr').evaluateAll((groups) =>
       groups.map((group) => ({
@@ -222,7 +223,7 @@ test('selected work uses local screenshots, independent site links and keyboard 
       }),
     ),
   );
-  expect(images).toEqual(Array(32).fill(true));
+  expect(images).toEqual(Array(33).fill(true));
   const sites = [
     'https://www.upshot-plugin.com',
     'https://www.folkstead.app',
@@ -302,8 +303,8 @@ test.describe('full-row tablet card', () => {
 });
 
 const domains = [
-  ['All', 31],
-  ['Platforms', 5],
+  ['All', 32],
+  ['Platforms', 6],
   ['Developer Tools', 7],
   ['Games & Math', 18],
   ['Physical Craft', 1],
@@ -414,7 +415,7 @@ test('restores valid index filters on reload and Back and Forward', async ({ pag
   await expect(craft).toHaveAttribute('aria-pressed', 'true');
   await all.click();
   await expect(page).toHaveURL(/\/#index$/);
-  await expect(rows).toHaveCount(31);
+  await expect(rows).toHaveCount(32);
   await page.goBack();
   await expect(craft).toHaveAttribute('aria-pressed', 'true');
   await expect(rows).toHaveCount(1);
@@ -424,13 +425,13 @@ test('restores valid index filters on reload and Back and Forward', async ({ pag
   await expect(craft).toHaveAttribute('aria-pressed', 'true');
   await page.goForward();
   await expect(all).toHaveAttribute('aria-pressed', 'true');
-  await expect(rows).toHaveCount(31);
+  await expect(rows).toHaveCount(32);
 });
 
 test('falls back to All for an unknown, empty or duplicate domain', async ({ page }) => {
   for (const query of ['domain=unknown', 'domain=', 'domain=craft&domain=craft', 'domain=craft&domain=platforms']) {
     await page.goto(`/?${query}#index`);
     await expect(page.getByRole('button', { name: /^All / })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#index .row:visible')).toHaveCount(31);
+    await expect(page.locator('#index .row:visible')).toHaveCount(32);
   }
 });

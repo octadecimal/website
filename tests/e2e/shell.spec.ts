@@ -154,14 +154,14 @@ test.describe('shared shell invariants', () => {
     const input = dialog.getByRole('textbox');
     const links = dialog.getByRole('link');
     await expect(input).toBeFocused();
-    await expect(links).toHaveCount(31);
+    await expect(links).toHaveCount(32);
     for (const [index, slug] of ['upshot', 'folkstead', 'emotiona', 'scenaria'].entries()) {
       await expect(links.nth(index)).toHaveAttribute('href', `/projects/${slug}/`);
     }
-    await expect(links.last()).toHaveAttribute('href', '/projects/bloom/');
+    await expect(links.last()).toHaveAttribute('href', '/projects/tapjob/');
     await input.press('ArrowDown');
     await expect(dialog.locator('.sel')).toContainText('Folkstead');
-    await expect(dialog.locator('.announcement')).toHaveText('Folkstead, 2 of 31');
+    await expect(dialog.locator('.announcement')).toHaveText('Folkstead, 2 of 32');
     await expect(links.first()).toHaveAccessibleName(/^Upshot\b/);
     await links.first().hover();
     await expect(links.first().locator('.y')).toHaveCSS('color', 'rgb(127, 136, 129)');
