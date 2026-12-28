@@ -355,7 +355,7 @@ describe('project content & site data invariants', () => {
     expect(PROFILE.name).toBe('Dylan Heyes');
     expect(PROFILE.focusAreas).toHaveLength(4);
     expect(PROFILE.homeBio).toContain('programming for fun since 1998 and professionally for 18 years, 16 of them');
-    expect(PROFILE.extendedBio).toHaveLength(3);
+    expect(PROFILE.extendedBio).toHaveLength(2);
     expect(PROFILE.extendedBio[1]).toContain('replaced the legacy stack across four studios');
     expect(JSON.stringify(PROFILE)).not.toMatch(/shared runtimes?|—/i);
     expect(JSON.stringify(PROFILE)).not.toContain('120M');

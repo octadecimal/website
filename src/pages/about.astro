@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { EMAIL_URL, GITHUB_PROFILE_URL, LINKEDIN_URL, PROFILE, RESUME_URL } from '../data/site';
 
-const [careerBio, platformBio, personalBio] = PROFILE.extendedBio;
+const [careerBio, platformBio] = PROFILE.extendedBio;
 ---
 
 <BaseLayout
@@ -54,7 +54,12 @@ const [careerBio, platformBio, personalBio] = PROFILE.extendedBio;
             accounted for 4 of the top 10 and 10 of the top 20 in
             <a href="https://slotcatalog.com/en-gb/best-online-slots" target="_blank" rel="noopener noreferrer">SlotCatalog’s UK Top Slots rankings</a>.
           </p>
-          <p>{personalBio}</p>
+          <p>
+            Lately I've been having fun building and launching apps. My main passion project is
+            <a href="https://www.slotbench.com" target="_blank" rel="noopener noreferrer">Slotbench</a>, a suite of tools
+            that uses generative AI to help creators build slot games that are fun to play.
+            Away from the keyboard, I enjoy woodworking and making pizza from scratch.
+          </p>
         </div>
       </section>
       <section class="looking" aria-labelledby="looking-heading">

@@ -46,7 +46,7 @@ test.describe('/about/ page', () => {
       "I started programming in 1998 because I loved it, and I still do. I've built software professionally for 18 years, 16 of them in regulated casino gaming: building a casino engine from scratch at Genesis Gaming, leading the Flash-to-HTML5 engine migration at Gamesys, and most recently serving as Lead Game Developer and then Principal Architect at MahiGaming (Games Global).",
       "At MahiGaming I designed the game platform that replaced the legacy stack across four studios: a custom game engine with a rich, interactive visual authoring environment, now behind 100+ games. I also led a generative-AI initiative for slot development, and I'm a co-inventor on a 2026 U.S. patent for seed-based reel features.",
       "As of December 2026, games built on that platform under my engineering and technical leadership accounted for 4 of the top 10 and 10 of the top 20 in SlotCatalog’s UK Top Slots rankings.",
-      "Most evenings and weekends I'm still writing code for fun. Lately that's meant community apps, multi-agent coding tools, and a Rust slot-math studio. I also enjoy woodworking and making pizza from scratch.",
+      "Lately I've been having fun building and launching apps. My main passion project is Slotbench, a suite of tools that uses generative AI to help creators build slot games that are fun to play. Away from the keyboard, I enjoy woodworking and making pizza from scratch.",
     ]);
     await expect(main.locator('.focus li strong')).toHaveText([
       'Platforms & Communities', 'AI Developer Tooling', 'Deterministic Game Math & Engines',
@@ -78,6 +78,7 @@ test.describe('/about/ page', () => {
 
     for (const [name, url] of [
       ['SlotCatalog’s UK Top Slots rankings', 'https://slotcatalog.com/en-gb/best-online-slots'],
+      ['Slotbench', 'https://www.slotbench.com'],
       ['GitHub octadecimal', 'https://github.com/octadecimal'],
       ['LinkedIn in/dylanheyes', 'https://www.linkedin.com/in/dylanheyes/'],
       ['Résumé', 'https://www.dylanheyes.com'],
