@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { EMAIL_URL, GITHUB_PROFILE_URL, LINKEDIN_URL, PROFILE, RESUME_URL } from '../data/site';
+
+const [careerBio, platformBio, personalBio] = PROFILE.extendedBio;
 ---
 
 <BaseLayout
   title={`About · ${PROFILE.name} (@${PROFILE.handle})`}
-  description={PROFILE.extendedBio[0]}
+  description={careerBio}
   activeNav="about"
 >
   <div class="wrap about">
@@ -45,7 +47,14 @@ import { EMAIL_URL, GITHUB_PROFILE_URL, LINKEDIN_URL, PROFILE, RESUME_URL } from
       <section aria-labelledby="background-heading">
         <h2 class="section-label" id="background-heading">Background</h2>
         <div class="bio">
-          {PROFILE.extendedBio.map((paragraph) => <p>{paragraph}</p>)}
+          <p>{careerBio}</p>
+          <p>{platformBio}</p>
+          <p>
+            As of December 2026, games built on that platform under my engineering and technical leadership
+            accounted for 4 of the top 10 and 10 of the top 20 in
+            <a href="https://slotcatalog.com/en-gb/best-online-slots" target="_blank" rel="noopener noreferrer">SlotCatalog’s UK Top Slots rankings</a>.
+          </p>
+          <p>{personalBio}</p>
         </div>
       </section>
       <section class="looking" aria-labelledby="looking-heading">
@@ -213,6 +222,10 @@ import { EMAIL_URL, GITHUB_PROFILE_URL, LINKEDIN_URL, PROFILE, RESUME_URL } from
 
   .bio p + p {
     margin-top: 16px;
+  }
+
+  .bio a {
+    text-decoration: underline;
   }
 
   .looking {
