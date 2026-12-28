@@ -285,12 +285,12 @@ test.describe('site-wide 34-route integration audit', () => {
     expect(tracker.pageErrors).toEqual([]);
   });
 
-  test('built pages have valid internal links and omit retired UI and claims', async ({ page }) => {
-    const pages = new Map<string, { ids: string[]; hrefs: string[] }>();
+  test('built pages have valid links and omit retired UI and claims', async ({ page }) => {
+    const pages = new Map<string, { ids: string[]; links: { href: string; target: string; rel: string[] }[] }>();
     for (const route of [...CANONICAL_ROUTES, '/404.html']) {
       const htmlPath = route === '/404.html' ? path.join(DIST_DIR, '404.html') : routeToDistHtmlPath(route);
       const html = fs.readFileSync(htmlPath, 'utf8');
-      const { ids, hrefs, copy } = await page.evaluate((markup) => {
+      const { ids, links, copy } = await page.evaluate((markup) => {
         const document = new DOMParser().parseFromString(markup, 'text/html');
         document.querySelectorAll('script, style, template').forEach((element) => element.remove());
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -300,7 +300,11 @@ test.describe('site-wide 34-route integration audit', () => {
         }
         return {
           ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
-          hrefs: [...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href')!.trim()),
+          links: [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].map((link) => ({
+            href: link.getAttribute('href')!.trim(),
+            target: link.target,
+            rel: [...link.relList],
+          })),
           copy: [
             document.title,
             // Check both words split by inline markup and siblings with no source whitespace.
@@ -315,16 +319,22 @@ test.describe('site-wide 34-route integration audit', () => {
         expect(text, `Retired copy on ${route}`).not.toMatch(RETIRED_COPY);
       }
       expect(ids.filter((id) => RETIRED_IDS.includes(id)), `Retired controls on ${route}`).toEqual([]);
-      pages.set(route, { ids, hrefs });
+      pages.set(route, { ids, links });
     }
 
     const linkedRoutes = new Set<string>();
-    for (const [route, { hrefs }] of pages) {
-      for (const href of hrefs) {
+    for (const [route, { links }] of pages) {
+      for (const { href, target: tab, rel } of links) {
         const message = `Link "${href}" on ${route}`;
         expect(href, message).not.toMatch(/^(?:#?$|javascript:)/i);
         const target = new URL(href, new URL(route, SITE_ORIGIN));
-        if (target.origin !== SITE_ORIGIN) continue;
+        if (target.origin !== SITE_ORIGIN) {
+          if (target.protocol === 'http:' || target.protocol === 'https:') {
+            expect(tab, message).toBe('_blank');
+            expect(rel, message).toContain('noopener');
+          }
+          continue;
+        }
 
         expect(href, message).toMatch(/^(?:[\/#]|https:\/\/)/);
         if (target.search) {
